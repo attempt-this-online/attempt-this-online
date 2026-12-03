@@ -19,7 +19,10 @@
   <p>ATO has shut down. Unfortunately, the cybersecurity climate makes the risks of keeping it running unacceptable.</p>
   <p>My thanks to the Code Golf community for its years of entertainment and education, especially Dennis and Wheat Wizard.</p>
   <p>ATO remains open-source and you can still (and perhaps should!) self-host ATO by following the instructions <a href="https://github.com/attempt-this-online/attempt-this-online/blob/main/docs/installation.md">on GitHub</a>. There is no warranty of any kind. Alternatively at the time of writing <a href="https://tio.run">Try It Online</a> remains available.</p>
-  <form id="form" style="display:none">
+  <div id="screenshot" style="display: none">
+    <p>Here is a screenshot for posterity:<img src="./screenshot.png" style="max-width: 100%; margin-top: 1em"></p>
+  </div>
+  <form id="form" style="display: none">
     <h3>The link you followed decodes to the following</h3>
     <div id="error"></div>
     <label>Language</label>
@@ -155,6 +158,8 @@
           document.getElementById('options').value = data.options ?? '';
         }
       }
+    } else {
+      document.getElementById('screenshot').style.display = '';
     }
   </script>
 </body>
