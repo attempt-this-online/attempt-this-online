@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATO</title>
+  <style>
+    body { font-family: monospace; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    label { display: block; margin-top: 1rem; font-weight: bold; }
+    textarea, input[type=text] { width: 100%; box-sizing: border-box; font-family: monospace; }
+    textarea { height: 8em; }
+    #error { color: red; }
+  </style>
+</head>
+<body>
+  <h1>ATO</h1>
+  <p>ATO was an online sandbox environment for running code in a long list of programming languages, both practical and recreational. ATO was originally conceived as a replacement for the beloved but out-of-date service <a href="https://tio.run">Try It Online</a>.</p>
+  <h3>Message from pxeger, 2026-12-03</h3>
+  <p>ATO has shut down. I regret that the increasingly fraught cybersecurity climate has made the toil of patching my servers too high while the residual risk remains in my view unacceptable.</p>
+  <p>My thanks to the Code Golf community for its years of entertainment and education, especially Dennis and Wheat Wizard.</p>
+  <p>ATO remains open-source and you can still (and perhaps should!) self-host ATO by following the instructions <a href="https://github.com/attempt-this-online/attempt-this-online/blob/main/docs/installation.md">on GitHub</a>. There is no warranty of any kind. Alternatively at the time of writing <a href="https://tio.run">Try It Online</a> remains available.</p>
+  <form id="form" style="display:none">
+    <h3>The link you followed decodes to the following</h3>
+    <div id="error"></div>
+    <label>Language</label>
+    <input type="text" id="language" readonly>
+
+    <label>Program Arguments</label>
+    <input type="text" id="programArguments" readonly>
+
+    <label>Header <span id="headerEncoding" style="font-weight:normal"></span></label>
+    <textarea id="header" readonly></textarea>
+
+    <label>Code <span id="codeEncoding" style="font-weight:normal"></span></label>
+    <textarea id="code" readonly></textarea>
+
+    <label>Footer <span id="footerEncoding" style="font-weight:normal"></span></label>
+    <textarea id="footer" readonly></textarea>
+
+    <label>Input <span id="inputEncoding" style="font-weight:normal"></span></label>
+    <textarea id="input" readonly></textarea>
+
+    <div id="options-row">
+      <label>Options</label>
+      <input type="text" id="options" readonly>
+    </div>
+
+    <div id="custom-runner-row" style="display:none">
+      <label>Custom Runner <span id="customRunnerEncoding" style="font-weight:normal"></span></label>
+      <textarea id="customRunner" readonly></textarea>
+    </div>
+  </form>
+
+  <script type="module">
+    import { toUint8Array } from 'https://esm.sh/js-base64@3';
+    import { decode as msgpackDecode } from 'https://esm.sh/@msgpack/msgpack@3';
+    import { inflateRaw } from 'https://esm.sh/pako@2';
+
+    const SCHEMA = 1;
+
+    function decode(bytes, encoding) {
+      if (bytes instanceof Uint8Array) {
+        return new TextDecoder().decode(bytes);
+      }
+      return bytes ?? '';
+    }
+
+    function load1(b64encoded) {
+      const compressed = toUint8Array(b64encoded);
+      const msgpacked = inflateRaw(compressed);
+      const d = msgpackDecode(msgpacked);
+      if (d.length < 11 || d.length > 12) {
+        console.error('invalid URL data (expected array of length 11 or 12)', d);
+        return null;
+      }
+      const [language, optionsOrCustomRunner, header, headerEncoding, code, codeEncoding,
+             footer, footerEncoding, programArguments, input, inputEncoding, customRunnerEncoding] = d;
+      const isAdvanced = !!customRunnerEncoding;
+      return {
+        language,
+        isAdvanced,
+        options: isAdvanced ? undefined : optionsOrCustomRunner,
+        customRunner: isAdvanced ? optionsOrCustomRunner : undefined,
+        customRunnerEncoding: isAdvanced ? customRunnerEncoding : undefined,
+        header, headerEncoding, code, codeEncoding,
+        footer, footerEncoding, programArguments, input, inputEncoding,
+      };
+    }
+
+    function load0(b64encoded) {
+      const compressed = toUint8Array(b64encoded);
+      const msgpacked = inflateRaw(compressed);
+      const d = msgpackDecode(msgpacked);
+      if (d.length !== 9) {
+        console.error('invalid URL data (expected array of length 9)', d);
+        return null;
+      }
+      const [language, header, headerEncoding, code, codeEncoding,
+             footer, footerEncoding, input, inputEncoding] = d;
+      return {
+        language, options: '', header, headerEncoding, code, codeEncoding,
+        footer, footerEncoding, programArguments: '', input, inputEncoding,
+      };
+    }
+
+    function load(query) {
+      const latestVersion = Object.keys(query).reduce((acc, key) => {
+        const value = parseInt(key, 10);
+        if (Number.isNaN(value) || value.toString() !== key) return acc;
+        if (value < 0) { console.warn('invalid integer key in URL', key); return acc; }
+        if (value <= SCHEMA && value > acc) return value;
+        if (value === acc) { console.warn('duplicate save keys in URL', key); return acc; }
+        return acc;
+      }, -1);
+      try {
+        switch (latestVersion) {
+          case 0: return load0(query[0]);
+          case 1: return load1(query[1]);
+          default: console.warn('missing or invalid save key in URL'); return null;
+        }
+      } catch (e) {
+        console.error(e);
+        return null;
+      }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const query = Object.fromEntries(params);
+
+    const data = load(query);
+
+    if (window.location.pathname.indexOf('/run') >= 0) {
+      document.getElementById('form').style.display = '';
+      if (!data) {
+        document.getElementById('error').textContent = 'No valid ATO data found in URL.';
+      } else {
+        document.getElementById('language').value = data.language ?? '';
+        document.getElementById('programArguments').value = decode(data.programArguments) ?? '';
+        document.getElementById('header').value = decode(data.header);
+        document.getElementById('headerEncoding').textContent = data.headerEncoding ? `(${data.headerEncoding})` : '';
+        document.getElementById('code').value = decode(data.code);
+        document.getElementById('codeEncoding').textContent = data.codeEncoding ? `(${data.codeEncoding})` : '';
+        document.getElementById('footer').value = decode(data.footer);
+        document.getElementById('footerEncoding').textContent = data.footerEncoding ? `(${data.footerEncoding})` : '';
+        document.getElementById('input').value = decode(data.input);
+        document.getElementById('inputEncoding').textContent = data.inputEncoding ? `(${data.inputEncoding})` : '';
+
+        if (data.isAdvanced) {
+          document.getElementById('options-row').style.display = 'none';
+          document.getElementById('custom-runner-row').style.display = '';
+          document.getElementById('customRunner').value = decode(data.customRunner);
+          document.getElementById('customRunnerEncoding').textContent =
+            data.customRunnerEncoding ? `(${data.customRunnerEncoding})` : '';
+        } else {
+          document.getElementById('options').value = data.options ?? '';
+        }
+      }
+    }
+  </script>
+</body>
+</html>
