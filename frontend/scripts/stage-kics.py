@@ -43,6 +43,8 @@ def compiler_root(tmp):
     cmd(gh/'bin/wasm32-wasi-ghc-pkg','recache');return gh
 
 def stage(destination):
+    bootstrap = runpy.run_path(str(PORT / 'bootstrap.py'))
+    bundle = bootstrap['select'](FE)
     dest=Path(destination).resolve(); host=dest.parent/'ghchost';
     if not (host/'index.json').is_file():raise RuntimeError('stage ghchost first')
     dest.mkdir(parents=True,exist_ok=True); sources=dest/'sources';sources.mkdir(exist_ok=True); (dest/'notices').mkdir(exist_ok=True)
@@ -56,8 +58,11 @@ def stage(destination):
             for f in out.rglob('*'):
                 if f.is_file() and f.name.upper().startswith(('LICENSE','COPYRIGHT','COPYING')):
                     dst=dest/'notices'/n/f.relative_to(out);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(f,dst)
-        shutil.copytree(k/'lib-trunk/src',k/'lib',dirs_exist_ok=True); paths=[p/'src' for p in sorted((k/'.cpm/packages').iterdir())]; env=os.environ|{'KICS2HOME':str(k),'HOME':str(tmp)}
-        cmd(k/'bin/.local/kics2c','-v0','-i'+':'.join(map(str,[k/'lib',*paths])),'KiCS2.Compile',cwd=k/'src',env=env)
+        shutil.copytree(k/'lib-trunk/src',k/'lib',dirs_exist_ok=True); paths=[p/'src' for p in sorted((k/'.cpm/packages').iterdir())]
+        if bundle is None:
+            bootstrap['native'](k, paths)
+        else:
+            bootstrap['install'](k, bundle, PINS[archive][1])
         runpy.run_path(str(PORT/'adapt.py'))['adapt'](k)
         cc=[g,'--make','-XNondecreasingIndentation','-cpp','-package','ghc','-w','-i'+':'.join(map(str,[k/'runtime',k/'runtime/idsupplyioref',k/'lib'/SUB,k/'src'/SUB,*[p/SUB for p in paths],*dirs])),'-O0']
         cmd(*cc,'-no-rtsopts','-with-rtsopts=-M192m','-optl-Wl,--max-memory=268435456','-o',tmp/'compiler.wasm',k/'boot/CompileBoot.hs',cwd=tmp)
