@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { deflateRawSync } from 'node:zlib';
 import { encode } from '@msgpack/msgpack';
 import { chromium } from 'playwright-core';
-import { isPreviewRequest, isRakuGlue } from './smoke-requests.mjs';
+import { runSmokeWorker } from './smoke-worker.mjs';
+import { elmGate, isPreviewRequest, isRakuGlue } from './smoke-requests.mjs';
 
 const base = new URL(process.env.ATO_TEST_URL || 'http://127.0.0.1:8000/');
 if (!base.pathname.endsWith('/')) base.pathname += '/';
@@ -42,11 +43,15 @@ try {
   const context = await browser.newContext({ serviceWorkers: 'block' });
   const page = await context.newPage();
   const escaped = [];
-  let rakuHash, glueCheck;
+  let rakuHash, glueCheck, elm;
+  if (registry.elm && (!requested.length || requested.includes('elm'))) {
+    await page.exposeFunction('verifyElmImport', () => elm?.verify() ?? false);
+  }
   const extraFixtures = { backhand: { code: "\"ol!,ld elWHro\"", output: 'Hello, World!' }, labyrinth: { code: '72.101.108:..111.44.32.87.111.114.108.100.33.@', output: 'Hello, World!' } }; // Upstream Labyrinth example
   context.on('request', request => {
     const url = new URL(request.url());
     if (isPreviewRequest(url, base)) return;
+    if (elm && url.protocol === 'blob:' && elm.observe(request, page.workers())) return;
     if (rakuHash && !glueCheck && url.protocol === 'blob:') {
       // Only one import during the Raku fixture. Missing/unreadable bodies fail closed.
       glueCheck = isRakuGlue(request, base, rakuHash).catch(() => false);
@@ -63,37 +68,17 @@ try {
       }
       const fixture = catalog[language].hello_world || extraFixtures[language];
       assert.ok(fixture, `No catalog fixture for ${language}`);
-      const result = await page.evaluate(({ language, runtime, fixture, base, fixtureTimeout }) => new Promise((resolve, reject) => {
-        const deadline = performance.now() + fixtureTimeout;
-        const worker = new Worker(new URL(`wasm/${runtime.worker}.js`, base));
-        function expire() { finish(); reject(Error(`${language} timed out`)); }
-        const timer = setTimeout(expire, Math.max(0, deadline - performance.now()));
-        const out = [], err = [];
-        function finish() { clearTimeout(timer); worker.terminate(); }
-        worker.onerror = event => { finish(); reject(Error(event.message)); };
-        worker.onmessage = ({ data }) => {
-          if (performance.now() >= deadline) return expire();
-          switch (data.type) {
-            case 'stdout': for (const byte of data.bytes) out.push(byte); break;
-            case 'stderr': for (const byte of data.bytes) err.push(byte); break;
-            case 'error': finish(); reject(Error(data.message)); break;
-            case 'done': {
-              finish();
-              const decode = bytes => new TextDecoder().decode(Uint8Array.from(bytes));
-              resolve({ code: data.code, stdout: out, stderr: decode(err), truncated: data.truncated });
-              break;
-            }
-            default: finish(); reject(Error('Unexpected message'));
-          }
-        };
-        worker.postMessage({
-          language, recipe: runtime.recipe,
-          code: new TextEncoder().encode(fixture.code),
-          input: new TextEncoder().encode(fixture.input || ''),
-          options: fixture.options || [], programArguments: fixture.arguments || [],
-          timeout: Math.ceil(fixtureTimeout / 1000),
-        });
-      }), { language, runtime, fixture, base: base.href, fixtureTimeout });
+      if (language === 'elm') {
+        const source = await readFile(new URL('../public/wasm/elm-cli.js', import.meta.url));
+        elm = elmGate({ base, fixture, worker: runtime.worker, source });
+      }
+      const result = await page.evaluate(runSmokeWorker, {
+        language, runtime, fixture, base: base.href, fixtureTimeout,
+      });
+      if (elm) {
+        assert.ok(elm.verified, 'Missing verified Elm response');
+        console.log('Verified Elm compiled.js import against fixture pin');
+      }
       // The exact Exceptionally fixture prints before its explicit division by zero.
       const expectedCode = language === 'exceptionally' ? 1 : 0;
       assert.equal(result.code, expectedCode, `${language}: ${result.stderr}`);
@@ -107,6 +92,7 @@ try {
       failures.push(new Error(`${language}: ${error.message}`));
       console.error(`not ok ${language}: ${error.message}`);
     } finally {
+      elm = undefined;
       rakuHash = undefined;
       if (glueCheck) {
         assert.ok(await glueCheck, 'Unexpected or unverified blob request during Raku');
