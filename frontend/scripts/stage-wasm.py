@@ -198,7 +198,7 @@ def validate_asset_root():
         raise ValueError(f'Unexpected file in staged asset root: {path.name}; use a clean checkout')
 
 
-HELD_PROFILES = {'legacymes', 'husk-private', 'j-uby-private'}
+HELD_PROFILES = {'legacymes', 'husk-private', 'j-uby-private', 'chapel-private'}
 
 
 def require_private_checkout():

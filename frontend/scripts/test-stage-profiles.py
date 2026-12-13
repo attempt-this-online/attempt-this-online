@@ -110,6 +110,48 @@ class StageProfilesTest(unittest.TestCase):
         self.assertEqual(self.registry, {'funky2': {'worker': 'legacymes-funky2', 'options': True}})
         self.assertTrue((self.assets / 'legacymes/funky2/PRIVATE-NO-REDISTRIBUTION.md').is_file())
 
+    def test_chapel_requires_marked_private_checkout_before_staging(self):
+        root = self.temp.parent / 'checkout'
+        frontend = root / 'frontend'
+        (frontend / 'scripts').mkdir(parents=True)
+        (frontend / 'scripts/stage-chapel-private.py').touch()
+        entry = {'chapel': {'worker': 'chapel-private', 'options': False, 'requiresIsolation': True}}
+        self.catalog['chapel'] = {}
+        (self.assets.parent / 'chapel-private.js').touch()
+
+        def chapel(script, dest):
+            self.assertEqual(script, 'stage-chapel-private.py')
+            (dest / 'compiler').mkdir()
+            (dest / 'compiler/package.js').write_bytes(b'private')
+            return entry
+
+        self.stage.__globals__.update(FRONTEND=frontend, native_stage=chapel)
+        with patch.dict(os.environ, {'ATO_WASM_PORTS': 'chapel-private', 'ATO_WASM_EXPERIMENTAL': '1',
+                                     'ATO_PRIVATE_BUILD_ROOT': str(root)}, clear=True):
+            with self.assertRaisesRegex(ValueError, 'marked private checkout'):
+                self.stage(self.temp, self.registry, self.catalog)
+            self.assertEqual(self.registry, {})
+            self.assertFalse((self.temp / 'chapel-private').exists())
+            (root / '.ato-private-build').write_text('ATO private build; do not deploy\n')
+            self.stage(self.temp, self.registry, self.catalog)
+        self.assertEqual(self.registry, entry)
+        self.assertTrue((self.assets / 'chapel-private/compiler/package.js').is_file())
+
+    def test_chapel_is_never_staged_by_default_and_stale_generated_files_are_removed(self):
+        (self.temp.parent / 'scripts/stage-chapel-private.py').touch()
+        stale = self.assets / 'chapel-private/compiler'
+        stale.mkdir(parents=True)
+        for name in ('package.js', 'emit-gate.data', 'emit-gate.wasm'):
+            (stale / name).write_bytes(b'stale private asset')
+        retained = self.assets.parent / 'chapel-private.js'
+        retained.write_bytes(b'bootstrap source')
+        self.stage.__globals__['native_stage'] = lambda *_: self.fail('unexpected Chapel staging')
+        with patch.dict(os.environ, {'ATO_WASM_EXPERIMENTAL': '1', 'ATO_CHAPEL_LOCAL_USE': '1'}, clear=True):
+            self.stage(self.temp, self.registry, self.catalog)
+        self.assertFalse(stale.parent.exists())
+        self.assertEqual(self.registry, {})
+        self.assertEqual(retained.read_bytes(), b'bootstrap source')
+
     def test_scala3_js_assets_require_a_private_build(self):
         (self.temp.parent / 'scripts/stage-scala3-js.py').touch()
         with patch.dict(os.environ, {'ATO_WASM_PORTS': 'scala3-js', 'ATO_WASM_EXPERIMENTAL': '0'}):

@@ -82,16 +82,18 @@ def render_index(review, files):
 # Retire entries in a reviewed change when the exact underlying hold is closed.
 PRIVATE_PREFIXES = tuple(f'wasm/assets/{name}/' for name in (
     'legacymes', 'husk-private', 'j-uby-private', 'scala3-js', 'unkernel', 'unkernel-gcc', 'dyalog-private',
+    'chapel-private',
 ))
 HELD_IDS = frozenset({
     'backhand', 'flip', 'minigolf', 'funky2', 'husk', 'j_uby', 'k_ktye',
-    'charcoal', 'jelly', 'thunno2', 'vyxal', 'dyalog_apl',
+    'charcoal', 'jelly', 'thunno2', 'vyxal', 'dyalog_apl', 'chapel',
 })
 
 
 def verify(root, registry, coverage, review):
     actual = inventory(root)
     private = sorted(path for path in actual if path.startswith(PRIVATE_PREFIXES)
+                     or f'{path}/' in PRIVATE_PREFIXES
                      or PurePosixPath(path).name == 'PRIVATE-NO-REDISTRIBUTION.md')
     held = sorted(registry.keys() & HELD_IDS)
     if private or held:

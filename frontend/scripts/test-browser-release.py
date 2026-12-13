@@ -57,6 +57,34 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'held IDs.*dyalog_apl'):
             self.verify()
 
+    def test_chapel_payload_is_denied_independently_of_registry(self):
+        for path in ('wasm/assets/chapel-private/compiler/package.js',
+                     'wasm/assets/chapel-private/compiler/emit-gate.data',
+                     'wasm/assets/chapel-private'):
+            with self.subTest(path=path):
+                self.put(path, 'private')
+                self.review['files'] = GATE['inventory'](self.export)
+                with self.assertRaisesRegex(ValueError, 'private runtime files.*chapel-private'):
+                    self.verify()
+                (self.export / path).unlink()
+                if (self.export / path).parent.name == 'compiler':
+                    (self.export / path).parent.rmdir()
+                    (self.export / path).parent.parent.rmdir()
+
+    def test_chapel_registry_id_is_held_even_if_fixture_verified(self):
+        self.registry['chapel'] = {'worker': 'chapel-private'}
+        self.coverage['fixtureVerified'].append('chapel')
+        self.review['languages']['chapel'] = self.review['languages']['python']
+        self.put('wasm/chapel-private.js', '/* inert bootstrap */')
+        self.review['files'] = GATE['inventory'](self.export)
+        with self.assertRaisesRegex(ValueError, 'held IDs.*chapel'):
+            self.verify()
+
+    def test_unregistered_chapel_bootstrap_is_not_a_payload(self):
+        self.put('wasm/chapel-private.js', '/* inert bootstrap */')
+        self.review['files'] = GATE['inventory'](self.export)
+        self.assertEqual(self.verify(), (1, 5))
+
     def test_exact_release(self):
         self.assertEqual(self.verify(), (1, 4))
         self.assertIn('href="../wasm/assets/LICENSE"', (self.export / 'licenses/index.html').read_text())
