@@ -8,20 +8,37 @@ import java.nio.file.Path;
 
 /** JavaBox invokes this class by name. Program arguments use a dedicated file, not stdin. */
 public final class CompileServer {
+    static Object settings(Object compiler, String[] argv) throws Exception {
+        var a = compiler.getClass().getMethod("createArguments").invoke(compiler);
+        var type = a.getClass();
+        type.getMethod("setScript", boolean.class).invoke(a, true);
+        type.getMethod("setJvmTarget", String.class).invoke(a, "1.8");
+        type.getMethod("setNoOptimize", boolean.class).invoke(a, true);
+        type.getMethod("setFreeArgs", java.util.List.class).invoke(a, java.util.Arrays.asList(argv));
+        return a;
+    }
+    static Object exec(Object compiler, String[] argv) throws Exception {
+        var loader = compiler.getClass().getClassLoader();
+        var common = "org.jetbrains.kotlin.cli.common.";
+        var renderer = loader.loadClass(common + "messages.MessageRenderer");
+        var collector = loader.loadClass(common + "messages.MessageCollector");
+        var services = loader.loadClass("org.jetbrains.kotlin.config.Services");
+        var messages = loader.loadClass(common + "messages.PrintingMessageCollector")
+                .getConstructor(java.io.PrintStream.class, renderer, boolean.class)
+                .newInstance(System.err, renderer.getField("PLAIN_RELATIVE_PATHS").get(null), false);
+        var run = compiler.getClass().getMethod("exec", collector, services,
+                loader.loadClass(common + "arguments.CommonToolArguments"));
+        return run.invoke(compiler, messages, services.getField("EMPTY").get(null), settings(compiler, argv));
+    }
     public static void main(String[] ignored) {
         int status = 0;
         try (var config = new DataInputStream(new FileInputStream("/opt/ato/arguments"))) {
             // The pinned JavaBox demo does not apply the supplied main arguments.
             System.setProperty("user.dir", "/ATO/context");
             System.setProperty("java.io.tmpdir", "/ATO/tmp");
-            var args = new String[6 + config.readInt()];
-            args[0] = "-Xno-optimize";
-            args[1] = "-jvm-target";
-            args[2] = "1.8";
-            args[3] = "-script";
-            args[4] = "--";
-            args[5] = "/ATO/code.kts";
-            for (int i = 6; i < args.length; i++) {
+            var args = new String[1 + config.readInt()];
+            args[0] = "/ATO/code.kts";
+            for (int i = 1; i < args.length; i++) {
                 args[i] = new String(config.readNBytes(config.readInt()), StandardCharsets.UTF_8);
             }
             System.setProperty("kotlin.colors.enabled", "false");
@@ -41,8 +58,7 @@ public final class CompileServer {
             System.setProperty("java.class.path", cp);
             Thread.currentThread().setContextClassLoader(loader);
             var cli = Class.forName("org.jetbrains.kotlin.cli.jvm.K2JVMCompiler", true, loader);
-            var exit = cli.getMethod("exec", java.io.PrintStream.class, String[].class)
-                .invoke(cli.getConstructor().newInstance(), System.err, args);
+            var exit = exec(cli.getConstructor().newInstance(), args);
             status = (int) exit.getClass().getMethod("getCode").invoke(exit);
         } catch (Throwable err) {
             Throwable cause = err instanceof InvocationTargetException ? err.getCause() : err;

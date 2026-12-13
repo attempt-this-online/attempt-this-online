@@ -69,8 +69,10 @@ The local scheduler can **instead** run JetBrains Kotlin/JVM **1.2.71**
 (`1.2.71-release-64`), using the built-in script compiler rather than the
 1.9.21 runner and scripting plugins. This does not support modern Kotlin
 syntax or library APIs. It executes fresh `.kts` bytes, not a Kotlin/JS
-translation or a prebuilt class. The fixed arguments are `-Xno-optimize
--jvm-target 1.8 -script -- /ATO/code.kts`, followed by the script arguments.
+translation or a prebuilt class. The bootstrap sets the equivalent of
+`-Xno-optimize -jvm-target 1.8 -script -- /ATO/code.kts` via the compiler's
+argument object, avoiding reflective CLI option parsing. Script arguments
+are literal, including `-Xargfile=...` (the CLI would expand that file).
 The script runs in the same JavaBox 21 environment, **not** a Java 8 VM.
 
 Supply the official [compiler ZIP](https://github.com/JetBrains/kotlin/releases/download/v1.2.71/kotlin-compiler-1.2.71.zip)
@@ -92,6 +94,16 @@ npm run smoke:browser -- kotlin
 # Stronger test (currently not passing end to end):
 ATO_KOTLIN_WORKER=kotlin-legacy ATO_KOTLIN_URL="$ATO_TEST_URL" ATO_KOTLIN_CDP="$ATO_TEST_CDP" \
   node wasm/jvm-remainder/acceptance.mjs
+```
+
+Run the focused checks from `frontend` against a staged legacy distribution:
+
+```sh
+lib=public/wasm/assets/kotlin
+classes=$(mktemp -d)
+javac -proc:none --release 17 -cp "$lib/*" -d "$classes" \
+  wasm/jvm-remainder/legacy/CompileServer.java wasm/jvm-remainder/legacy/LegacyArgumentsTest.java
+java -cp "$classes:$lib/*" LegacyArgumentsTest
 ```
 
 This is opt-in only. A successful catalog run does not establish reliable
