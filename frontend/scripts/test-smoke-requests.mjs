@@ -37,16 +37,18 @@ const fixture = JSON.parse(await readFile(new URL('../../languages.json', import
 const source = await readFile(new URL('../public/wasm/elm-cli.js', import.meta.url));
 const worker = 'elm-cli';
 const active = [{ url: () => new URL('wasm/elm-cli.js', base).href }];
-const makeGate = (override = {}) => elmGate({ base, fixture, worker, source, ...override });
+const main = { isDetached: () => false };
+const page = (workers = active, frame = main) => ({ workers: () => workers, mainFrame: () => frame });
+const makeGate = (override = {}) => elmGate({ base, fixture, worker, source, page: page(), ...override });
 for (const change of [{ worker: 'raku' }, { source: Buffer.from('changed') }, { fixture: { ...fixture, input: 'changed' } }]) {
   assert.throws(() => makeGate(change), /Elm/);
 }
-function request({ bytes = body, length = String(body.length), redirect = null, encoding,
+function request({ frame = () => main, bytes = body, length = String(body.length), redirect = null, encoding,
   url = blob, responseURL = blob, type = 'other', method = 'GET', mime = 'text/javascript',
   status = 200, missing = false, unreadable = false } = {}) {
   return {
     url: () => url, method: () => method, resourceType: () => type,
-    redirectedFrom: () => redirect, redirectedTo: () => null,
+    frame, redirectedFrom: () => redirect, redirectedTo: () => null,
     response: async () => missing ? null : {
       url: () => responseURL, status: () => status,
       headers: () => ({ 'content-type': mime, 'content-length': length, 'content-encoding': encoding }),
@@ -63,13 +65,25 @@ for (const change of [{ url: `blob:null/${uuid}` }, { url: blob + '/other' }, { 
   { bytes: Buffer.alloc(body.length + 1) }]) assert.equal(await strict(change), false);
 assert.equal(await makeGate().verify(), false, 'missing import');
 for (const workers of [[], [...active, ...active], [{ url: () => new URL('wasm/raku.js', base).href }]]) {
-  assert.equal(makeGate().observe(request(), workers), false);
+  assert.equal(makeGate({ page: page(workers) }).observe(request()), false);
+}
+const unrelated = { isDetached: () => false };
+for (const frame of [() => unrelated, () => null, () => { throw Error('no frame'); }]) {
+  const scoped = makeGate();
+  assert.equal(scoped.observe(request({ frame })), false, 'unrelated or unavailable frame must escape');
+  assert.ok(scoped.observe(request()), 'unrelated import must not consume the real page slot');
+  assert.equal(await scoped.verify(), false);
+}
+const detached = { isDetached: () => true };
+assert.equal(makeGate({ page: page(active, detached) }).observe(request({ frame: () => detached })), false);
+for (const absent of [{}, { ...request(), frame: undefined }]) {
+  assert.equal(makeGate().observe(absent), false, 'missing frame API');
 }
 const gate = makeGate();
-assert.ok(gate.observe(request(), active));
-assert.equal(gate.observe(request(), active), false, 'duplicate must escape');
+assert.ok(gate.observe(request()));
+assert.equal(gate.observe(request()), false, 'duplicate must escape');
 assert.equal(await gate.verify(), false, 'Raku/test bytes cannot satisfy Elm');
-assert.equal(gate.observe(request(), active), false, 'late import');
+assert.equal(gate.observe(request()), false, 'late import');
 console.log('ok Elm fixture pins and strict single import checks');
 
 // Exercise the exact function serialized by page.evaluate with a deterministic clock.

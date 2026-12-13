@@ -44,14 +44,11 @@ try {
   const page = await context.newPage();
   const escaped = [];
   let rakuHash, glueCheck, elm;
-  if (registry.elm && (!requested.length || requested.includes('elm'))) {
-    await page.exposeFunction('verifyElmImport', () => elm?.verify() ?? false);
-  }
   const extraFixtures = { backhand: { code: "\"ol!,ld elWHro\"", output: 'Hello, World!' }, labyrinth: { code: '72.101.108:..111.44.32.87.111.114.108.100.33.@', output: 'Hello, World!' } }; // Upstream Labyrinth example
   context.on('request', request => {
     const url = new URL(request.url());
     if (isPreviewRequest(url, base)) return;
-    if (elm && url.protocol === 'blob:' && elm.observe(request, page.workers())) return;
+    if (elm && url.protocol === 'blob:' && elm.observe(request)) return;
     if (rakuHash && !glueCheck && url.protocol === 'blob:') {
       // Only one import during the Raku fixture. Missing/unreadable bodies fail closed.
       glueCheck = isRakuGlue(request, base, rakuHash).catch(() => false);
@@ -61,6 +58,7 @@ try {
   const failures = [];
   for (const [language, runtime] of Object.entries(registry)) {
     if (requested.length && !requested.includes(language)) continue;
+    let elmPage;
     try {
       if (language === 'raku' && runtime.worker === 'raku') {
         const pins = await readFile(new URL('../wasm/raku-modern/rakudo-evidence/sha256.txt', import.meta.url), 'utf8');
@@ -70,9 +68,14 @@ try {
       assert.ok(fixture, `No catalog fixture for ${language}`);
       if (language === 'elm') {
         const source = await readFile(new URL('../public/wasm/elm-cli.js', import.meta.url));
-        elm = elmGate({ base, fixture, worker: runtime.worker, source });
+        // Earlier fixtures can still have terminating pthreads. Keep the same
+        // context-wide request monitor, but require a new page for this import.
+        elmPage = await context.newPage();
+        await elmPage.exposeFunction('verifyElmImport', () => elm?.verify() ?? false);
+        await elmPage.goto(base.href);
+        elm = elmGate({ base, fixture, worker: runtime.worker, source, page: elmPage });
       }
-      const result = await page.evaluate(runSmokeWorker, {
+      const result = await (elmPage ?? page).evaluate(runSmokeWorker, {
         language, runtime, fixture, base: base.href, fixtureTimeout,
       });
       if (elm) {
@@ -93,6 +96,7 @@ try {
       console.error(`not ok ${language}: ${error.message}`);
     } finally {
       elm = undefined;
+      if (elmPage) await elmPage.close();
       rakuHash = undefined;
       if (glueCheck) {
         assert.ok(await glueCheck, 'Unexpected or unverified blob request during Raku');
