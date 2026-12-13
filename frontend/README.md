@@ -5,9 +5,11 @@ The browser preview builds a static site: there is no execution endpoint or fall
 ```sh
 cd frontend
 npm ci
-npm run build            # requires Node, Python 3.12+, and curl
+npm run build            # requires a supported Node LTS, Python 3.12+, and curl
 python3 -m http.server 8000 --directory out
 ```
+
+Use Node.js 22, 24 or 26 LTS, with current security updates. Next.js 16 keeps the Pages Router and static export. The dev and build scripts explicitly select Webpack for the existing build ID injection; Next.js 16 defaults to Turbopack otherwise. Type checking remains part of `next build`. Next.js no longer runs ESLint in the build, and the previous ATO build explicitly skipped linting. React and Tailwind are unchanged. Next.js 16 still supports React 18 in the Pages Router, but it warns that React 18 support will be removed in Next.js 17.
 
 `frontend/out` is a local preview artifact, not a release bundle. Build from a clean checkout: Next copies the contents of `public/`, so a runtime being disabled in the registry is not a redistribution boundary. For a project-subpath build, use
 `NEXT_PUBLIC_BASE_PATH=/your-repository npm run build`. For development, run

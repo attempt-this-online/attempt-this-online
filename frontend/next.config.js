@@ -11,7 +11,4 @@ module.exports = {
     config.plugins.push(new webpack.DefinePlugin({ buildId: JSON.stringify(buildId) }));
     return config;
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
 };

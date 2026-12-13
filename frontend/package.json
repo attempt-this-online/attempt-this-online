@@ -3,8 +3,8 @@
   "version": "0.2.4",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "python3 scripts/stage-wasm.py && next build",
+    "dev": "next dev --webpack",
+    "build": "python3 scripts/stage-wasm.py && next build --webpack",
     "smoke:browser": "node scripts/smoke-browser.mjs"
   },
   "dependencies": {
@@ -17,7 +17,7 @@
     "js-base64": "^3.6.1",
     "localforage": "^1.9.0",
     "lodash": "^4.17.21",
-    "next": "^14.2.5",
+    "next": "16.5.1",
     "next-build-id": "^3.0.0",
     "pako": "^1.0.11",
     "prop-types": "^15.7.2",
@@ -30,11 +30,12 @@
   "devDependencies": {
     "@types/react": "^17.0.3",
     "autoprefixer": "^10.4.2",
-    "eslint": "^8.56.0",
-    "eslint-config-next": "^14.2.5",
     "playwright-core": "1.55.1",
     "postcss": "^8.4.39",
     "tailwindcss": "^3.4.6",
     "typescript": "^5.4.4"
+  },
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || ^26.0.0"
   }
 }
