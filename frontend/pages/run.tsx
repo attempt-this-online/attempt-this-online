@@ -114,9 +114,37 @@ function _Run(
 
   const [killCallback, setKillCallback] = useState<(() => void) | null>(null);
 
-  const submit = async (event: SyntheticEvent) => {
+  const chapelStop = useRef<(() => void) | null>(null);
+  const generation = useRef(0);
+  const [chapelResult, setChapelResult] = useState(false);
+  const [admission, setAdmission] = useState<ReturnType<typeof API.chapelAdmission> | null>(null);
+  useEffect(() => () => {
+    ++generation.current;
+    chapelStop.current?.();
+    chapelStop.current = null;
+  }, []);
+  useEffect(() => {
+    if (language !== 'chapel') {
+      chapelStop.current?.();
+      setAdmission(null);
+      return undefined;
+    }
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => {
+      const state = API.chapelAdmission();
+      setAdmission(state);
+      if (state.waitMs > 0) timer = setTimeout(refresh, Math.ceil(state.waitMs));
+    };
+    refresh();
+    return () => clearTimeout(timer);
+  }, [language, submitting]);
+
+  const submit = async (event: SyntheticEvent, retryChapel = false) => {
     event.preventDefault();
-    if (!readyToSubmit) return;
+    if (!readyToSubmit || chapelStop.current || retryChapel !== needsRetry) return;
+    const chapel = language === 'chapel';
+    const run = ++generation.current;
+    setChapelResult(chapel);
     setSubmitting(true);
     setStatusType(null);
     setTiming('');
@@ -145,7 +173,8 @@ function _Run(
         programArguments: programArguments!,
         timeout: 60, // TODO
       };
-      [killCallback1, pData] = API.runLocal(payload);
+      [killCallback1, pData] = API.runLocal(payload, retryChapel);
+      if (chapel) chapelStop.current = killCallback1;
     } catch (e) {
       console.error(e);
       notify(e instanceof Error ? e.message : 'Could not run program');
@@ -162,7 +191,11 @@ function _Run(
       let data: API.RunAPIResponse;
       try {
         [data, pData] = await pData;
+        if (run !== generation.current) return;
       } catch (e) {
+        if (run !== generation.current) return;
+        chapelStop.current?.();
+        chapelStop.current = null;
         setKillCallback(null);
         console.error(e);
         notify('An error occurred; see the console for details');
@@ -170,6 +203,7 @@ function _Run(
         return;
       }
       if ('Done' in data) {
+        chapelStop.current = null;
         setKillCallback(null);
 
         setStatusType(data.Done.status_type);
@@ -189,11 +223,11 @@ function _Run(
       }
       if ('Stdout' in data) {
         const output = data.Stdout;
-        setStdout(current => concatUint8Array(current, output));
+        setStdout(current => run === generation.current ? concatUint8Array(current, output) : current);
       }
       if ('Stderr' in data) {
         const output = data.Stderr;
-        setStderr(current => concatUint8Array(current, output));
+        setStderr(current => run === generation.current ? concatUint8Array(current, output) : current);
       }
     } while (pData);
 
@@ -409,17 +443,23 @@ ${markdownCode}
   const runtime = language ? API.runtimeFor(language) : undefined;
   const cannotRun = !language ? null
     : !runtime ? 'No browser runtime for this language yet. You can still edit and share it.'
+    : language === 'chapel' && !submitting && admission?.blocked
+      ? 'Chapel cleanup is unconfirmed. Close this tab before running Chapel again.'
+    : language === 'chapel' && !submitting && admission?.waitMs
+      ? 'Cleanup requested. Waiting before another attempt; browser threads may still be running.'
     : isAdvanced ? 'Custom shell runners are not supported in the browser.'
     : runtime.requiresIsolation && typeof crossOriginIsolated !== 'undefined' && !crossOriginIsolated
       ? 'This runtime requires cross-origin isolation (COOP/COEP).'
     : options?.length && !runtime.options ? 'Interpreter options are not supported by this browser runtime yet.'
     : null;
+  const needsRetry = language === 'chapel' && admission?.retry === true && !admission.blocked;
   const readyToSubmit = !submitting && language && codeEncoding && !cannotRun
+    && (language !== 'chapel' || !!admission)
     && options !== null && programArguments !== null;
 
   const keyDownHandler = (e: any) => {
     if (
-      readyToSubmit && e.ctrlKey && !e.shiftKey && !e.metaKey && !e.altKey
+      readyToSubmit && !needsRetry && e.ctrlKey && !e.shiftKey && !e.metaKey && !e.altKey
       && e.key === 'Enter'
     ) {
       submit(e);
@@ -475,7 +515,7 @@ ${markdownCode}
               fullWidthMode ? '' : ' md:container md:mx-auto'
             }`}
           >
-            <form onSubmit={submit}>
+            <form onSubmit={e => submit(e)}>
               <div className="flex flex-wrap justify-between mt-4 pb-1 gap-y-2">
                 <div className="mr-4 my-auto" style={{ flexGrow: 99999 }}>
                   <span className="my-auto">
@@ -652,6 +692,15 @@ ${markdownCode}
               >
                 Input
               </CollapsibleText>
+              {runtime?.worker === 'chapel-private' && (
+                <p className="mb-2 text-sm text-gray-700 dark:text-gray-300">
+                  Experimental single-locale Chapel 2.8 for WebAssembly, not Linux Chapel.
+                  Compilation counts toward 60 seconds. Stop disconnects output but browser
+                  threads can keep running. Close this tab if activity persists.
+                  {!submitting && admission?.retry && !cannotRun
+                    && ' Retry starts fresh workers; earlier shutdown is not confirmed.'}
+                </p>
+              )}
               {runtime?.worker === 'kotlin-legacy' && (
                 <p className="mb-2 text-sm text-gray-700 dark:text-gray-300">
                   Experimental Kotlin/JVM 1.2.71 scripts, not current Kotlin. Compilation can exceed
@@ -666,12 +715,13 @@ ${markdownCode}
               {cannotRun && <p className="mb-2" role="status">{cannotRun}</p>}
               <div className="flex mb-6 items-center">
                 <button
-                  type="submit"
+                  type={needsRetry ? 'button' : 'submit'}
+                  onClick={needsRetry ? e => submit(e, true) : undefined}
                   className="rounded px-4 py-2 bg-blue-500 hover:bg-blue-400 text-white flex focus:outline-none focus:ring disabled:bg-gray-200 disabled:text-black dark:disabled:bg-gray-700 dark:disabled:text-white disabled:cursor-not-allowed transition"
                   onKeyDown={keyDownHandler}
                   disabled={!readyToSubmit}
                 >
-                  <span>Execute</span>
+                  <span>{needsRetry && !submitting ? 'Retry Chapel' : 'Execute'}</span>
                   {submitting && (
                     /* this SVG is taken from https://git.io/JYHot, under the MIT licence https://git.io/JYHoh */
                     <svg
@@ -711,7 +761,9 @@ ${markdownCode}
                 )}
                 {statusType && (
                   <p className="ml-4">
-                    {statusToString(statusType, statusValue!)}
+                    {chapelResult && statusType === 'stopped'
+                      ? 'Stop requested — output disconnected. Thread shutdown is not confirmed.'
+                      : statusToString(statusType, statusValue!)}
                   </p>
                 )}
               </div>
