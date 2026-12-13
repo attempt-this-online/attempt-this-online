@@ -20,7 +20,8 @@ class PreviewTest(unittest.TestCase):
         self.body = bytes(range(20))
         self.disk = '/wasm/assets/unkernel/debian.erofs'
         self.gnu = '/wasm/assets/unkernel-gcc/root-' + 'a' * 64 + '.ext4'
-        for path in (self.disk, self.gnu, '/ordinary'):
+        self.dyalog = '/wasm/assets/dyalog-private/debian.erofs'
+        for path in (self.disk, self.gnu, self.dyalog, '/ordinary'):
             file = root / path.lstrip('/')
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(self.body)
@@ -41,7 +42,7 @@ class PreviewTest(unittest.TestCase):
             conn.close()
 
     def test_exact_prefixed_disk_slice_and_head(self):
-        for disk in (self.disk + '?kwb=2', self.gnu):
+        for disk in (self.disk + '?kwb=2', self.gnu, self.dyalog):
             status, headers, body = self.request('/ato' + disk, 'bytes=3-9')
             self.assertEqual((status, body), (206, self.body[3:10]))
             self.assertEqual(headers['Content-Range'], 'bytes 3-9/20')

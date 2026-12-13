@@ -44,6 +44,19 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'held IDs.*husk'):
             self.verify()
 
+    def test_dyalog_requires_public_release_review(self):
+        path = 'wasm/assets/dyalog-private/runtime/dyalog'
+        self.put(path, 'private')
+        self.review['files'] = GATE['inventory'](self.export)
+        with self.assertRaisesRegex(ValueError, 'private runtime files.*dyalog-private'):
+            self.verify()
+        (self.export / path).unlink()
+        self.review['files'] = GATE['inventory'](self.export)
+        self.registry['dyalog_apl'] = self.registry['python']
+        self.coverage['fixtureVerified'].append('dyalog_apl')
+        with self.assertRaisesRegex(ValueError, 'held IDs.*dyalog_apl'):
+            self.verify()
+
     def test_exact_release(self):
         self.assertEqual(self.verify(), (1, 4))
         self.assertIn('href="../wasm/assets/LICENSE"', (self.export / 'licenses/index.html').read_text())

@@ -74,6 +74,16 @@ Husk, J-uby and Ruby catalog checks in network-isolated, sandboxed Chromium.
 Funky2 also passed argv, stdin, diagnostic and byte limits, active cancellation
 and fresh-worker recovery. This is not a full 104-ID build or a release grant.
 
+## Dyalog APL (private)
+
+The opt-in [Dyalog profile](../frontend/wasm/dyalog-private/README.md) runs the
+pinned official ARM64 Dyalog 21.0 package through the original ATO and vendor
+batch launchers in Unkernel. Its unchanged `dyalog_apl` fixture and focused
+byte-stream, argument, Stop, recovery, and timeout checks passed in a separate
+Chromium run. This does not change the historical 104-ID target below or
+establish a single 106-runtime export. No proprietary package is in Git;
+public inclusion requires a separate publisher decision.
+
 ## Combined Linux preview
 
 All seven Linux guests above were staged together in one `/ato` Next export and

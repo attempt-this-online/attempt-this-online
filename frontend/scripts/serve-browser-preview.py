@@ -38,7 +38,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(404)
             return None
         relative = path.removeprefix(self.base)
-        if re.fullmatch(r'/wasm/assets/(?:unkernel/debian\.erofs|'
+        if re.fullmatch(r'/wasm/assets/(?:(?:unkernel|dyalog-private)/debian\.erofs|'
                         r'unkernel-gcc/(?:distro-[a-f0-9]{64}\.erofs|root-[a-f0-9]{64}\.ext4))', relative):
             value = self.headers.get('Range')
             if value is not None:

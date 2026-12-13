@@ -81,11 +81,11 @@ def render_index(review, files):
 # These paths or IDs still have an explicit private-only or rights hold.
 # Retire entries in a reviewed change when the exact underlying hold is closed.
 PRIVATE_PREFIXES = tuple(f'wasm/assets/{name}/' for name in (
-    'legacymes', 'husk-private', 'j-uby-private', 'scala3-js', 'unkernel', 'unkernel-gcc',
+    'legacymes', 'husk-private', 'j-uby-private', 'scala3-js', 'unkernel', 'unkernel-gcc', 'dyalog-private',
 ))
 HELD_IDS = frozenset({
     'backhand', 'flip', 'minigolf', 'funky2', 'husk', 'j_uby', 'k_ktye',
-    'charcoal', 'jelly', 'thunno2', 'vyxal',
+    'charcoal', 'jelly', 'thunno2', 'vyxal', 'dyalog_apl',
 })
 
 
