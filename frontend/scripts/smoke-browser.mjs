@@ -5,18 +5,22 @@ import { deflateRawSync } from 'node:zlib';
 import { encode } from '@msgpack/msgpack';
 import { chromium } from 'playwright-core';
 import { runSmokeWorker } from './smoke-worker.mjs';
+import { runChapelSmoke } from './smoke-chapel.mjs';
+import { check106, exact106, usesChapel, verify106 } from './smoke-target.mjs';
 import { elmGate, isPreviewRequest, isRakuGlue } from './smoke-requests.mjs';
 
 const base = new URL(process.env.ATO_TEST_URL || 'http://127.0.0.1:8000/');
 if (!base.pathname.endsWith('/')) base.pathname += '/';
 const readJSON = async name => JSON.parse(await readFile(new URL(name, import.meta.url), 'utf8'));
+const requested = process.argv.slice(2);
+const full106 = exact106(process.env, requested);
 const [registry, catalog] = await Promise.all([
   process.env.ATO_TEST_REGISTRY
     ? JSON.parse(await readFile(process.env.ATO_TEST_REGISTRY, 'utf8'))
     : readJSON('../lib/wasm-runtimes.generated.json'),
   readJSON('../../languages.json'),
 ]);
-const requested = process.argv.slice(2);
+if (full106) check106(catalog, registry);
 if (process.env.ATO_TEST_EXPECT_104 === '1') {
   assert.equal(requested.length, 0, 'Use the full smoke suite for the 104-runtime target');
   const expected = Object.keys(catalog).filter(id => id !== 'chapel' && id !== 'dyalog_apl').sort();
@@ -55,7 +59,8 @@ try {
     } else escaped.push(request.url());
   });
   await page.goto(base.href);
-  const failures = [];
+  const failures = [], passed = [];
+  let verifiedElm = 0, verifiedRaku = 0;
   for (const [language, runtime] of Object.entries(registry)) {
     if (requested.length && !requested.includes(language)) continue;
     let elmPage;
@@ -75,12 +80,17 @@ try {
         await elmPage.goto(base.href);
         elm = elmGate({ base, fixture, worker: runtime.worker, source, page: elmPage });
       }
-      const result = await (elmPage ?? page).evaluate(runSmokeWorker, {
+      const dispatch = usesChapel(language, runtime) ? runChapelSmoke : runSmokeWorker;
+      const result = await (elmPage ?? page).evaluate(dispatch, {
         language, runtime, fixture, base: base.href, fixtureTimeout,
       });
       if (elm) {
         assert.ok(elm.verified, 'Missing verified Elm response');
+        verifiedElm++;
         console.log('Verified Elm compiled.js import against fixture pin');
+      }
+      if (full106 && language === 'raku') {
+        assert.ok(glueCheck && await glueCheck, 'Missing verified Raku response');
       }
       // The exact Exceptionally fixture prints before its explicit division by zero.
       const expectedCode = language === 'exceptionally' ? 1 : 0;
@@ -90,6 +100,7 @@ try {
       const expectedOutput = { elm: 'hello\n', picat: 'Hello, World!' }[language] ?? fixture.output;
       assert.deepEqual(result.truncated, [false, false], `${language}: unexpected output truncation`);
       assert.deepEqual(Buffer.from(result.stdout), Buffer.from(expectedOutput), `${language} stdout bytes`);
+      passed.push(language);
       console.log(`ok ${language}`);
     } catch (error) {
       failures.push(new Error(`${language}: ${error.message}`));
@@ -100,6 +111,7 @@ try {
       rakuHash = undefined;
       if (glueCheck) {
         assert.ok(await glueCheck, 'Unexpected or unverified blob request during Raku');
+        verifiedRaku++;
         console.log('Verified local Raku bootstrap blob against moar.js pin');
         glueCheck = undefined;
       }
@@ -160,7 +172,9 @@ try {
   }
   assert.deepEqual(escaped, [], 'No code execution endpoint or third-party asset requests');
   if (failures.length) throw new AggregateError(failures, 'Browser runtime fixture failures');
+  if (full106) verify106(passed, verifiedElm, verifiedRaku);
   await context.close();
+  assert.deepEqual(escaped, [], 'No escaped requests during teardown');
 } finally {
   await browser.close();
 }
