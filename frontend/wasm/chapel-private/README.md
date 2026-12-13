@@ -61,6 +61,25 @@ exact output size/digest, and exposes the JS only with the completed stage.
 The runtime's single exact package hook consumes those bytes; there is no raw
 `.data` URL fallback in the intended worker path.
 
+## Browser validation
+
+At `d150f33`, a fresh offline Next.js 16 `/ato` export passed the unchanged
+Chapel fixture through both the shared smoke adapter and the editor under the
+standard 60-second run deadline. In sandboxed Headless Chromium 156.0.8078.4,
+the editor also passed delayed teardown and explicit same-page retry for a
+busy program and a program blocked on an empty `sync` variable. The original
+fast CPU-quiescence check failed in both cases. In these two trials all five
+Workers were gone by the approximately 2.2-second sample, CPU was quiet
+through the 3.5-second check, and retry returned the exact catalog output.
+The cooldown is a rate limit, not a browser shutdown acknowledgement or a
+cross-browser guarantee.
+
+This focused result is not a clean 106-runtime build. For an independently
+staged full target, `ATO_TEST_EXPECT_106=1 npm run smoke:browser` requires the
+exact reviewed registry and all fixtures at the default deadline. Do not pass
+filters or registry/timeout overrides. A catalog pass does not replace the
+separate editor Stop checks.
+
 Source and gate tests, without the private artifacts:
 
 ```sh
