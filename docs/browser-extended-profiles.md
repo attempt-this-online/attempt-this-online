@@ -80,9 +80,24 @@ The opt-in [Dyalog profile](../frontend/wasm/dyalog-private/README.md) runs the
 pinned official ARM64 Dyalog 21.0 package through the original ATO and vendor
 batch launchers in Unkernel. Its unchanged `dyalog_apl` fixture and focused
 byte-stream, argument, Stop, recovery, and timeout checks passed in a separate
-Chromium run. This does not change the historical 104-ID target below or
+Chromium run. This does not change the historical 104-ID target above or
 establish a single 106-runtime export. No proprietary package is in Git;
 public inclusion requires a separate publisher decision.
+
+## Incremental 105-runtime validation
+
+A private incremental `/ato` preview passed the full Chromium fixture suite
+for every catalog ID except `chapel`, with the 60-second Worker deadline.
+This included Dyalog APL, opt-in Kotlin/JVM 1.2.71, both pinned Elm and Raku
+imports, and the shared editor and legacy-link checks. The application and
+changed runtime assets were freshly built; unchanged assets came from an
+independently hash-verified earlier staging tree through a loopback-only test
+server. This was **not a standalone static export or a clean 105-runtime
+build**. The test did not resolve Kotlin 1.9.21 or establish bounded owner
+Worker teardown after legacy Kotlin's natural completion.
+
+Chapel independently ran the unchanged fixture, but stopping the program did
+not reliably quiesce its pthread group. It remains outside this preview.
 
 ## Combined Linux preview
 
