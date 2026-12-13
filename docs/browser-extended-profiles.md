@@ -9,15 +9,13 @@ one clean build enables the full set, or permission to serve runtime files.
 | Scala 3 | Scala 3.8.3 on Scala.js 1.20.2: original catalog fixture and typed I/O, diagnostics, output cap, existing permalink, and finite editor Stop/recovery | JavaScript target, not Scala/JVM. Optional, locked inputs; no default/public registration. |
 | Node, Deno, SBCL, Factor | Genuine runtimes in an ARM64 Linux guest under Unkernel; Factor uses Box64. Exact fixtures and separate tested byte I/O and diagnostics. | The privately tested Node release is archived. Guest ABI, Stop, source/notice and release checks are separate. |
 | GNU D, GNAT, GCC Go | Debian Bookworm AArch64 GCC 11.3.0-12 inside the browser, original Bash and `yargs` launch; genuine fresh ARM64 executables and exact output. | Not the historical Arch/x86-64 image. The test images were independently sealed, not rebuilt by the frontend build. |
-| Chapel | Original 2.8 source compiled and linked to fresh Wasm in Chromium, exact output and exit 0 in 20.824 s in the retained probe. | Do not enable this profile: active Stop did not quiesce the actual pthread group. The separate Linux candidate timed out. |
+| Chapel | Opt-in 2.8 direct Wasm compiler: the focused Next.js 16 fixture and editor passed. Busy and blocked editor runs passed delayed teardown and explicit retry in tested Chromium. | Fast Stop failed in both cases. This is a private profile, not a browser-wide shutdown guarantee. The separate Linux candidate timed out. |
 
-Dyalog has no local pass. Excluding Dyalog and unregistered Chapel gives the
-**104-ID integration target**, not the number currently ready to ship. A
-maintainer build is ready only when it stages those exact IDs from documented,
-verified inputs in one clean checkout and passes cold fixtures against that
-one export. In particular Kotlin still fails the 60 s combined check on the
-previous JVM profile; its separate CheerpJ catalog pass is not an integrated
-result. A private Debian ARM64 HotSpot 17.0.21.1 guest under Unkernel proved
+The [clean private 106-runtime target](browser-private-106.md) adds Dyalog and
+Chapel to the historical 104-ID target below. Dyalog passed the incremental
+105-runtime validation alongside the faster opt-in Kotlin/JVM 1.2.71 profile.
+That was not a clean standalone export; original Kotlin 1.9.21 remains
+unresolved. Its separate CheerpJ catalog pass is not an integrated result. A private Debian ARM64 HotSpot 17.0.21.1 guest under Unkernel proved
 real mixed-mode JIT in 13.488 seconds with a named compiled method and exact
 checksum. A separate cold run of the original Kotlin 1.9.21 fixture on that
 guest started Kotlin, but reached the unchanged 60-second limit before a guest
