@@ -1,7 +1,7 @@
 --- a/Zend/zend_alloc.c
 +++ b/Zend/zend_alloc.c
 @@ -881,6 +881,16 @@
-
+ 
  static void *zend_mm_chunk_alloc_int(size_t size, size_t alignment)
  {
 +#ifdef __EMSCRIPTEN__
@@ -15,7 +15,7 @@
 +	return ptr;
 +#else
  	void *ptr = zend_mm_mmap(size);
-
+ 
  	if (ptr == NULL) {
 @@ -940,6 +950,7 @@
  #endif
@@ -23,7 +23,7 @@
  	}
 +#endif
  }
-
+ 
  static void *zend_mm_chunk_alloc(zend_mm_heap *heap, size_t size, size_t alignment)
 @@ -962,7 +973,11 @@
  		return;
@@ -35,7 +35,7 @@
  	zend_mm_munmap(addr, size);
 +#endif
  }
-
+ 
  static int zend_mm_chunk_truncate(zend_mm_heap *heap, void *addr, size_t old_size, size_t new_size)
 @@ -976,7 +991,7 @@
  		}

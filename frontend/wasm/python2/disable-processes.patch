@@ -19,5 +19,6 @@
 +#undef HAVE_WAITPID
 +#undef HAVE_TTYNAME
 +#endif
-
+ 
  #ifndef _MSC_VER
+ 

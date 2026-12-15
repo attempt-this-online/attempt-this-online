@@ -2,8 +2,8 @@
 +++ b/src/loadlib.c
 @@ -721,6 +721,8 @@
  }
-
-
+ 
+ 
 +extern int luaopen_lfs (lua_State *L);
 +
  LUAMOD_API int luaopen_package (lua_State *L) {

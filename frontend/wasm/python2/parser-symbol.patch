@@ -18,5 +18,5 @@ Avoid a wasm link collision with the real grammar in Python/graminit.c.
 -    return &_PyParser_Grammar;
 +    return &_PyParser_MetaGrammar;
  }
-
+ 
  grammar *

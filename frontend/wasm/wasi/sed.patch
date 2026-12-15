@@ -3,13 +3,13 @@
 @@ -87,6 +87,10 @@
    return dtablesize;
  }
-
+ 
 +#elif defined __wasi__
 +
 +int getdtablesize (void) { return 1024; } /* ATO WASI descriptor limit. */
 +
  #else
-
+ 
  # include <limits.h>
 --- a/sed/utils.c
 +++ b/sed/utils.c
@@ -26,5 +26,5 @@
    umask (save_umask);
 +#endif
    FILE *fp = NULL;
-
+ 
    if (0 <= fd)
