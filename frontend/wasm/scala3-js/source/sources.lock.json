@@ -1,0 +1,80 @@
+{
+  "fingerprint": "3B04D753C9050D9A5D343F39843C48A565F8F04B",
+  "Temurin_release": "https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.12.1%2B1",
+  "Temurin_vendor_commit": "https://github.com/adoptium/jdk21u/commit/1c417fbfc2f70ab03a565b0af0a5a3c6f5e15ad6",
+  "Temurin_build_commit": "https://github.com/adoptium/temurin-build/commit/e6ba7dec3d07654074559310376a3ae89da5f4ac",
+  "java_base_extract": "https://github.com/univalence-xyz/scala3-on-wasm/blob/8fdbb99d312de6935bb7482624245caafac27b66/project/SjSCompilerHelper.scala#L203-L227",
+  "upstream_build": "https://github.com/tothambrus11/scala-toolchain-wasm/blob/4827162e253fda0d94a5e8d18550a2b42cba4495/scripts/build.sh",
+  "upstream_notice": "https://github.com/tothambrus11/scala-toolchain-wasm/blob/4827162e253fda0d94a5e8d18550a2b42cba4495/NOTICE.md",
+  "npm_notice_sha256": "96f88bd9d960efc720b539c30345771399372a1da7e1e4497426e5aa5b995e86",
+  "inputs": {
+    "OpenJDK21U-jdk-sources_21.0.12.1_1.tar.gz": {
+      "size": 115126841,
+      "digest": "sha256:573057d03584ae793fb7ec9a14c76d826d9187a53efeefd99da47403a5308234",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1/OpenJDK21U-jdk-sources_21.0.12.1_1.tar.gz"
+    },
+    "OpenJDK21U-jdk-sources_21.0.12.1_1.tar.gz.sha256.txt": {
+      "size": 108,
+      "digest": "sha256:a67c8b520c5a2bfe42405fe1b7baef468e7855795e52458222841d388c07d7b2",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1/OpenJDK21U-jdk-sources_21.0.12.1_1.tar.gz.sha256.txt"
+    },
+    "OpenJDK21U-jdk-sources_21.0.12.1_1.tar.gz.sig": {
+      "size": 310,
+      "digest": "sha256:399c667d81039fc7611dd3172d055f5a8f86de85569dee5fb6522ff5849f2f99",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1/OpenJDK21U-jdk-sources_21.0.12.1_1.tar.gz.sig"
+    },
+    "OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz": {
+      "size": 207473347,
+      "digest": "sha256:ce79869e1307ed8ee1e2baa86a412b1eb5b75d10a01006d788a6f968bcfaee94",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1/OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz"
+    },
+    "OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz.sha256.txt": {
+      "size": 118,
+      "digest": "sha256:c49c22f6dbaf89956247e8785a168fb504d844bd65154d00d502fa4b146cc368",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1/OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz.sha256.txt"
+    },
+    "OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz.sig": {
+      "size": 310,
+      "digest": "sha256:450b93d748853a0bb62031abeac68add6775df117138a8ed60b79b5d6acc5911",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1/OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz.sig"
+    },
+    "scala-toolchain-wasm-0.3.4.tar.gz": {
+      "size": 58547328,
+      "digest": "sha256:b09b7c3ce748f604a1e7487e30f6f6034d51f6705b3fbdad75f38b17f58857f1",
+      "url": "https://github.com/tothambrus11/scala-toolchain-wasm/releases/download/v0.3.4/scala-toolchain-wasm-0.3.4.tar.gz"
+    },
+    "SHA256SUMS": {
+      "size": 215,
+      "digest": "sha256:bd34feb726e39d0b13d291cbca239974663fb5eb8650c6c88580d44e5fdee008",
+      "url": "https://github.com/tothambrus11/scala-toolchain-wasm/releases/download/v0.3.4/SHA256SUMS"
+    }
+  },
+  "distro": {
+    "commit": "4827162e253fda0d94a5e8d18550a2b42cba4495",
+    "fork": "8fdbb99d312de6935bb7482624245caafac27b66",
+    "runtime_ir_members": 5175,
+    "jrt_java_base_members": 7587
+  },
+  "scala_js": {
+    "source": "https://github.com/scala-js/scala-js/tree/v1.20.2",
+    "library_sha1": "c0a6797d373bdfe21754054a151f814a86398428",
+    "library_sources_sha1": "6d760c62178fc00f91c1b5fd2f22b4804c6037fd"
+  },
+  "patches": {
+    "host/module-loader.js": {
+      "official": "da0d25e40cb1b339d641a2c24aca0ac4c313f87e63085136bc75b2579b129fea",
+      "npm": "cc55f29ed69845b03c4be83fbe7307b72fe05dcca27097d0028ceaabd922ec59",
+      "path": "host-module-loader.js.patch"
+    },
+    "host/toolchain.js": {
+      "official": "6fb842977aa125ab9156f7e30932828dd3d490c5c38391f004bf2104f3224ba4",
+      "npm": "12cfbc3644e0786b26bf7b8a4b34b11acf73dcdbf329e7bad99ce047b76c80ba",
+      "path": "host-toolchain.js.patch"
+    },
+    "manifest.json": {
+      "official": "74d5c0fafbf351695afdf725d61bb38f1ff45a36dd8eba2eeff1ee12da470a27",
+      "npm": "ca5d9635fd71500e3deb50903e4e95af1f0a3a902610b09f0bd58d3921636c29",
+      "path": "manifest.json.patch"
+    }
+  }
+}

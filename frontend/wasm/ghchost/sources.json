@@ -1,0 +1,26 @@
+{
+  "wasm32-wasi-ghc-9.14": {
+    "url": "https://github.com/haskell-wasm/ghc-wasm-bindists/releases/download/20251102T155004/wasm32-wasi-ghc-9.14.tar.xz",
+    "sha256": "de46949f8e5e85f84d56c1370571d2c6d460f665afb279a893913b7af2debdbd"
+  },
+  "wasi-sdk": {
+    "url": "https://github.com/haskell-wasm/ghc-wasm-bindists/releases/download/20251012T133442/wasi-sdk.tar.gz",
+    "sha256": "50384a7e92b83853be7a582b8627f93c7b459adc2c409b83830519a57a58b2bd"
+  },
+  "libffi-wasm": {
+    "url": "https://github.com/haskell-wasm/ghc-wasm-bindists/releases/download/20250310T060803/libffi-wasm",
+    "sha256": "526f4672ef732a5d29cc560bdd19809f2149a3338f295a2ad4d9d4da38a5234b"
+  },
+  "ghc-src.tar.gz": {
+    "url": "https://gitlab.haskell.org/haskell-wasm/ghc/-/archive/05dad38f3e0dc50a5385c17f12d9b065aa166917/ghc-05dad38f3e0dc50a5385c17f12d9b065aa166917.tar.gz",
+    "sha256": "a42554db643bb4a2fb4cbb30e54f6acf226519906a199565b1ac1101d8d6ca0b"
+  },
+  "gmp-src.tar.gz": {
+    "url": "https://gitlab.haskell.org/ghc/gmp-tarballs/-/archive/01149ce3471128e9fe0feca607579981f4b64395/gmp-tarballs-01149ce3471128e9fe0feca607579981f4b64395.tar.gz",
+    "sha256": "f10101216da14bb2dd48bee833c4cb082a3f2ac911cf96add144421700ad11dc"
+  },
+  "wasi-libc-src.tar.gz": {
+    "url": "https://codeload.github.com/WebAssembly/wasi-libc/tar.gz/6b45da5b05bc0edda355a6de46101d4b21631985",
+    "sha256": "eb0d5cdeb9680afbb1749d6e092636695abd4d84cd82ed0cd2bac0c4cde37348"
+  }
+}

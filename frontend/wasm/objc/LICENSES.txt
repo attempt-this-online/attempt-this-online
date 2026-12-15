@@ -1,0 +1,10 @@
+Objective-C and Objective-C++ browser frontends are based on the GPL-3.0-or-later
+GCC Wasm fork, revision 762c13c12af93bc43d934c0111e4df4c82418bd2. libobjc is
+from the same source archive, GPL-3.0-or-later with the GCC Runtime Library
+Exception 3.1 (license-COPYING.RUNTIME.txt). See license-COPYING3.txt.
+The complete matching upstream source archives, Objective-C patches, GCC C and
+C++ host patches, build recipes and source locks accompany the assets. The
+runtime library was built with GCC; LLD, WASI and libc++ licenses and origins
+are described in LLD-SYSROOT-LICENSES.txt and support-LICENSES.txt. Other
+compiler dependencies and notices are enumerated in C-LICENSES.txt.
+Do not distribute only the browser binaries or omit the corresponding source.

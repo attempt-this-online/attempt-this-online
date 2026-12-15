@@ -13,7 +13,7 @@ const parseList = (list: string) => {
     return null;
   }
   const output: string[] | null = [];
-  if (!(typeof data === 'object' && data.constructor === Array)) {
+  if (!Array.isArray(data)) {
     console.error('items must be an array', data);
     return null;
   }

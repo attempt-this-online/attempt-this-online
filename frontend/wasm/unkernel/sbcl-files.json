@@ -1,0 +1,272 @@
+[
+  {
+    "path": "bin/sbcl",
+    "size": 336776,
+    "sha256": "6cfac7cdf94f0d7d0ca5ffefb0ba8582227065c7bf854256859e24f22622475f",
+    "mode": 493
+  },
+  {
+    "path": "lib/sbcl/contrib/asdf.fasl",
+    "size": 833890,
+    "sha256": "9e3858b409de8c3b48a0a6f17a1a801afbc7f87a6fb92922f068bb269f4917a2",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-aclrepl.asd",
+    "size": 46,
+    "sha256": "98df1bf3324a2970f3c8ec1605dd6b887fcf92824c6500f9f63ba2fc2ec9a654",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-aclrepl.fasl",
+    "size": 234794,
+    "sha256": "f1c95fa15192c6efa3810b9705c9e721d8661f76227040a6a121e77c09bc81fc",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-bsd-sockets.asd",
+    "size": 50,
+    "sha256": "7aa92564148f4d0dd24f9ee75d880027ca1408f12426101ae23ee42f3e2d1f74",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-bsd-sockets.fasl",
+    "size": 368369,
+    "sha256": "91c39a5d834ecb5ce877c424fa56fdb057bebd5865fd1c4a18a8a6819d9636d2",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-capstone.asd",
+    "size": 47,
+    "sha256": "cccfd5204473c6993cf1311f8fccd9d0f5b782439c5e41ee58c52bfbfa820530",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-capstone.fasl",
+    "size": 29001,
+    "sha256": "d472bf9428b8e39046e10863e4e44c8c0d235e80538e463d7da318d14f06265b",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-cltl2.asd",
+    "size": 44,
+    "sha256": "53e04573891e1f3ee54d13958ca5931b98c6e5700da55cc8deb5e22a21eea80a",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-cltl2.fasl",
+    "size": 43169,
+    "sha256": "bf5354df8225238ca45423db15c4537cc9f551caae49447618a58f3085fa0393",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-concurrency.asd",
+    "size": 50,
+    "sha256": "41462a1803dcd09292a5fb2c2d809aaa93962e9ea8494ffc3515cf26c655ebec",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-concurrency.fasl",
+    "size": 76828,
+    "sha256": "ffb7ab39c686cb90d065b6f6398b2a686a35edb9c7e641e7123f5b4b457b000f",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-cover.asd",
+    "size": 44,
+    "sha256": "f722aa048f63d4223d82c5cbc2922adc85e52b03c651677009f121d04d7fda26",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-cover.fasl",
+    "size": 84274,
+    "sha256": "70dab3886a27795018356714490c022e22edfc45e873d7be0a493727fb6816c9",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-executable.asd",
+    "size": 49,
+    "sha256": "9072ac60d2a70a473ae93030fbac45f3423b3bad11afae958985dc07b67f47e2",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-executable.fasl",
+    "size": 8524,
+    "sha256": "8e1a712d9bbae7753e98551599a0a4ad03b8c69885c52e2d5a609a3c4f079543",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-gmp.asd",
+    "size": 42,
+    "sha256": "da9405d1a4c1bb128f2c08590e103f8909dbad703d4285c3ee0d2da697ab1b8f",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-gmp.fasl",
+    "size": 223113,
+    "sha256": "edc403583ea58920505741fafe38471af86a3abbd3e152e526a8e261230e5a78",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-graph.asd",
+    "size": 44,
+    "sha256": "f2e4c9fc0d54fa5c93e57fe8f1d6a1e33e0cd762f538badd71c6aff602b273f5",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-graph.fasl",
+    "size": 100381,
+    "sha256": "1bd1ec184ae244c5e04285ae201018883d4beb37fceee1d36420e9ff9d382d8e",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-grovel.asd",
+    "size": 45,
+    "sha256": "a51e602d4fdce5ec278f49ad54dad40ef89e64851e580f73202ea018bfef5671",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-grovel.fasl",
+    "size": 101760,
+    "sha256": "b1e4600dd4a1bfc7d1588ccade3081bc434f1aebf41bd4b4c18dfbc45969dbed",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-introspect.asd",
+    "size": 49,
+    "sha256": "fa3c0c132f2a03a4b43dc4a25653be2e4322b40dcf40f6968eaf730a98eb8587",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-introspect.fasl",
+    "size": 90382,
+    "sha256": "2f16e46c0811d2e76b0a6433284af528ac779d18da50a3f5fd9bb62fd5f3a2b8",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-md5.asd",
+    "size": 42,
+    "sha256": "8e4be3d0a9b38098f2fdce8589945c805a4b90af0c4317267595067c078b888b",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-md5.fasl",
+    "size": 48317,
+    "sha256": "a7132d48106716ce5c6e06ede6d02c614563953416faaf32f642a7300682db29",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-mpfr.asd",
+    "size": 43,
+    "sha256": "c0caf6a2ab45b8261d28321ce22596ccac2dc79e898e20c48c7328a97119efa3",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-mpfr.fasl",
+    "size": 540856,
+    "sha256": "52e91b09d6f425c7ab7fa1de4b314e0758460644215e81431847f333b7884158",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-posix.asd",
+    "size": 44,
+    "sha256": "b33df990e1207c2589f30755485526d5d3e9faa565169df3777d22e77ab8f3d3",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-posix.fasl",
+    "size": 408616,
+    "sha256": "22b9fc73ff0db820fe160da32ef54013259e2d023e9b2fc64bc1d354fd3ba7b0",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-queue.asd",
+    "size": 44,
+    "sha256": "52a2eea7e18806918d604f45f5fdc7ec12766f0ca75d5b7ee4f6e6a8a6182b5a",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-queue.fasl",
+    "size": 2381,
+    "sha256": "1636c8b1d5615d698d4a50691b0608c9c6f7d9400fa75dddc350c6bf9d6b710d",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-rotate-byte.asd",
+    "size": 50,
+    "sha256": "48984f11a1cc9947c3d14aadfc7fb79ef87d4231ed45609a76e08966d2edec58",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-rotate-byte.fasl",
+    "size": 29928,
+    "sha256": "db937c2961f202589ce2d671da066313cf8ebc0a67dfc2a33fe638229f9f3103",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-rt.asd",
+    "size": 41,
+    "sha256": "4c615da54889261343b887634a52a72485e48482757a4366d080b7f3e224db3b",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-rt.fasl",
+    "size": 34490,
+    "sha256": "62da307f61f64cac1620b132cb0d952ce97c15e781a38f5812f8ef7d6629f398",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-simple-streams.asd",
+    "size": 53,
+    "sha256": "065517ef9849e98dc1d2c7c8ab12fa37e4f712d1a500dd93fac40ed05c83f4d9",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-simple-streams.fasl",
+    "size": 365361,
+    "sha256": "2f756b6612501e7e801f734b056b027720032146f47a75441f93b5e3d1e46fc1",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-sprof.asd",
+    "size": 44,
+    "sha256": "b87fc7ed1c16d2ebde7cf300aee6c5aa3c8211470327d5f971081f11e61b4236",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/sb-sprof.fasl",
+    "size": 203609,
+    "sha256": "6590b050eba9c50ab96ddb8dfe930ec1204fee9653f7d109877b4ccaa63db93f",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/contrib/uiop.fasl",
+    "size": 668382,
+    "sha256": "0607375db49f23cf7eee0f0aab61275da3e94e041c16f1e7f671899c5ec053d7",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/sbcl-run",
+    "size": 467,
+    "sha256": "d139cea555077620806df4703f0c5f3f33ea52f28ca60e58f025a3b0e89b7832",
+    "mode": 493
+  },
+  {
+    "path": "lib/sbcl/sbcl.core",
+    "size": 39261136,
+    "sha256": "fc20b10752fee18a43b889e8019f4cc381e626334affce063302d48353155034",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/sbcl.mk",
+    "size": 576,
+    "sha256": "f4987076bb19c1df8b6e3ebd44462960942dc40e11af622da3751459db1a4d4a",
+    "mode": 420
+  },
+  {
+    "path": "lib/sbcl/sbcl.o",
+    "size": 2903512,
+    "sha256": "879dec6c30de1b82625d777e59564fa0e586ebc73b45b28f1548638d3a334a4f",
+    "mode": 420
+  }
+]

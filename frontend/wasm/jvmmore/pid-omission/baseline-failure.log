@@ -1,0 +1,23 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"type":"error","message":"Uncaught [object ErrorEvent]","stdout":[],"stderr":[]}
+
+'error' !== 'done'
+
+    at checkStatus (file:///root/attempt-this-online/frontend/wasm/jvmmore/acceptance.mjs:13:10)
+    at file:///root/attempt-this-online/frontend/wasm/jvmmore/acceptance.mjs:43:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'error',
+  expected: 'done',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.4
+
+# Original product/chromium.log companion lines:
+[1205/155902.672953:INFO:CONSOLE:1] "Aborted(missing function: os_initNative)", source: http://127.0.0.1:3911/wasm/assets/jvm/javabox-direct.mjs (1)
+[1205/160045.192621:INFO:CONSOLE:1] "Aborted(missing function: os_initNative)", source: http://127.0.0.1:3911/wasm/assets/jvm/javabox-direct.mjs (1)

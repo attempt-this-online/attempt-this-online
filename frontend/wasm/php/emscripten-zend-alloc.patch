@@ -1,0 +1,59 @@
+--- a/Zend/zend_alloc.c
++++ b/Zend/zend_alloc.c
+@@ -881,6 +881,16 @@
+ 
+ static void *zend_mm_chunk_alloc_int(size_t size, size_t alignment)
+ {
++#ifdef __EMSCRIPTEN__
++	/* Emscripten cannot partially munmap the over-allocation Zend uses
++	 * to obtain aligned chunks. Use aligned libc storage instead. */
++	void *ptr;
++	if (posix_memalign(&ptr, alignment, size) != 0) {
++		return NULL;
++	}
++	memset(ptr, 0, size);
++	return ptr;
++#else
+ 	void *ptr = zend_mm_mmap(size);
+ 
+ 	if (ptr == NULL) {
+@@ -940,6 +950,7 @@
+ #endif
+ 		return ptr;
+ 	}
++#endif
+ }
+ 
+ static void *zend_mm_chunk_alloc(zend_mm_heap *heap, size_t size, size_t alignment)
+@@ -962,7 +973,11 @@
+ 		return;
+ 	}
+ #endif
++#ifdef __EMSCRIPTEN__
++	free(addr);
++#else
+ 	zend_mm_munmap(addr, size);
++#endif
+ }
+ 
+ static int zend_mm_chunk_truncate(zend_mm_heap *heap, void *addr, size_t old_size, size_t new_size)
+@@ -976,7 +991,7 @@
+ 		}
+ 	}
+ #endif
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
+ 	zend_mm_munmap((char*)addr + new_size, old_size - new_size);
+ 	return 1;
+ #else
+@@ -995,7 +1010,9 @@
+ 		}
+ 	}
+ #endif
+-#ifdef HAVE_MREMAP
++#if defined(__EMSCRIPTEN__)
++	return 0;
++#elif defined(HAVE_MREMAP)
+ 	/* We don't use MREMAP_MAYMOVE due to alignment requirements. */
+ 	void *ptr = mremap(addr, old_size, new_size, 0);
+ 	if (ptr == MAP_FAILED) {

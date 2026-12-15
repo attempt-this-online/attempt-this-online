@@ -1,0 +1,25 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/attempt-this-online/pyth/tar.gz/bb7c848818caa96932a058ac047ef3b98f3527bf",
+    "sha256": "6452576744f9aff28beb5be678876cb448665d05f5ed34a296615e13c4459d4c",
+    "prefix": "pyth-bb7c848818caa96932a058ac047ef3b98f3527bf/"
+  },
+  "include": [
+    "LICENSE",
+    "data.py",
+    "extra_parse.py",
+    "lexer.py",
+    "macros.py",
+    "pyth.py"
+  ],
+  "entry": {
+    "script": "pyth.py",
+    "argv": [
+      "{options}",
+      "{args}",
+      "{code}"
+    ]
+  },
+  "options": true,
+  "cwd": "/ATO/context"
+}

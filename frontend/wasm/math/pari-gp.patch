@@ -1,0 +1,40 @@
+--- a/src/systems/emscripten/emscripten.c
++++ b/src/systems/emscripten/emscripten.c
+@@ -19,23 +19,14 @@
+ void
+ pari_emscripten_wget(const char *s)
+ {
+-  const char *name = stack_sprintf("/gpjs/root/%s",s);
+-  emscripten_wget(name,s);
++  pari_err(e_MISC, "network access unavailable in browser GP: %s", s);
+ }
+ 
+ void
+ pari_emscripten_help(const char *s, long n)
+ {
+-  const char *url = "https://pari.math.u-bordeaux.fr/dochtml";
+-  char *t;
+-  (void) n;
+-#if ((PARI_VERSION_CODE>>PARI_VERSION_SHIFT)&1)
+-  t = pari_sprintf("%s/help-stable/%s\n",url,s);
+-#else
+-  t = pari_sprintf("%s/help/%s\n",url,s);
+-#endif
+-  EM_ASM(window.open(UTF8ToString($0)),t);
+-  pari_free(t);
++  (void) s; (void) n;
++  pari_err(e_MISC, "extended help unavailable in browser GP");
+ }
+ 
+ static void
+@@ -43,9 +34,8 @@
+ {
+   pari_sp av = avma;
+   GEN svg = pari_base64(rect2svg(w,x,y,NULL));
+-  EM_ASM(rawPrint=true);(void)T;
++  (void)T;
+   pari_printf("<img src=\"data:image/svg+xml;charset=utf-8;base64,%Ps\">\n", svg);
+-  EM_ASM(rawPrint=false);
+   set_avma(av);
+ }
+ 

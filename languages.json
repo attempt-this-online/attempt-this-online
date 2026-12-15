@@ -437,9 +437,9 @@
     },
     "k_ktye": {
         "name": "K (ktye/i)",
-        "hello_world": {"code": "`0:\"Hello, World!\"", "output": "Hello, World!\n"},
+        "hello_world": {"code": "`<\"Hello, World!\\n\"", "output": "Hello, World!\n"},
         "image": "registry.gitlab.pxeger.com/attempt-this-online/languages/ktye_k:latest",
-        "version": "Latest",
+        "version": "2026-03-28",
         "url": "https://github.com/ktye/i",
         "sbcs": false
     },

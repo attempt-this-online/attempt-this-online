@@ -1,0 +1,285 @@
+--- a/aheui/_compat.py
++++ b/aheui/_compat.py
+@@ -29,8 +29,6 @@
+         def sort(self):
+             self.list.sort()
+ 
+-    import os
+-    os.write(2, b"[Warning] It is running without rlib/jit.\n")
+ 
+ 
+ try:
+@@ -61,3 +59,8 @@
+     def _unicode(i):
+         return u'%d' % i
+     _unicode(0)
++
++
++def write_text(fd, text):
++    import os
++    return os.write(fd, text.encode('utf-8'))
+--- a/aheui/version.py
++++ b/aheui/version.py
+@@ -1 +1,2 @@
+-VERSION = '1.2.2-20-gee8ab38'
++# The pinned ATO ELF reports an empty version line.
++VERSION = ''
+--- a/aheui/_argparse.py
++++ b/aheui/_argparse.py
+@@ -110,27 +110,27 @@
+         return parsed, nonparsed
+ 
+     def parse_args(self, args):
+-        import os
++        from aheui._compat import write_text
+         try:
+             return self._parse_args(args)
+         except HelpException as e:
+-            os.write(2, 'usage: %s [option] ... file\n\n' % self.kwargs.get('prog', args[0]))
++            write_text(2, 'usage: %s [option] ... file\n\n' % self.kwargs.get('prog', args[0]))
+             for names, opt in self.arguments:
+                 name = names[0] if names[0] == names[1] else ('%s,%s' % names[0:2])
+-                os.write(2, '%s%s: %s' % (name, ' ' * (12 - len(name)), opt['description']))
++                write_text(2, '%s%s: %s' % (name, ' ' * (12 - len(name)), opt['description']))
+                 if int(opt['narg']) > 0 and opt['default']:
+-                    os.write(2, ' (default: %s)' % opt['default'])
++                    write_text(2, ' (default: %s)' % opt['default'])
+                 if opt['choices']:
+-                    os.write(2, ' (choices: %s)' % opt['choices'])
++                    write_text(2, ' (choices: %s)' % opt['choices'])
+                 if opt['full_description']:
+-                    os.write(2, '\n')
+-                    os.write(2, opt['full_description'])
+-                os.write(2, '\n')
++                    write_text(2, '\n')
++                    write_text(2, opt['full_description'])
++                write_text(2, '\n')
+         except InformationException as e:
+-            os.write(2, '%s\n' % e.desc)
++            write_text(2, '%s\n' % e.desc)
+         except ParserError as e:
+             prog = self.kwargs.get('prog', args[0])
+-            os.write(2, '%s: error: %s\n' % (prog, e.message()))
++            write_text(2, '%s: error: %s\n' % (prog, e.message()))
+         return {}, []
+ 
+ 
+--- a/aheui/aheui.py
++++ b/aheui/aheui.py
+@@ -241,7 +241,7 @@
+             buf = input_buffer.take(length)
+             if len(buf) == length:
+                 try:
+-                    v = ord((buf).decode('utf-8')[0])
++                    v = ord(buf.decode('utf-8', 'surrogatepass')[0])
+                 except:
+                     v = -1
+             else:
+@@ -288,7 +288,7 @@
+     if not (0 <= value < 0x110000):
+         os.write(errfp, b'[Warning] Undefined behavior: unicode %x out of range\n' % value)
+         value = 0xfffd
+-    os.write(outfp, unichr(value).encode('utf-8'))
++    os.write(outfp, unichr(value).encode('utf-8', 'surrogatepass'))
+ 
+ 
+ class Program(object):
+@@ -457,7 +457,7 @@
+         if len(args) != 1:
+             os.write(2, b'aheui: error: --cmd,-c but input file found\n')
+             raise SystemExit()
+-        contents = cmd
++        contents = cmd.encode('utf-8')
+         filename = '-'
+ 
+     source = kwargs['source']
+@@ -468,7 +468,7 @@
+             source = 'bytecode'
+         elif filename.endswith('.aheuis'):
+             source = 'asm'
+-        elif '\xff\xff\xff\xff' in contents:
++        elif b'\xff\xff\xff\xff' in contents:
+             source = 'bytecode'
+         else:
+             source = 'text'
+@@ -522,9 +522,9 @@
+     if source == 'bytecode':
+         compiler.read_bytecode(contents)
+     elif source == 'asm':
+-        compiler.read_asm(contents.decode('utf-8'))
+-    else:
+-        compiler.compile(contents.decode('utf-8'), add_debug_info=add_debug_info)
++        compiler.read_asm(contents.decode('utf-8', 'surrogatepass'))
++    else:
++        compiler.compile(contents.decode('utf-8', 'surrogatepass'), add_debug_info=add_debug_info)
+ 
+     if opt_level == 0:
+         pass
+@@ -541,7 +541,7 @@
+             bytecode = compiler.write_bytecode()
+             asm = compiler.write_asm().encode('utf-8')
+             os.write(bfp, bytecode)
+-            os.write(bfp, '\n\n')
++            os.write(bfp, b'\n\n')
+             os.write(bfp, asm)
+             os.close(bfp)
+         except:
+@@ -550,10 +550,7 @@
+ 
+ 
+ def entry_point(argv):
+-    try:
+-        cmd, source, contents, str_opt_level, target, aheuic_output, comment_aheuis, output = process_opt(argv)
+-    except SystemExit:
+-        return 1
++    cmd, source, contents, str_opt_level, target, aheuic_output, comment_aheuis, output = process_opt(argv)
+ 
+     add_debug_info = DEBUG or target != 'run'  # debug flag for user program
+     compiler = prepare_compiler(contents, int(str_opt_level), source, aheuic_output, add_debug_info)
+--- a/aheui/compile.py
++++ b/aheui/compile.py
+@@ -5,6 +5,7 @@
+ 
+ import os
+ import aheui.const as c
++import aheui.int.smallint as word
+ from aheui._compat import unichr, _unicode
+ 
+ 
+@@ -750,15 +751,15 @@
+                 continue
+ 
+             if op == c.OP_ADD:
+-                v = v2 + v1
++                v = word.add(v2, v1)
+             elif op == c.OP_SUB:
+-                v = v2 - v1
++                v = word.sub(v2, v1)
+             elif op == c.OP_MUL:
+-                v = v2 * v1
++                v = word.mul(v2, v1)
+             elif op == c.OP_DIV:
+-                v = v2 // v1
++                v = word.div(v2, v1)
+             elif op == c.OP_MOD:
+-                v = v2 % v1
++                v = word.mod(v2, v1)
+             elif op == c.OP_CMP:
+                 v = int(v2 >= v1)
+             else:
+@@ -798,17 +799,17 @@
+             if op in c.OP_JUMPS:
+                 val = self.label_map[val]
+             if val >= 0:
+-                p_val = chr(val & 0xff) + chr((val & 0xff00) >> 8) + chr((val & 0xff0000) >> 16)
+-            else:
+-                p_val = '\0\0\0'
++                p_val = bytes((val & 0xff, (val & 0xff00) >> 8, (val & 0xff0000) >> 16))
++            else:
++                p_val = b'\0\0\0'
+             if op < 0:
+                 op = 256 + op
+-            p_op = chr(op)
++            p_op = bytes((op,))
+             p = p_val + p_op
+             assert len(p) == 4
+             codes.append(p)
+-        codes.append('\xff\xff\xff\xff')
+-        return ''.join(codes)
++        codes.append(b'\xff\xff\xff\xff')
++        return b''.join(codes)
+ 
+     def read_bytecode(self, text):
+         """Read bytecodes from data text."""
+@@ -819,12 +820,12 @@
+         while idx < len(text):
+             buf = text[idx:idx + 4]
+             assert len(buf) == 4
+-            if buf == '\xff\xff\xff\xff':
++            if buf == b'\xff\xff\xff\xff':
+                 break
+             idx += 4
+ 
+-            val = ord(buf[0]) + (ord(buf[1]) << 8) + (ord(buf[2]) << 16)
+-            op = ord(buf[3])
++            val = buf[0] + (buf[1] << 8) + (buf[2] << 16)
++            op = buf[3]
+             if op > 128:
+                 op -= 256
+             self.lines.append((op, val))
+@@ -902,8 +903,7 @@
+                         label_map[val] = target
+                     lines.append((opcode, target))
+                 elif OP_USEVAL[opcode]:
+-                    val = int(val)
+-                    lines.append((opcode, int(val)))
++                    lines.append((opcode, word.fromstr(val)))
+                 else:
+                     lines.append((opcode, -1))
+                 comments.append([comment])
+--- a/aheui/int/smallint.py
++++ b/aheui/int/smallint.py
+@@ -1,6 +1,32 @@
++
++# The ATO executable is translated on x86-64, where RPython's smallint
++# arithmetic uses signed 64-bit machine words. CPython ints do not wrap.
++MIN = -(1 << 63)
++MASK = (1 << 64) - 1
++
++
++class IntegerTrap(ArithmeticError):
++    pass
++
++
++def signed(value):
++    return ((value - MIN) & MASK) + MIN
++
+ 
+ def fromstr(s):
+-    return int(s)
++    # Fold each decimal digit into a machine word, even for long stdin runs.
++    if isinstance(s, bytes):
++        s = s.decode('ascii')
++    s = s.strip()
++    negative = s.startswith('-')
++    if s.startswith(('+', '-')):
++        s = s[1:]
++    if not s or not s.isdecimal():
++        raise ValueError('invalid integer')
++    value = 0
++    for digit in s:
++        value = (10 * value + int(digit)) & MASK
++    return signed(-value if negative else value)
+ 
+ 
+ def fromint(v):
+@@ -20,22 +46,26 @@
+ 
+ 
+ def add(r1, r2):
+-    return r1 + r2
++    return signed(r1 + r2)
+ 
+ 
+ def sub(r1, r2):
+-    return r1 - r2
++    return signed(r1 - r2)
+ 
+ 
+ def mul(r1, r2):
+-    return r1 * r2
++    return signed(r1 * r2)
+ 
+ 
+ def div(r1, r2):
++    if r2 == 0 or (r1 == MIN and r2 == -1):
++        raise IntegerTrap()
+     return r1 // r2
+ 
+ 
+ def mod(r1, r2):
++    if r2 == 0 or (r1 == MIN and r2 == -1):
++        raise IntegerTrap()
+     return r1 % r2
+ 
+ 

@@ -4,3 +4,6 @@ dist/
 # Added by cargo
 
 /target
+
+# Explicit local-only runtime build marker
+/.ato-private-build

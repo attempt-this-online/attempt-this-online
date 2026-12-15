@@ -1,0 +1,84 @@
+{
+  "local": {
+    "cc1obj.js": "9479269bd419c1bd5b01e710210fa51f0d9bed3728820956649f51b7ce5747c6",
+    "cc1obj.wasm.gz": "aa3b61556ac99ae5c2900f7f9216788cfb0facf32c7ce25071dfe4531c6b90d4",
+    "cc1objplus.js": "a56c4b61fae041ea8a97ff12b8ae792ac43bb85340aa39a600fdca8d04b717c0",
+    "cc1objplus.wasm.gz": "4155ece424f2457cba2da2c58b732ffba286051edf63fd2380148f4825d0d367",
+    "libobjc.a": "831ff2e4af401f81aaf9474ecf5cfb37381658638e9d2bd42fc9bf0bb14d4a9f",
+    "objc-headers.json.gz": "4e549d97853f4f80949de5f95aea408ba3e4369000fbc63a86990f8409e41079"
+  },
+  "source": {
+    "emscripten_3.1.69+dfsg-3.debian.tar.xz": {
+      "sha256": "460087dbab2fd0ae7452e78da3a9b2be25021c5d02b2715f350431351b49ff37",
+      "url": "https://deb.debian.org/debian/pool/main/e/emscripten/emscripten_3.1.69+dfsg-3.debian.tar.xz"
+    },
+    "emscripten_3.1.69+dfsg-3.dsc": {
+      "sha256": "e73e46faab3524b399acc622d305b38ee271efb111c55e2b0ba6053a71c1776f",
+      "url": "https://deb.debian.org/debian/pool/main/e/emscripten/emscripten_3.1.69+dfsg-3.dsc"
+    },
+    "emscripten_3.1.69+dfsg.orig-Xtypes.tar.xz": {
+      "sha256": "274d9ff5686f7e28fd00873fe04202f07fb8f5c950c978842f9e43c35d9baf03",
+      "url": "https://deb.debian.org/debian/pool/main/e/emscripten/emscripten_3.1.69+dfsg.orig-Xtypes.tar.xz"
+    },
+    "emscripten_3.1.69+dfsg.orig.tar.xz": {
+      "sha256": "394804c47d38ca3f1fa37b0b12beba60c2b03e6d7d3140a4e658b6dc6fee4481",
+      "url": "https://deb.debian.org/debian/pool/main/e/emscripten/emscripten_3.1.69+dfsg.orig.tar.xz"
+    },
+    "gcc-wasm.tar.gz": {
+      "sha256": "512922f454cd23738b92767033a284ff5a67b373ddf6c66466b1dc54e1dd33de",
+      "url": "https://codeload.github.com/feedab1e/gcc-wasm/tar.gz/762c13c12af93bc43d934c0111e4df4c82418bd2"
+    },
+    "gmp-6.3.0.tar.xz": {
+      "sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898",
+      "url": "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz"
+    },
+    "mpc-1.3.1.tar.gz": {
+      "sha256": "ab642492f5cf882b74aa0cb730cd410a81edcdbec895183ce930e706c1c759b8",
+      "url": "https://ftp.gnu.org/gnu/mpc/mpc-1.3.1.tar.gz"
+    },
+    "mpfr-4.2.1.tar.xz": {
+      "sha256": "277807353a6726978996945af13e52829e3abd7a9a5b7fb2793894e18f1fcbb2",
+      "url": "https://ftp.gnu.org/gnu/mpfr/mpfr-4.2.1.tar.xz"
+    },
+    "picosha2.h": {
+      "sha256": "8f183eaae529cd9d6a3d4843c7559e2a3e3d68b6caaa223e7c24c3c899b3d988",
+      "url": "https://raw.githubusercontent.com/okdshin/PicoSHA2/27fcf6979298949e8a462e16d09a0351c18fcaf2/picosha2.h"
+    },
+    "wabt.tar.gz": {
+      "sha256": "af9a6aeb8962dfcfc0ace0966653777081d751abe928490b79d4a44c71064230",
+      "url": "https://codeload.github.com/feedab1e/wabt/tar.gz/651c9ffbce3d0525d2d1324fab79160e5fcf8173"
+    }
+  },
+  "support": {
+    "C-LICENSES.txt": "210ed6145b32e14efc54fba250beb2bfc53732010d3a60c56aa12444d68f4dca",
+    "C-README.md": "eb78f5933b6a6a037fe06d254ee77a0ba0c7be0c61acea9b30bdb695cd8910c9",
+    "C-lock.json": "093c635994e40e8c3794be9b7c5072542eb6e8f685f90cf1ec19864cb3c0e3b7",
+    "LICENSES.txt": "8a89559c3334cabb7df3a852fa92bbe6bacf7ff9ce39d48e514ac8fffd0e2f38",
+    "LLD-SYSROOT-LICENSES.txt": "7421dc171414e16a77884f7239e7339fccba12edb9654a04b74f7a44ed787e28",
+    "README.md": "0f104fd3075c97a511e920d76def9f25073e4f39141aa45c93428472822ac47d",
+    "build-cc1plus.sh": "a05115f05938e228c9d11970e87b2aeea0ea36aa6086c5b18d2e73ca7f1c4e3a",
+    "cc1-output.patch": "06896cd434a7ee9e41a11632ee5b83859c6ed9e2b363c10e523d881ff7d659dd",
+    "gcc-headers.json.gz": "29615ef9024173849b8bbed8e304fd0a2145c47d1dd934f14d6a07cc0f16481e",
+    "license-COPYING.LIB.txt": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861",
+    "license-COPYING.RUNTIME.txt": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+    "license-COPYING.txt": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c",
+    "license-COPYING3.LIB.txt": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+    "license-COPYING3.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "license-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "license-PicoSHA2.txt": "ed8a3e72be7167ab444dd51cfed60fc90d56fee19fc42b96cced8407a540d514",
+    "license-copyright.txt": "ce634edaef481af9d247ba06a8ce10786048a70a62688b86ea63d4dba999802c",
+    "license-libcody.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "lld.wasm.gz": "f842a9b5df3c6d326f0260bfd313c11c2e22bc8b8ae0387deede9a4af55779cd",
+    "probe-cc1-host.sh": "422c5f38bc172712baeede7ba67e670a9cf12fdeb0b9ebc57e480ba40fb2811b",
+    "probe-fixture.py": "734460361739eaf0216465a3985dfdcddae80d77535d9b762fac0455ee24c661",
+    "probe.sh": "84528cab5b1bc7946dc0281583d446c0505c651c9c655168ec15838e4763406d",
+    "rebuild-assets.py": "b2e4b4c489332d0dd2c0621017edf8bf8305befc242f83528e5d954a7487ef2a",
+    "relink-large.sh": "f91c7b3bce26bc395bf19625b5281f15c4411fa2d4d7f510dec2d47060bda1fe",
+    "sources.sha256": "3672bea0bb65151d62cad22df4706712a9222961a5404eb9bdc696fcad300e40",
+    "stage-clang.py": "248af9275bd624087f2ab8dec6577a1924ec71651efec812ed05c27014984c8a",
+    "stage-gcc.py": "fc860170a02a59d88fa3a70795a17f284b6453be8b074efa1484a895290e381d",
+    "stage-gxx.py": "62bc9ed894891c2b32a5fec840f89d28927e5761e78dd72714f6ab2a3202f97b",
+    "sysroot.pack.gz": "6ea90e40b3354e7158b794d1342876de6fcdc608334190fb69a7a7e09f9a2c75",
+    "wat2wasm.wasm.gz": "fa78cfa1f3005de96e0aea29a2088875751a92435bf2537ae5939d7416d01818"
+  }
+}

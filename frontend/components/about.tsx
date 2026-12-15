@@ -30,9 +30,8 @@ export default function About({ enableRedirect }: { enableRedirect: boolean }) {
             Attempt This Online
           </h1>
           <p className="my-4 text-justify">
-            Attempt This Online is an online sandbox environment for running
-            code in an ever-growing list of programming languages, both
-            practical and recreational. ATO was originally conceived as a
+            This browser-only fork of Attempt This Online runs supported languages on your
+            device. You can also open, edit, and share links for languages that have not been ported yet. ATO was originally conceived as a
             replacement for the increasingly out-of-date
             {' '}
             <a href="https://tio.run" className="text-blue-500 underline">
@@ -55,12 +54,7 @@ export default function About({ enableRedirect }: { enableRedirect: boolean }) {
             </Link>
           </p>
           <p className="my-4 text-justify">
-            By using this website, you agree to be bound by our
-            {' '}
-            <Link href="/legal" className="underline text-blue-500">
-              Privacy Policy and Terms of Use
-            </Link>
-            .
+            <Link href="/legal" className="underline text-blue-500">About this deployment</Link>
           </p>
           <h2 className="mt-6 text-2xl font-bold">Why ATO?</h2>
           <ul className="list-disc ml-6 my-4">

@@ -1,0 +1,5 @@
+kamilalisp: original catalog fixture
+kamilalisp: argv, cwd, binary input file and decimal arithmetic
+kamilalisp: exact 128 KiB stdout cap
+kamilalisp: unsupported mode and NUL argument rejected
+kamilalisp: missing COOP/COEP rejected

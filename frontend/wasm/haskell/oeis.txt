@@ -1,0 +1,7 @@
+The HOPS data/stub.db file contains a subset of records from
+The Online Encyclopedia of Integer Sequences, https://oeis.org/.
+The OEIS Foundation, Inc. makes the data available under the
+Creative Commons Attribution Share-Alike 4.0 International license:
+https://creativecommons.org/licenses/by-sa/4.0/
+See https://oeis.org/LICENSE for the OEIS attribution terms.
+The database is redistributed as provided by the pinned HOPS source.

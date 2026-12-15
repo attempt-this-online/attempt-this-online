@@ -1,0 +1,46 @@
+{
+  "identical_distro_payloads": [
+    "classpath/rt.zip",
+    "classpath/scala-lib.zip",
+    "classpath/scalajs-lib.zip",
+    "compiler/__loader.js",
+    "compiler/main.js",
+    "compiler/main.wasm",
+    "host/compressed-assets.js",
+    "host/diagnostics.js",
+    "host/macros.js",
+    "host/memory-fs.js",
+    "host/net.js",
+    "host/zip.js",
+    "vendor/jszip-compat.js",
+    "vendor/jszip-wrapper.js",
+    "vendor/zip.js"
+  ],
+  "java_base": {
+    "canonical_sha256": "7921e39245336eca5014749308a2357647272ccffb96456fea55a90ed6d94a6a",
+    "members": 7587
+  },
+  "original_npm_recipe_unavailable": true,
+  "rebuild_claim": false,
+  "release_clearance": false,
+  "runtime_ir": {
+    "canonical_sha256": "dc6eff09d131630794490af76e7f620838eb4fa0d4db591b6ab5a1c9dcf3ba83",
+    "members": 5175
+  },
+  "signed_temurin": {
+    "OpenJDK21U-jdk-sources_21.0.12.1_1.tar.gz": {
+      "fingerprint": "3B04D753C9050D9A5D343F39843C48A565F8F04B",
+      "sha256": "573057d03584ae793fb7ec9a14c76d826d9187a53efeefd99da47403a5308234"
+    },
+    "OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz": {
+      "fingerprint": "3B04D753C9050D9A5D343F39843C48A565F8F04B",
+      "sha256": "ce79869e1307ed8ee1e2baa86a412b1eb5b75d10a01006d788a6f968bcfaee94"
+    }
+  },
+  "staged_manifest_sha256": "63fafe7c72123e7b62094c2fca76c91ec45c2c65a25bc9bc60eb9c9ebc5a63c6",
+  "verified_text_patches": [
+    "host/module-loader.js",
+    "host/toolchain.js",
+    "manifest.json"
+  ]
+}

@@ -1,0 +1,21 @@
+--- a/gcc/config/wasm/wasm-asm.cc
++++ b/gcc/config/wasm/wasm-asm.cc
+@@ -502,7 +502,8 @@
+     assemble_entity_import (saved_asm_out_file, XSTR (sym, 0), XSTR (sym, 0),
+ 			    *external_libcalls.get (sym));
+ 
+-  fflush (asm_out_file);
++  fclose (asm_out_file);
++  asm_out_file = saved_asm_out_file;
+   fwrite (fake_out_file_data, 1, fake_out_file_length, saved_asm_out_file);
+ 
+   fprintf (saved_asm_out_file, ")\n");
+@@ -939,7 +940,7 @@
+   if (!strcmp (pfx, "L"))
+     sprint_ul (buf, get_cf_label (no));
+   else
+-    sprintf (buf, "%s" HOST_WIDE_INT_PRINT_DEC, pfx, no);
++    sprintf (buf, "%s%zu", pfx, no);
+ }
+ 
+ /* Implemetation of TARGET_ASM_INTERNAL_LABEL.  */

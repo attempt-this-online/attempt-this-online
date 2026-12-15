@@ -1,0 +1,18 @@
+{
+  "upstream": "https://github.com/FCO/Raku-Playground/tree/cc60651d102b10ebc877e0a1cbc09d3da9b1dd0e/docs",
+  "archive_sha256": "6d79ac89fb5c10a086361aa8769e4f4e16df35b79a629530009d669c6e140323",
+  "files": {
+    "moar.data": {
+      "sha256": "3f520da86611726555693f766a0c9d81b7c0a40c145cb7da98511e948671169e",
+      "size": 62351131
+    },
+    "moar.wasm": {
+      "sha256": "f41da111ce7431ae932a2203e37dc0721fce2e81faf6c1788534a93833ba6155",
+      "size": 5818508
+    },
+    "moar.js": {
+      "sha256": "825e524df3180120f5eb88167ccb4eaf6232993f98cbaba90d02f213b9c261a3",
+      "size": 114679
+    }
+  }
+}

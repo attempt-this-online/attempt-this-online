@@ -1,0 +1,21 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/dloscutoff/Esolangs/tar.gz/e5f43976c1aa8a1289119bfa00e7ff244c33dc1c",
+    "sha256": "edcc68073590730cd7f40685d87c31a8dd84b7a4ad55a983a9132396c94e192b",
+    "prefix": "Esolangs-e5f43976c1aa8a1289119bfa00e7ff244c33dc1c/"
+  },
+  "include": [
+    "Regenerate/LICENSE",
+    "Regenerate/regenerate.py"
+  ],
+  "entry": {
+    "script": "Regenerate/regenerate.py",
+    "argv": [
+      "{options}",
+      "{code}",
+      "{args}"
+    ]
+  },
+  "options": true,
+  "cwd": "/ATO/context"
+}

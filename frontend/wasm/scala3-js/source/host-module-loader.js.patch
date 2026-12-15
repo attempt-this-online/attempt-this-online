@@ -1,0 +1,48 @@
+--- official/host/module-loader.js
++++ npm/host/module-loader.js
+@@ -7 +7 @@
+- * serve them from, so each file becomes a blob URL and the entry module's relative
++ * serve them from, so each file becomes a `data:` URL and the entry module's relative
+@@ -8,0 +9,5 @@
++ *
++ * `data:` URLs rather than `blob:` URLs: a blob URL is a separate network request for every
++ * linked program, it shows up in the worker devtools on every compile, and it cannot be
++ * cached. A data URL is self-contained in the module source, needs no object-URL lifetime
++ * management, and survives being imported from a data-URL worker.
+@@ -22,0 +28,18 @@
++/** Base64-encode bytes without exceeding the argument limit of `String.fromCharCode`. */
++function toBase64(bytes) {
++  const chunk = 0x8000;
++  let binary = "";
++  for (let index = 0; index < bytes.length; index += chunk) {
++    binary += String.fromCharCode.apply(null, bytes.subarray(index, index + chunk));
++  }
++  return btoa(binary);
++}
++
++function toDataURL(bytes, mime) {
++  return `data:${mime};base64,${toBase64(bytes)}`;
++}
++
++function textToDataURL(text, mime = "text/javascript") {
++  return toDataURL(new TextEncoder().encode(text), mime);
++}
++
+@@ -34,2 +57 @@
+-    const url = URL.createObjectURL(new Blob([link.code], { type: "text/javascript" }));
+-    return { url, revoke: () => URL.revokeObjectURL(url) };
++    return { url: textToDataURL(link.code), revoke: () => {} };
+@@ -45 +67 @@
+-    urls.set(file.name, URL.createObjectURL(new Blob([file.bytes], { type: mimeFor(file.name) })));
++    urls.set(file.name, toDataURL(file.bytes, mimeFor(file.name)));
+@@ -54 +75,0 @@
+-  const entryURL = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+@@ -56,5 +77,3 @@
+-    url: entryURL,
+-    revoke: () => {
+-      URL.revokeObjectURL(entryURL);
+-      for (const url of urls.values()) URL.revokeObjectURL(url);
+-    },
++    url: textToDataURL(code),
++    // Kept for the caller: a data URL owns no external resource, so there is nothing to free.
++    revoke: () => {},

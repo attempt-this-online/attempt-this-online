@@ -1,0 +1,777 @@
+{
+  "expected_assets": {
+    "brotli-1.1.0-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+      "bytes": 307154,
+      "members": {
+        "_brotli.cpython-312-wasm32-emscripten.so": {
+          "bytes": 755283,
+          "sha256": "263c0ab4a152422dd1fedc6e1999b4132483f0cceb8d45967c3e3e4168e863ed"
+        }
+      },
+      "sha256": "182ec62565262bcb26448596586f171c77d2dbaa4d440907dd8b99590222367c"
+    },
+    "lzma-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+      "bytes": 75355,
+      "members": {
+        "_lzma.so": {
+          "bytes": 205038,
+          "sha256": "bd0eb4e247f4175d7260e7f056710151074bf9ada654864398e771a30db156ce"
+        }
+      },
+      "sha256": "51b77233960d4353deee46bd23b39ebfd53039835693f7dc2fa8858c88e8eee8"
+    },
+    "more_itertools-10.2.0-py3-none-any.whl": {
+      "bytes": 57015,
+      "sha256": "4dab4e88bb083f1c70bf48adca5098af88c0d59c87f4328bf878005c0949c6d7"
+    },
+    "mpmath-1.3.0-py3-none-any.whl": {
+      "bytes": 418000,
+      "sha256": "5c8b3c27ea61c54b90c56a5adf9ddb07d7c3591b80e9f83d4f03009bba6f5ac5"
+    },
+    "numpy-1.26.4-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+      "bytes": 11959269,
+      "members": {
+        "numpy/core/_multiarray_tests.cpython-312-wasm32-emscripten.so": {
+          "bytes": 54981,
+          "sha256": "a4db864ce85c0007bca2ea35f1ebd934dea04763625382a075580160828408c0"
+        },
+        "numpy/core/_multiarray_umath.cpython-312-wasm32-emscripten.so": {
+          "bytes": 2516115,
+          "sha256": "fd2471233324a72614ba8fa7f3c3d98295b83b39753945979ce905525787e554"
+        },
+        "numpy/core/_operand_flag_tests.cpython-312-wasm32-emscripten.so": {
+          "bytes": 2804,
+          "sha256": "8ccf681a09f1075bcee4056cebba008e02eaed7ee1db4a90091e024919d7c62c"
+        },
+        "numpy/core/_rational_tests.cpython-312-wasm32-emscripten.so": {
+          "bytes": 30628,
+          "sha256": "b3da9393f70e44edff733a1514e2f6b61646bd996d1e13483dc6c85bd07f6803"
+        },
+        "numpy/core/_simd.cpython-312-wasm32-emscripten.so": {
+          "bytes": 2595,
+          "sha256": "8f9aec347fca6b61ef7c9b126de6705ad55f7460a2c837760aee3bb0ae95972d"
+        },
+        "numpy/core/_struct_ufunc_tests.cpython-312-wasm32-emscripten.so": {
+          "bytes": 3536,
+          "sha256": "004db203bacc0c80f1d1776e2202ff0a2bc8a7a8198125d76d3903f8c19c60cf"
+        },
+        "numpy/core/_umath_tests.cpython-312-wasm32-emscripten.so": {
+          "bytes": 16861,
+          "sha256": "6669fd0af266010c7595862d7aaa4173152665c7a9e9b755eeb7818bc2ca49d3"
+        },
+        "numpy/core/lib/libnpymath.a": {
+          "bytes": 56460,
+          "sha256": "d97a54f5612774573e9a30479c3df290232528b353dde91dc4ec69864f383269"
+        },
+        "numpy/fft/_pocketfft_internal.cpython-312-wasm32-emscripten.so": {
+          "bytes": 45491,
+          "sha256": "5b96e4e6f4299a6d3186ae935ebb4fa446d2a74ecb19b5b5cd497387f129b83d"
+        },
+        "numpy/linalg/_umath_linalg.cpython-312-wasm32-emscripten.so": {
+          "bytes": 1909965,
+          "sha256": "f106b02e0d684a2d464953f5f1ba30461ab5c37519c9549484b72abace55183b"
+        },
+        "numpy/linalg/lapack_lite.cpython-312-wasm32-emscripten.so": {
+          "bytes": 441635,
+          "sha256": "4bd1f3b2361c342289770973d9521daf894fc5f1df726ad3e10a1b04e1a670e9"
+        },
+        "numpy/random/_bounded_integers.cpython-312-wasm32-emscripten.so": {
+          "bytes": 205250,
+          "sha256": "977d7efda8130c2316d38f570215efb648b241d6bedf3c8b7f16c5c349be7f7c"
+        },
+        "numpy/random/_common.cpython-312-wasm32-emscripten.so": {
+          "bytes": 177235,
+          "sha256": "f17f78bcf787198e4b3776b620558acfd86a76316016e72d1b85ee8daffe89ac"
+        },
+        "numpy/random/_generator.cpython-312-wasm32-emscripten.so": {
+          "bytes": 690124,
+          "sha256": "cdc9ada6a866e99170987726b4cdce3ac77c930983704ce4839b02df32420b12"
+        },
+        "numpy/random/_mt19937.cpython-312-wasm32-emscripten.so": {
+          "bytes": 59663,
+          "sha256": "bcf27a7e83b57b625e8d037c99a410640d91370f0a1b1766fdbaff1ffb7bb43a"
+        },
+        "numpy/random/_pcg64.cpython-312-wasm32-emscripten.so": {
+          "bytes": 68266,
+          "sha256": "8b6d0f634148fd2d6d134e95e8748088fd670fa4098d554fd1d593319781e0e9"
+        },
+        "numpy/random/_philox.cpython-312-wasm32-emscripten.so": {
+          "bytes": 51958,
+          "sha256": "3ac419c4e6d35c392fb832be264d214663e393a4adf73bb9640ed0992c7260d9"
+        },
+        "numpy/random/_sfc64.cpython-312-wasm32-emscripten.so": {
+          "bytes": 35228,
+          "sha256": "e43bfaa64d7ae6035cbb9557067b19e5bb7ba250c6b146a2dfc63d8f7cf51911"
+        },
+        "numpy/random/bit_generator.cpython-312-wasm32-emscripten.so": {
+          "bytes": 142883,
+          "sha256": "1e0e56e9c406e2a30731767555038c495499ecc1c8932baf155220ab22a984b3"
+        },
+        "numpy/random/lib/libnpyrandom.a": {
+          "bytes": 49448,
+          "sha256": "9fc760b44242f8ca4110e78b80eb8f1361b5e8e0b11365db8a6cd6cb9ab8a6ec"
+        },
+        "numpy/random/mtrand.cpython-312-wasm32-emscripten.so": {
+          "bytes": 557483,
+          "sha256": "80567eb3c964b2a8146e9610a4feed020a52c5ab9ddac976be7413f3354f67be"
+        }
+      },
+      "sha256": "4a2f5303a88a0747c5e6c80701e0ff4ff5667e487c0c9f9c73875e4d88f4cf9a"
+    },
+    "pyodide.asm.js": {
+      "bytes": 1255688,
+      "sha256": "6b4c90de5b7172873f04f21884d0e9d2274e305fe32116558fe3e4fbe3618d51"
+    },
+    "pyodide.asm.wasm": {
+      "bytes": 10105545,
+      "sha256": "a50dd1843f805a0b7c45b61037ee0d7b26dfe85efe0e18ef95a34ad24e401f5f"
+    },
+    "pyodide.js": {
+      "bytes": 14913,
+      "sha256": "b4cb23a53aba19c221659b9fb40a2f18281d685691dc06647fb0afd0681baf98"
+    },
+    "python_stdlib.zip": {
+      "bytes": 2360737,
+      "sha256": "16611534726e5d8ac2bd8f926410b2dcb8d6f49aa24913463533b457a2115c16"
+    },
+    "regex-2024.9.11-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+      "bytes": 209510,
+      "members": {
+        "regex/_regex.cpython-312-wasm32-emscripten.so": {
+          "bytes": 706034,
+          "sha256": "dc927651607eaa021dca3c263e70e9632ae84cd0b0e28def68fb00e39d276f8d"
+        }
+      },
+      "sha256": "96abcf0bbb787d26ba73c2057ae5dd548a650740071860c37582c11037c7bf5d"
+    },
+    "sympy-1.13.3-py3-none-any.whl": {
+      "bytes": 4119974,
+      "sha256": "f36c07ec53e3992f8d02ea833e4e277c51138791f07b508677dd37ef5c2965dd"
+    }
+  },
+  "profiles": {
+    "brotli": {
+      "assets": [
+        "brotli-1.1.0-cp312-cp312-pyodide_2024_0_wasm32.whl"
+      ],
+      "notices": [
+        "Brotli-MIT.txt",
+        "Emscripten.txt",
+        "compiler-rt.txt",
+        "musl.txt"
+      ],
+      "source": [
+        "brotli-port",
+        "brotli-recipe-source",
+        "emscripten",
+        "pyodide-emscripten-port"
+      ]
+    },
+    "core": {
+      "assets": [
+        "pyodide.asm.js",
+        "pyodide.js",
+        "pyodide.asm.wasm",
+        "python_stdlib.zip"
+      ],
+      "notices": [
+        "Pyodide-MPL-2.0.txt",
+        "CPython.txt",
+        "Expat-MIT.txt",
+        "mpdecimal-BSD-2-Clause.txt",
+        "HACL-MIT.txt",
+        "Hiwire-MPL-2.0.txt",
+        "libffi.txt",
+        "stackframe-MIT.txt",
+        "MiniLZ4-MIT.txt",
+        "Emscripten.txt",
+        "musl.txt",
+        "compiler-rt.txt",
+        "libcxx.txt",
+        "libcxxabi.txt",
+        "zlib.txt",
+        "bzip2.txt",
+        "LLVM.txt"
+      ],
+      "source": [
+        "pyodide",
+        "pyodide-build",
+        "cpython",
+        "pyodide-cpython-port",
+        "pyodide-emscripten-port",
+        "libffi",
+        "hiwire",
+        "emscripten",
+        "emscripten-releases-deps",
+        "llvm",
+        "binaryen",
+        "zlib",
+        "bzip2"
+      ]
+    },
+    "lzma": {
+      "assets": [
+        "lzma-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl"
+      ],
+      "notices": [
+        "CPython.txt",
+        "XZ-COPYING.txt",
+        "Emscripten.txt",
+        "musl.txt",
+        "compiler-rt.txt",
+        "LLVM.txt"
+      ],
+      "source": [
+        "cpython",
+        "pyodide-lzma-recipe",
+        "pyodide-liblzma-recipe",
+        "xz",
+        "emscripten",
+        "pyodide-emscripten-port",
+        "emscripten-releases-deps",
+        "llvm",
+        "binaryen"
+      ]
+    },
+    "more-itertools": {
+      "assets": [
+        "more_itertools-10.2.0-py3-none-any.whl"
+      ],
+      "notices": [
+        "more-itertools-MIT.txt"
+      ],
+      "source": [
+        "more-itertools-port",
+        "more-itertools-recipe-source",
+        "more-itertools-sdist"
+      ]
+    },
+    "mpmath": {
+      "assets": [
+        "mpmath-1.3.0-py3-none-any.whl"
+      ],
+      "notices": [
+        "mpmath-BSD-3-Clause.txt"
+      ],
+      "source": [
+        "mpmath-port",
+        "mpmath-recipe-source",
+        "mpmath-sdist"
+      ]
+    },
+    "numpy": {
+      "assets": [
+        "numpy-1.26.4-cp312-cp312-pyodide_2024_0_wasm32.whl"
+      ],
+      "notices": [
+        "NumPy-PocketFFT-BSD-3-Clause.txt",
+        "NumPy-BSD-3-Clause.txt",
+        "NumPy-bundled-inventory.txt",
+        "NumPy-lapack-lite-BSD-3-Clause.txt",
+        "NumPy-Dragon4-MIT.txt",
+        "NumPy-libdivide-zlib.txt",
+        "NumPy-masked-array.txt",
+        "NumPy-random-NCSA-BSD.txt",
+        "NumPy-random-distributions.txt",
+        "NumPy-random-mt19937.txt",
+        "NumPy-random-pcg64.txt",
+        "NumPy-random-philox.txt",
+        "NumPy-random-sfc64.txt",
+        "NumPy-npymath-FreeBSD-msun.txt",
+        "NumPy-PocketFFT-copyright.txt",
+        "NumPy-libf2c-Netlib-Notice.txt",
+        "Emscripten.txt",
+        "musl.txt",
+        "compiler-rt.txt",
+        "libcxx.txt",
+        "libcxxabi.txt",
+        "LLVM.txt",
+        "CPython.txt"
+      ],
+      "source": [
+        "numpy-port",
+        "numpy-recipe-source",
+        "numpy-git",
+        "numpy-emscripten-port",
+        "numpy-cpython-headers",
+        "numpy-pocketfft-initial-import",
+        "numpy-pocketfft-historical-license",
+        "netlib-libf2c-notice-source",
+        "emscripten",
+        "emscripten-releases-deps",
+        "llvm",
+        "binaryen"
+      ]
+    },
+    "regex": {
+      "assets": [
+        "regex-2024.9.11-cp312-cp312-pyodide_2024_0_wasm32.whl"
+      ],
+      "notices": [
+        "regex-Apache-CNRI.txt",
+        "regex-CPython-2.6-LICENSE.txt",
+        "regex-CPython-3.1-LICENSE.txt",
+        "regex-Unicode-License.txt",
+        "regex-Unicode-16.0.0-ReadMe.txt",
+        "Emscripten.txt",
+        "compiler-rt.txt",
+        "musl.txt"
+      ],
+      "source": [
+        "regex-port",
+        "regex-recipe-source",
+        "regex-cpython-2.6",
+        "regex-cpython-3.1",
+        "regex-ucd",
+        "emscripten",
+        "pyodide-emscripten-port"
+      ]
+    },
+    "sympy": {
+      "assets": [
+        "sympy-1.13.3-py3-none-any.whl"
+      ],
+      "notices": [
+        "SymPy-BSD-3-Clause.txt",
+        "SymPy-latex2sympy-MIT.txt",
+        "SymPy-AUTHORS.txt"
+      ],
+      "source": [
+        "sympy-port",
+        "sympy-recipe-source",
+        "sympy-sdist"
+      ]
+    }
+  },
+  "raw_notices": {
+    "Brotli-MIT.txt": {
+      "bytes": 1084,
+      "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+      "url": "https://raw.githubusercontent.com/google/brotli/v1.1.0/LICENSE"
+    },
+    "CPython.txt": {
+      "bytes": 13936,
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.12.7/LICENSE"
+    },
+    "Emscripten.txt": {
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/a41843e0860e52c948c1fce20307933c6631c800/LICENSE"
+    },
+    "Expat-MIT.txt": {
+      "bytes": 1144,
+      "sha256": "122f2c27000472a201d337b9b31f7eb2b52d091b02857061a8880371612d9534",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.12.7/Modules/expat/COPYING"
+    },
+    "HACL-MIT.txt": {
+      "bytes": 36131,
+      "extract": "first-c-comment",
+      "notice_sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c",
+      "sha256": "30638efb75c8b185bb09c3df6977e3f3c5d21a1e696218cf7ade6bc4d5201b31",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.12.7/Modules/_hacl/Hacl_Hash_SHA2.c"
+    },
+    "Hiwire-MPL-2.0.txt": {
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "url": "https://raw.githubusercontent.com/hoodmane/hiwire/6a1e67280a15d929ebeceee54a6358c9c8d5f697/LICENSE"
+    },
+    "LLVM.txt": {
+      "bytes": 15141,
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/0a8cd1ed1f4f35905df318015b0dbcb69d81d7c2/LICENSE.TXT"
+    },
+    "MiniLZ4-MIT.txt": {
+      "bytes": 10269,
+      "extract": "first-c-comment",
+      "notice_sha256": "d27097e98c94f60e7f96e31e90296f32789738c1f8f271df785fe1dda9d52baa",
+      "sha256": "ac1eaa04b68d792d962d5946504ee5141ef58a9df86a0dfcf0ffa63d08634e46",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/a41843e0860e52c948c1fce20307933c6631c800/third_party/mini-lz4.js"
+    },
+    "NumPy-BSD-3-Clause.txt": {
+      "bytes": 1543,
+      "sha256": "263223390c43a9d4a0841e0209265fd927a198f8e89c8eee809b7437d7e5e8c2",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/LICENSE.txt"
+    },
+    "NumPy-Dragon4-MIT.txt": {
+      "bytes": 114212,
+      "extract": "first-c-comment",
+      "notice_sha256": "314d37e839e58a966839d94cba51c35a880c7824190d87aa88210b75761e61c4",
+      "sha256": "c27d0a8026bdb8876562b720ab24d1688e3827a89f6083cd6e7e8caa9584aba3",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/core/src/multiarray/dragon4.c"
+    },
+    "NumPy-PocketFFT-BSD-3-Clause.txt": {
+      "bytes": 1494,
+      "sha256": "cca3c3011bfce30f357bf07b02aa0ddf9c61a7d7be7899f151945f3e3515560d",
+      "url": "https://raw.githubusercontent.com/mreineck/pocketfft/177a0538527142d87c44290ffc072376cb6e7ef9/LICENSE.md"
+    },
+    "NumPy-PocketFFT-copyright.txt": {
+      "bytes": 68211,
+      "extract": "first-two-c-comments",
+      "notice_sha256": "97288d1339f75bf3e51d60c1d400eedc24ac37519e9ffb5de99100d84e52902b",
+      "sha256": "5261950f4b8fdf0f12071178abbbb00ffeddc4dfec002446638f248b51faa63a",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/fft/_pocketfft.c"
+    },
+    "NumPy-bundled-inventory.txt": {
+      "bytes": 952,
+      "sha256": "37ce73ee1f411de26fecc349fccba81480de4e6ee8213fa56895fa37c193cd84",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/LICENSES_bundled.txt"
+    },
+    "NumPy-lapack-lite-BSD-3-Clause.txt": {
+      "bytes": 2266,
+      "sha256": "a14cc25e10d40a3aa705b7de2fb764a6535d8ee9b2db4e1724900585457dfd55",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/linalg/lapack_lite/LICENSE.txt"
+    },
+    "NumPy-libdivide-zlib.txt": {
+      "bytes": 1018,
+      "sha256": "fbc539f47d0cf83bc61378080fb873d5c14630126cacbfe754035c3926daa5ec",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/core/include/numpy/libdivide/LICENSE.txt"
+    },
+    "NumPy-libf2c-Netlib-Notice.txt": {
+      "bytes": 130671,
+      "extract": "zip-member",
+      "member": "Notice",
+      "notice_sha256": "44561c447e91203ddc747beeca5cc2794d95ee982c17c578670e4f0408bc3904",
+      "sha256": "cc84253b47b5c036aa1d529332a6c218a39ff71c76974296262b03776f822695",
+      "url": "https://netlib.org/f2c/libf2c.zip"
+    },
+    "NumPy-masked-array.txt": {
+      "bytes": 1593,
+      "sha256": "05f3b88351988ecfad10abe92c0c50e5875c6452d5009a0084cc291551ffcca6",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/ma/LICENSE"
+    },
+    "NumPy-npymath-FreeBSD-msun.txt": {
+      "bytes": 52612,
+      "extract": "first-c-comment",
+      "notice_sha256": "d4be9e7e378f92dc053ae48d33fa534f2dfdf9d16749aedaef91cfcdb23f44fd",
+      "sha256": "06dcb4a3009238b5a5c39ad5581483d4e22340960d51a9f9869eb068a1b1f6ff",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/core/src/npymath/npy_math_complex.c.src"
+    },
+    "NumPy-random-NCSA-BSD.txt": {
+      "bytes": 3511,
+      "sha256": "103166b62b80443afb9eb3488e052ea06be0cff566b908f199e561fde49af19f",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/random/LICENSE.md"
+    },
+    "NumPy-random-distributions.txt": {
+      "bytes": 2745,
+      "sha256": "469778be8f33d54e1bcaab28c281cc472916d2d273f835e55bc487d30503face",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/random/src/distributions/LICENSE.md"
+    },
+    "NumPy-random-mt19937.txt": {
+      "bytes": 2926,
+      "sha256": "0e111337b25494a773106695f0e799f642b8567aaacca4f116a74a8177179156",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/random/src/mt19937/LICENSE.md"
+    },
+    "NumPy-random-pcg64.txt": {
+      "bytes": 1154,
+      "sha256": "e7d4f4fb20358f314210a892ae17351e04993813646f697ec387385ca2a36918",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/random/src/pcg64/LICENSE.md"
+    },
+    "NumPy-random-philox.txt": {
+      "bytes": 1509,
+      "sha256": "6f5828a57223d4cc7f8ea505a2623e7b978b242752c1515e355f46ba2cec1800",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/random/src/philox/LICENSE.md"
+    },
+    "NumPy-random-sfc64.txt": {
+      "bytes": 1226,
+      "sha256": "9d4098846018319cd68e228ee6220361787f73bccbf00237a85e4fc9621b998f",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/9815c16f449e12915ef35a8255329ba26dacd5c0/numpy/random/src/sfc64/LICENSE.md"
+    },
+    "Pyodide-MPL-2.0.txt": {
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "url": "https://raw.githubusercontent.com/pyodide/pyodide/8250fdc3dc7bfd587fd8f4cc267e173095c58445/LICENSE"
+    },
+    "SymPy-AUTHORS.txt": {
+      "bytes": 53081,
+      "sha256": "2d4eff597bfe2d8c28764510313fd773b9fd05591ca036d17dea17be7dc7aef4",
+      "url": "https://raw.githubusercontent.com/sympy/sympy/sympy-1.13.3/AUTHORS"
+    },
+    "SymPy-BSD-3-Clause.txt": {
+      "bytes": 7885,
+      "sha256": "07a5e9819f727b4986ad2829c7a29a6320d42575f720eb24d71b7fef573a0286",
+      "url": "https://raw.githubusercontent.com/sympy/sympy/sympy-1.13.3/LICENSE"
+    },
+    "SymPy-latex2sympy-MIT.txt": {
+      "bytes": 1075,
+      "sha256": "007bc30a58fa40a996e772047120de4eaf31f5110e4f9c3b5f93fcdfbe2eaca1",
+      "url": "https://raw.githubusercontent.com/sympy/sympy/sympy-1.13.3/sympy/parsing/latex/LICENSE.txt"
+    },
+    "XZ-COPYING.txt": {
+      "bytes": 2774,
+      "sha256": "c4f8e14fafe458d84808a4cd8b69f94673ebe2bf8fc992291629a69ac12218f8",
+      "url": "https://raw.githubusercontent.com/tukaani-project/xz/v5.2.2/COPYING"
+    },
+    "bzip2.txt": {
+      "bytes": 1901,
+      "sha256": "4919cfb14a73cd64fcef67b107613970cf1659a09aa675dba31314f373bc7204",
+      "url": "https://raw.githubusercontent.com/emscripten-ports/bzip2/1.0.6/LICENSE"
+    },
+    "compiler-rt.txt": {
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/a41843e0860e52c948c1fce20307933c6631c800/system/lib/compiler-rt/LICENSE.TXT"
+    },
+    "libcxx.txt": {
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/a41843e0860e52c948c1fce20307933c6631c800/system/lib/libcxx/LICENSE.TXT"
+    },
+    "libcxxabi.txt": {
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/a41843e0860e52c948c1fce20307933c6631c800/system/lib/libcxxabi/LICENSE.TXT"
+    },
+    "libffi.txt": {
+      "bytes": 1132,
+      "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388",
+      "url": "https://raw.githubusercontent.com/libffi/libffi/f08493d249d2067c8b3207ba46693dd858f95db3/LICENSE"
+    },
+    "more-itertools-MIT.txt": {
+      "bytes": 1053,
+      "sha256": "09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46",
+      "url": "https://raw.githubusercontent.com/more-itertools/more-itertools/v10.2.0/LICENSE"
+    },
+    "mpdecimal-BSD-2-Clause.txt": {
+      "bytes": 41684,
+      "extract": "first-c-comment",
+      "notice_sha256": "b07528d8b1dbf1e2d2741052996f0876e23342ce2d30d0effa39c5457716c25a",
+      "sha256": "ea0b9c6b296c13aed6ecaa50b463e39a9c1bdc059b84f50507fd8247b2e660f9",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.12.7/Modules/_decimal/libmpdec/mpdecimal.h"
+    },
+    "mpmath-BSD-3-Clause.txt": {
+      "bytes": 1537,
+      "sha256": "c26cae81da4508e5e249985777a33821f183223ebb74d7f8cfbf90fe7eef2fb7",
+      "url": "https://raw.githubusercontent.com/mpmath/mpmath/1.3.0/LICENSE"
+    },
+    "musl.txt": {
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/a41843e0860e52c948c1fce20307933c6631c800/system/lib/libc/musl/COPYRIGHT"
+    },
+    "regex-Apache-CNRI.txt": {
+      "bytes": 11584,
+      "sha256": "bff55ef4cdcc8c14ce259f8e8ab60e264418440d6335f4dc138273fbd506144d",
+      "url": "https://raw.githubusercontent.com/mrabarnett/mrab-regex/2024.9.11/LICENSE.txt"
+    },
+    "regex-CPython-2.6-LICENSE.txt": {
+      "bytes": 13741,
+      "sha256": "f7a0d9a43d04eade9ecb2f677a617b7c22794355ac49f0b141ab194fb030a64f",
+      "url": "https://raw.githubusercontent.com/python/cpython/v2.6/LICENSE"
+    },
+    "regex-CPython-3.1-LICENSE.txt": {
+      "bytes": 13985,
+      "sha256": "1524dab343bfa65c65f0450cebaf6472d98f668ecf615df1eadb149f88912fff",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.1/LICENSE"
+    },
+    "regex-Unicode-16.0.0-ReadMe.txt": {
+      "bytes": 693,
+      "sha256": "14cafa23788d3a20dd21d6b0cdcb8d6dab520781fcd9ad9392f3b88ea607e633",
+      "url": "https://www.unicode.org/Public/16.0.0/ucd/ReadMe.txt"
+    },
+    "regex-Unicode-License.txt": {
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+      "url": "https://www.unicode.org/license.txt"
+    },
+    "stackframe-MIT.txt": {
+      "bytes": 1080,
+      "sha256": "899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420",
+      "url": "https://raw.githubusercontent.com/pyodide/pyodide/8250fdc3dc7bfd587fd8f4cc267e173095c58445/src/js/vendor/stackframe/LICENSE"
+    },
+    "zlib.txt": {
+      "bytes": 1002,
+      "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
+      "url": "https://raw.githubusercontent.com/madler/zlib/v1.2.13/LICENSE"
+    }
+  },
+  "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+  "runtime": "0.27.7",
+  "sources": {
+    "binaryen": {
+      "revision": "4a907b0a5ec1c25eef259ba54b387865edbe0451",
+      "url": "https://github.com/WebAssembly/binaryen/tree/4a907b0a5ec1c25eef259ba54b387865edbe0451"
+    },
+    "brotli-port": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "url": "https://github.com/pyodide/pyodide/tree/8250fdc3dc7bfd587fd8f4cc267e173095c58445/packages/brotli"
+    },
+    "brotli-recipe-source": {
+      "revision": "1.1.0",
+      "sha256": "81de08ac11bcb85841e440c13611c00b67d3bf82698314928d0b676362546724",
+      "url": "https://files.pythonhosted.org/packages/2f/c2/f9e977608bdf958650638c3f1e28f85a1b075f075ebbe77db8555463787b/Brotli-1.1.0.tar.gz"
+    },
+    "bzip2": {
+      "revision": "1.0.6",
+      "sha512": "512cbfde5144067f677496452f3335e9368fd5d7564899cb49e77847b9ae7dca598218276637cbf5ec524523be1e8ace4ad36a148ef7f4badf3f6d5a002a4bb2",
+      "url": "https://github.com/emscripten-ports/bzip2/archive/1.0.6.zip"
+    },
+    "cpython": {
+      "revision": "3.12.7",
+      "sha256": "73ac8fe780227bf371add8373c3079f42a0dc62deff8d612cd15a618082ab623",
+      "url": "https://www.python.org/ftp/python/3.12.7/Python-3.12.7.tgz"
+    },
+    "emscripten": {
+      "revision": "a41843e0860e52c948c1fce20307933c6631c800",
+      "url": "https://github.com/emscripten-core/emscripten/tree/a41843e0860e52c948c1fce20307933c6631c800"
+    },
+    "emscripten-releases-deps": {
+      "revision": "a4d4afb626c5010f6ccda4638b8d77579a63782e",
+      "url": "https://chromium.googlesource.com/emscripten-releases/+/a4d4afb626c5010f6ccda4638b8d77579a63782e/DEPS"
+    },
+    "hiwire": {
+      "revision": "6a1e67280a15d929ebeceee54a6358c9c8d5f697",
+      "url": "https://github.com/hoodmane/hiwire/tree/6a1e67280a15d929ebeceee54a6358c9c8d5f697"
+    },
+    "libffi": {
+      "revision": "f08493d249d2067c8b3207ba46693dd858f95db3",
+      "url": "https://github.com/libffi/libffi/tree/f08493d249d2067c8b3207ba46693dd858f95db3"
+    },
+    "llvm": {
+      "revision": "0a8cd1ed1f4f35905df318015b0dbcb69d81d7c2",
+      "url": "https://github.com/llvm/llvm-project/tree/0a8cd1ed1f4f35905df318015b0dbcb69d81d7c2"
+    },
+    "more-itertools-port": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "url": "https://github.com/pyodide/pyodide/tree/8250fdc3dc7bfd587fd8f4cc267e173095c58445/packages/more-itertools"
+    },
+    "more-itertools-recipe-source": {
+      "revision": "10.2.0",
+      "sha256": "686b06abe565edfab151cb8fd385a05651e1fdf8f0a14191e4439283421f8684",
+      "url": "https://files.pythonhosted.org/packages/50/e2/8e10e465ee3987bb7c9ab69efb91d867d93959095f4807db102d07995d94/more_itertools-10.2.0-py3-none-any.whl"
+    },
+    "more-itertools-sdist": {
+      "revision": "10.2.0",
+      "sha256": "8fccb480c43d3e99a00087634c06dd02b0d50fbf088b380de5a41a015ec239e1",
+      "url": "https://files.pythonhosted.org/packages/df/ad/7905a7fd46ffb61d976133a4f47799388209e73cbc8c1253593335da88b4/more-itertools-10.2.0.tar.gz"
+    },
+    "mpmath-port": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "url": "https://github.com/pyodide/pyodide/tree/8250fdc3dc7bfd587fd8f4cc267e173095c58445/packages/mpmath"
+    },
+    "mpmath-recipe-source": {
+      "revision": "1.3.0",
+      "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+      "url": "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl"
+    },
+    "mpmath-sdist": {
+      "revision": "1.3.0",
+      "sha256": "7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f",
+      "url": "https://files.pythonhosted.org/packages/e0/47/dd32fa426cc72114383ac549964eecb20ecfd886d1e5ccf5340b55b02f57/mpmath-1.3.0.tar.gz"
+    },
+    "netlib-libf2c-notice-source": {
+      "revision": "Netlib archive verified for supporting Notice, not the exact vintage of copied NumPy code",
+      "sha256": "cc84253b47b5c036aa1d529332a6c218a39ff71c76974296262b03776f822695",
+      "url": "https://netlib.org/f2c/libf2c.zip"
+    },
+    "numpy-cpython-headers": {
+      "revision": "3.12.1",
+      "sha256": "d01ec6a33bc10009b09c17da95cc2759af5a580a7316b3a446eb4190e13f97b2",
+      "url": "https://www.python.org/ftp/python/3.12.1/Python-3.12.1.tgz"
+    },
+    "numpy-emscripten-port": {
+      "revision": "0c40393deefbbf42243db0253d85b13a5f8d6206",
+      "url": "https://github.com/pyodide/pyodide/tree/0c40393deefbbf42243db0253d85b13a5f8d6206/emsdk"
+    },
+    "numpy-git": {
+      "revision": "9815c16f449e12915ef35a8255329ba26dacd5c0",
+      "url": "https://github.com/numpy/numpy/tree/9815c16f449e12915ef35a8255329ba26dacd5c0"
+    },
+    "numpy-pocketfft-historical-license": {
+      "revision": "177a0538527142d87c44290ffc072376cb6e7ef9",
+      "url": "https://github.com/mreineck/pocketfft/tree/177a0538527142d87c44290ffc072376cb6e7ef9"
+    },
+    "numpy-pocketfft-initial-import": {
+      "revision": "062dc8f831e695c2c179482da35affcc6045b4f3",
+      "url": "https://github.com/numpy/numpy/commit/062dc8f831e695c2c179482da35affcc6045b4f3"
+    },
+    "numpy-port": {
+      "revision": "0c40393deefbbf42243db0253d85b13a5f8d6206",
+      "url": "https://github.com/pyodide/pyodide/tree/0c40393deefbbf42243db0253d85b13a5f8d6206/packages/numpy"
+    },
+    "numpy-recipe-source": {
+      "revision": "1.26.4",
+      "sha256": "2a02aba9ed12e4ac4eb3ea9421c420301a0c6460d9830d74a9df87efa4912010",
+      "url": "https://files.pythonhosted.org/packages/65/6e/09db70a523a96d25e115e71cc56a6f9031e7b8cd166c1ac8438307c14058/numpy-1.26.4.tar.gz"
+    },
+    "pyodide": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "sha256": "7147e54d4561eb65a916136b8cda10869118a1db39be401f7e01ac0f701ef679",
+      "url": "https://codeload.github.com/pyodide/pyodide/tar.gz/8250fdc3dc7bfd587fd8f4cc267e173095c58445"
+    },
+    "pyodide-build": {
+      "revision": "438b59b5a5e881cef2ab76522ec4c416612b5298",
+      "url": "https://github.com/pyodide/pyodide-build/tree/438b59b5a5e881cef2ab76522ec4c416612b5298"
+    },
+    "pyodide-cpython-port": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "url": "https://github.com/pyodide/pyodide/tree/8250fdc3dc7bfd587fd8f4cc267e173095c58445/cpython"
+    },
+    "pyodide-emscripten-port": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "url": "https://github.com/pyodide/pyodide/tree/8250fdc3dc7bfd587fd8f4cc267e173095c58445/emsdk"
+    },
+    "pyodide-liblzma-recipe": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "url": "https://github.com/pyodide/pyodide/tree/8250fdc3dc7bfd587fd8f4cc267e173095c58445/packages/liblzma"
+    },
+    "pyodide-lzma-recipe": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "url": "https://github.com/pyodide/pyodide/tree/8250fdc3dc7bfd587fd8f4cc267e173095c58445/packages/lzma"
+    },
+    "regex-cpython-2.6": {
+      "revision": "v2.6",
+      "url": "https://github.com/python/cpython/tree/v2.6"
+    },
+    "regex-cpython-3.1": {
+      "revision": "v3.1",
+      "url": "https://github.com/python/cpython/tree/v3.1"
+    },
+    "regex-port": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "url": "https://github.com/pyodide/pyodide/tree/8250fdc3dc7bfd587fd8f4cc267e173095c58445/packages/regex"
+    },
+    "regex-recipe-source": {
+      "revision": "2024.9.11",
+      "sha256": "6c188c307e8433bcb63dc1915022deb553b4203a70722fc542c363bf120a01fd",
+      "url": "https://files.pythonhosted.org/packages/f9/38/148df33b4dbca3bd069b963acab5e0fa1a9dbd6820f8c322d0dd6faeff96/regex-2024.9.11.tar.gz"
+    },
+    "regex-ucd": {
+      "revision": "16.0.0",
+      "url": "https://www.unicode.org/Public/16.0.0/ucd/"
+    },
+    "sympy-port": {
+      "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+      "url": "https://github.com/pyodide/pyodide/tree/8250fdc3dc7bfd587fd8f4cc267e173095c58445/packages/sympy"
+    },
+    "sympy-recipe-source": {
+      "revision": "1.13.3",
+      "sha256": "54612cf55a62755ee71824ce692986f23c88ffa77207b30c1368eda4a7060f73",
+      "url": "https://files.pythonhosted.org/packages/99/ff/c87e0622b1dadea79d2fb0b25ade9ed98954c9033722eb707053d310d4f3/sympy-1.13.3-py3-none-any.whl"
+    },
+    "sympy-sdist": {
+      "revision": "1.13.3",
+      "sha256": "b27fd2c6530e0ab39e275fc9b683895367e51d5da91baa8d3d64db2565fec4d9",
+      "url": "https://files.pythonhosted.org/packages/11/8a/5a7fd6284fa8caac23a26c9ddf9c30485a48169344b4bd3b0f02fef1890f/sympy-1.13.3.tar.gz"
+    },
+    "xz": {
+      "revision": "5.2.2",
+      "sha256": "73df4d5d34f0468bd57d09f2d8af363e95ed6cc3a4a86129d2f2c366259902a2",
+      "url": "https://github.com/xz-mirror/xz/releases/download/v5.2.2/xz-5.2.2.tar.gz"
+    },
+    "zlib": {
+      "revision": "1.2.13",
+      "sha512": "44b834fbfb50cca229209b8dbe1f96b258f19a49f5df23b80970b716371d856a4adf525edb4c6e0e645b180ea949cb90f5365a1d896160f297f56794dd888659",
+      "url": "https://github.com/madler/zlib/archive/refs/tags/v1.2.13.tar.gz"
+    }
+  },
+  "unresolved": [
+    "No final archive-member/link map for Emscripten system libraries or attestation of the original CI build environment.",
+    "No exhaustive generated JS/stdlib per-file notice inventory; this is a known-component bundle.",
+    "The NumPy recipe and Wasm establish internal LAPACK, not OpenBLAS or libgfortran; exact selected f2c routines, historical donor vintage, and complete linked archive-member/option map have not been independently reconstructed.",
+    "The historical PocketFFT notice plus the vendored NumPy attribution are preserved; an exact unmodified donor revision for the NumPy adaptation or individual FFTPACK code excerpts is not attested.",
+    "Regex copies its wheel\u2019s CNRI provenance plus source licenses from the cited CPython versions and Unicode license text/data release attribution; the exact historical CNRI subrevision of each reused fragment is not attested.",
+    "Does not cover ATO language source packs, other runtime profiles, or unselected dependency bundles.",
+    "No redistribution or release clearance is inferred."
+  ]
+}

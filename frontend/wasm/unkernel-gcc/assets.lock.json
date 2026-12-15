@@ -1,0 +1,65 @@
+{
+  "public_release_ready": false,
+  "engine": {
+    "version": "0.3.0-261211-8c60aa6",
+    "commit": "8c60aa603a3e57e385b2abc7217702faf9a6cf81",
+    "abi": 7,
+    "archive": {
+      "file": "unkernel-0.3.0-261211-8c60aa6.tgz",
+      "url": "https://registry.npmjs.org/unkernel/-/unkernel-0.3.0-261211-8c60aa6.tgz",
+      "size": 6588404,
+      "sha256": "8171889657a74a951d824f1bc9ab8b0347b3f124aa313a3cf4f6acd64ec75a74"
+    },
+    "members": {
+      "dist/web.mjs": {
+        "size": 518984,
+        "sha256": "ccdec27a04d1ad6439ed2aafce2cef2943b85384b41242b6c2c3cb739185fc90"
+      },
+      "dist/_chunks/core.mjs": {
+        "size": 1108248,
+        "sha256": "89964df580cfd84757be69612c7d9d0d8b7f78fd8bafb1aaad91722821071c92"
+      },
+      "dist/unkernel.wasm": {
+        "size": 13346400,
+        "sha256": "462be42ae29e3b0797dbb49fd55bf1a092d8b7f31c4dcd781c42038edd52d61b"
+      },
+      "LICENSE": {
+        "size": 18002,
+        "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+      },
+      "LICENSE-MIT": {
+        "size": 1083,
+        "sha256": "e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e"
+      },
+      "THIRD-PARTY.md": {
+        "size": 7117,
+        "sha256": "3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4"
+      }
+    }
+  },
+  "images": {
+    "distro": {
+      "file": "debian.erofs",
+      "extension": ".erofs",
+      "url": "https://github.com/pithings/unkernel/releases/download/v0.3.0-261211-8c60aa6/debian.erofs",
+      "size": 77791232,
+      "sha256": "15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78"
+    },
+    "root": {
+      "file": "bookworm-gnu-union-1280m.ext4",
+      "extension": ".ext4",
+      "size": 1342177280,
+      "sha256": "2813d59c249a8745833c08fb94cb5029a6b60cc6e936e70aadde2ff27cd3d46d",
+      "dpkg_configured": 139,
+      "gnu_version": "11.3.0-12",
+      "gnu_architecture": "arm64",
+      "helper_sha256": "57032bb8baf16aacbab0a916d8b78e1e65f275c30b4b113cd81f7fb2c8efa1e5"
+    }
+  },
+  "runners": {
+    "gdc": "3af61b144da55b1f8ca9a648bd79e4a6d72dd475f75ec4e35ca431a1eb8dd062",
+    "gnat": "7ff395f3b6a82716c052f3b0c3ca229e3faf9fe368216596b1e4b8a1bac14002",
+    "go_gcc": "be8b4ac43120ed892906c29a71129c8ec5914facd29615eb64ef636cd1c62d28"
+  },
+  "helper_source_sha256": "472e2be00c339964cf5d5ea997b898f77ef7c27fc33e5be93ed3858bef7e38c8"
+}

@@ -1,0 +1,29 @@
+{
+  "byte-io": {
+    "source": "say $*RAKU.compiler, \" / \", $*VM.version; say $*CWD; print @*ARGS.raku; \"file\".IO.spurt(\"data\"); $*OUT.write($*IN.read(5)); $*ERR.write(Buf.new(0,255)); exit 7;",
+    "input": [
+      255,
+      0,
+      10,
+      128,
+      254
+    ],
+    "args": [
+      "",
+      "two words",
+      "π"
+    ]
+  },
+  "isolation": {
+    "source": "say \"file\".IO.e;"
+  },
+  "compile-only": {
+    "source": "class A { method f() { 1 } }; say A.new.f;",
+    "options": [
+      "-c"
+    ]
+  },
+  "diagnostic": {
+    "source": "say ! fooo"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/65/4f/9f7b728c68456a504ea8f6a5a4b7c7a67e56ab82fd1fc0443b38edcd14f3/vyxal-2.21.2.tar.gz",
+    "sha256": "cb5ac291264e1819426c898259ba5a1e63f58fecaaaa3bb15a26135b963284a9",
+    "prefix": "vyxal-2.21.2/"
+  },
+  "include": [
+    "vyxal/",
+    "LICENSE"
+  ],
+  "dependencies": [
+    {
+      "url": "https://files.pythonhosted.org/packages/f6/58/ad645bd38b4b648eb2fc2ba1b909398e54eb0cbb6a7dbd2b4953e38c9621/num2words-0.5.14.tar.gz",
+      "sha256": "b066ec18e56b6616a3b38086b5747daafbaa8868b226a36127e0451c0cf379c6",
+      "prefix": "num2words-0.5.14/",
+      "include": [
+        "num2words/",
+        "COPYING"
+      ]
+    },
+    {
+      "url": "https://files.pythonhosted.org/packages/a2/55/8f8cab2afd404cf578136ef2cc5dfb50baa1761b68c9da1fb1e4eed343c9/docopt-0.6.2.tar.gz",
+      "sha256": "49b3a825280bd66b3aa83585ef59c4a8c82f2c8a522dbe754a8bc8d08c85c491",
+      "prefix": "docopt-0.6.2/",
+      "include": [
+        "docopt.py",
+        "LICENSE-MIT"
+      ]
+    }
+  ],
+  "entry": {
+    "callable": "vyxal.main:cli",
+    "argv": [
+      "{code}",
+      "{options}",
+      "{args}"
+    ]
+  },
+  "options": true,
+  "packages": [
+    "numpy1",
+    "sympy"
+  ]
+}

@@ -34,3 +34,6 @@ yarn-error.log*
 .vercel
 
 tsconfig.tsbuildinfo
+
+/lib/wasm-runtimes.generated.json
+/scripts/__pycache__/

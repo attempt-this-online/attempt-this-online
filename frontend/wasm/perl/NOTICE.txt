@@ -1,0 +1,31 @@
+ATO browser Perl runtime
+
+WebPerl v0.09-beta, Copyright (c) 2018 Hauke Daempfling at the Leibniz
+Institute of Freshwater Ecology and Inland Fisheries (IGB), Berlin, Germany.
+https://github.com/haukex/webperl/tree/6f2173d29a2c2e3536e1de75ff5d291ae96ab348
+Release license texts: LICENSE_artistic.txt and LICENSE_gpl.txt (GPL-1.0-or-later
+OR Artistic-1.0-Perl). ATO modifies the Emscripten loader; see stage-perl.py.
+
+Perl 5.28.1, Copyright (c) 1993–2018 Larry Wall and others; same dual terms.
+The embedded Config_git.pl identifies the modified Perl source revision as:
+https://github.com/haukex/emperl5/tree/e70d909feb796ec99d5e91de5d1635d4526ec131
+
+Emscripten 1.38.28 runtime, Copyright (c) 2010–2014 Emscripten authors.
+https://github.com/emscripten-core/emscripten/tree/1.38.28
+See emscripten-license.txt (MIT or NCSA).
+
+The unmodified WebPerl Perl library data also includes:
+- Cpanel::JSON::XS 4.09, Marc Lehmann and Reini Urban; see cpanel-json-xs-copying.txt.
+  https://metacpan.org/release/RURBAN/Cpanel-JSON-XS-4.09
+- Devel::StackTrace 2.03, Dave Rolsky; see devel-stacktrace-artistic2.txt.
+  https://metacpan.org/release/DROLSKY/Devel-StackTrace-2.03
+- Future 0.39, Paul Evans; see future-license.txt.
+  https://metacpan.org/release/PEVANS/Future-0.39
+
+/// (`slashes`) is the exact script at the ATO image's source revision:
+https://github.com/attempt-this-online/slashes/tree/c3c84c8d98f5dbefe7d1b690c728dac3e5db1131
+The script is byte-for-byte identical to the Perl implementation in the
+CC0-dedicated Esolang Wiki article (revision 166743):
+https://esolangs.org/w/index.php?title=////&oldid=166743
+https://esolangs.org/wiki/Esolang:Copyrights
+See slashes-cc0.txt.

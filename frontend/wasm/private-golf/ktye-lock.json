@@ -1,0 +1,17 @@
+{
+  "version": "2026-03-28",
+  "revision": "d1eaeffc287d3db3fa36a1f0641bc6989007d242",
+  "source_asset": 383569638,
+  "source_sha256": "25ddbd6bb11ff9fb0d4440cf7aefd21b33bb89bbe8f5044d4adfb387cabd4daa",
+  "toolchain": "Emscripten 3.1.69",
+  "files": {
+    "k.js": {
+      "bytes": 61997,
+      "sha256": "681581b29605a63d55b0c027568c1aca79e78257e65617aeccd98f31414348ab"
+    },
+    "k.wasm": {
+      "bytes": 111119,
+      "sha256": "63254405c51b0b424e13469cca6379af80ca657d9642390704b16edfca8a09ea"
+    }
+  }
+}

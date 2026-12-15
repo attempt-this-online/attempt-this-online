@@ -1,0 +1,54 @@
+{
+  "profile": "Chapel 2.8.0 / Emscripten 3.1.69 / LiveCodes 0.3.0 / Binaryen 120.0.0",
+  "release_ready": false,
+  "inputs": {
+    "args.json": {
+      "sha256": "5f052035dda65b3b452b910b84b78381a9f4c447052b897df54b42af9aee56ad",
+      "size": 6381
+    },
+    "binaryen.mjs": {
+      "sha256": "aa7d79069b5a8655870030bfc6c4164822723f3b750a3949c1603677acaa0d6a",
+      "size": 10387756
+    },
+    "clang.wasm.gz": {
+      "sha256": "b1174438d9a67b7ff11e623541b9a0572c024a9e798084b9b021dd9da2da0874",
+      "size": 15721977
+    },
+    "lld.wasm.gz": {
+      "sha256": "f842a9b5df3c6d326f0260bfd313c11c2e22bc8b8ae0387deede9a4af55779cd",
+      "size": 7837837
+    },
+    "headers.pack.gz": {
+      "sha256": "43c7f28728588503a6e548823bca98be7ce049ea3cd5dc0a33620e06a5c6f008",
+      "size": 3850672
+    },
+    "libraries.pack.gz": {
+      "sha256": "060551df8ffa62994877bbb56582918058fb5ca2cb68e06d000f64834fe0bb1b",
+      "size": 5115939
+    },
+    "runtime-glue.js": {
+      "sha256": "684dd73955742b5780d4ec3d67833e4e67c9d47306e355d82549520a5d3542cb",
+      "size": 212181
+    },
+    "compiler/emit-gate.js": {
+      "sha256": "60aedacf73f067107625a24a5dd27445e6c9a05e5f809ee9f141715dfa300581",
+      "size": 198471
+    },
+    "compiler/emit-gate.wasm": {
+      "sha256": "30a93b1b1366bd5a7831908cd57b00443bd49aec48fbd7e1c91c62b4676d138f",
+      "size": 19183376
+    },
+    "compiler/emit-gate.data": {
+      "sha256": "647979e19395112b9b326dd03797a96dec08838a7939bb7612e259ccf98ad2ba",
+      "size": 8857785
+    }
+  },
+  "generated_package": {
+    "sha256": "03604ff43b304d016ef0f6a1921f276de946a7256c6b86adb7f7595b85ab9ebe",
+    "size": 11811002
+  },
+  "wasi_host": {
+    "sha256": "558a38408881c1b9431a6d34da17c3c0406f338c16ffcf238d28ca9964b84a90",
+    "size": 17158
+  }
+}

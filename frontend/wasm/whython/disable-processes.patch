@@ -1,0 +1,65 @@
+--- a/Modules/posixmodule.c
++++ b/Modules/posixmodule.c
+@@ -10,6 +10,11 @@
+ #define PY_SSIZE_T_CLEAN
+ 
+ #include "Python.h"
++
++#ifdef __EMSCRIPTEN__
++/* Configure sees the libc stub, but the browser link has no memfd_create. */
++#  undef HAVE_MEMFD_CREATE
++#endif
+ #include "pycore_fileutils.h"
+ #include "pycore_moduleobject.h"  // _PyModule_GetState()
+ #ifdef MS_WINDOWS
+@@ -318,7 +323,7 @@
+ #    define fsync _commit
+ #  else
+      /* Unix functions that the configure script doesn't check for */
+-#    ifndef __VXWORKS__
++#    if !defined(__VXWORKS__) && !defined(__EMSCRIPTEN__)
+ #      define HAVE_EXECV      1
+ #      define HAVE_FORK       1
+ #      if defined(__USLC__) && defined(__SCO_VERSION__)       /* SCO UDK Compiler */
+@@ -333,7 +338,9 @@
+ #    define HAVE_KILL       1
+ #    define HAVE_OPENDIR    1
+ #    define HAVE_PIPE       1
+-#    define HAVE_SYSTEM     1
++#    ifndef __EMSCRIPTEN__
++#      define HAVE_SYSTEM   1
++#    endif
+ #    define HAVE_WAIT       1
+ #    define HAVE_TTYNAME    1
+ #  endif  /* _MSC_VER */
+--- a/Python/fileutils.c
++++ b/Python/fileutils.c
+@@ -1306,7 +1306,7 @@
+     HANDLE handle;
+     DWORD flags;
+ #else
+-#if defined(HAVE_SYS_IOCTL_H) && defined(FIOCLEX) && defined(FIONCLEX)
++#if defined(HAVE_SYS_IOCTL_H) && defined(FIOCLEX) && defined(FIONCLEX) && !defined(__EMSCRIPTEN__)
+     static int ioctl_works = -1;
+     int request;
+     int err;
+@@ -1359,7 +1359,7 @@
+ 
+ #else
+ 
+-#if defined(HAVE_SYS_IOCTL_H) && defined(FIOCLEX) && defined(FIONCLEX)
++#if defined(HAVE_SYS_IOCTL_H) && defined(FIOCLEX) && defined(FIONCLEX) && !defined(__EMSCRIPTEN__)
+     if (ioctl_works != 0 && raise != 0) {
+         /* fast-path: ioctl() only requires one syscall */
+         /* caveat: raise=0 is an indicator that we must be async-signal-safe
+--- a/Objects/abstract.c
++++ b/Objects/abstract.c
+@@ -165,7 +165,7 @@
+         // o[key] == lambda *a: o(key(*a))
+         PyObject *compose = PySys_GetObject("y_compose");
+         if (compose != NULL) {
+-            PyObject *result = PyObject_CallFunctionObjArgs(compose, o, key);
++            PyObject *result = PyObject_CallFunctionObjArgs(compose, o, key, NULL);
+             if (result != NULL) {
+                 return result;
+             }

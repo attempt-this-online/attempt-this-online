@@ -1,0 +1,13 @@
+# Crystal 1.22 browser compiler
+
+`python3 frontend/scripts/stage-crystal.py [destination]` stages pinned `@live-codes/crystal-wasm` 0.4.0 assets. Default destination: `frontend/public/wasm/assets/crystal`. Set `ATO_CRYSTAL_CACHE` to reuse verified source archives. No npm install scripts, execution service, native compilation at run time, cross-origin isolation, or companion profile is needed. The worker uses the shared `wasi-host.js` for the real Crystal compiler, wasm-ld and resulting WASI command in three separate filesystems. It consumes raw source and stdin bytes, not JS-translated source. Only `-Dname` compiler options are accepted; argv is forwarded separately. Output is capped at 128 KiB per stream; the embedding application enforces the deadline by terminating the worker.
+
+This targets wasm32 Preview 1, not the original Linux environment. It uses the upstream no-GC allocator, a fixed library set, and no threads, host files, sockets or subprocesses. There is no native arbitrary-library FFI. Generated programs are linked with a 256 MiB linear-memory maximum. Compiler stdout (normally the cross-link command) is suppressed; diagnostics on stderr are retained. The standalone host keeps authenticated upstream asset bytes unchanged.
+
+## Provenance and notices
+
+Retain the `sources/`, `notices/`, and `upstream/` directories with the binaries. The pinned LiveCodes [browser-crystal revision](https://github.com/live-codes/browser-crystal/tree/daf9e56bfba0724e6fc689eff83f0e2415fab254) builds Crystal 1.22.0 with wasm exception handling and links LLVM 20.1.8. `upstream/crystal-wasm/` contains the exact upstream patches and build scripts (including its external [llvm-wasm](https://github.com/live-codes/llvm-wasm) dependency); it is for provenance, not run during staging. `sources/` includes the pristine Crystal distribution, PCRE2 10.42 and wasi-sdk-33 wasi-libc sources. `stdlib.json.gz` contains patched standard library source. See the upstream notices and the fuller component notices, including Crystal's Apache 2.0 with Swift exception, vendored dependency notices, the LLVM exceptions, PCRE2 and the musl and other wasi-libc notices.
+
+## Check
+
+Serve `public/` or the standalone export on loopback with default binary serving (the `.gz` suffix describes the payload; do not send `Content-Encoding: gzip`). Point `ATO_TEST_URL` at that base and `ATO_TEST_CDP` at a sandboxed Chromium CDP endpoint. Run `node frontend/wasm/crystal/smoke.mjs`. Checks use fresh workers for the unmodified catalog fixture, binary stdin/stdout with argv/stderr/exit 7, compiler defines, bad source diagnostics and truncation.

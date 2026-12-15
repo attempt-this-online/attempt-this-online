@@ -1,0 +1,49 @@
+--- a/0.c
++++ b/0.c
+@@ -25,24 +25,24 @@
+ #if defined(wasm)
+  I pipe(I v[2])_(-1)
+  C*getcwd(C*s,N n)_((V*)0)
+- I js_in(V*,N);V js_out(CO V*,N),js_log(CO V*),*js_alloc(N),js_time(I*,long*),js_exit(I);
++ I js_in(V*,N);V js_out(I,CO V*,N),js_log(CO V*),*js_alloc(N),js_time(I*,long*),js_exit(I);
+  Z ST{C*a,p[16];N n;}s[8]={{.a=""},{.a=""},//s:storage,
+   #include"o/w/fs.h"
+  };Z ST{C i;N o;}d[8]={{.i=1},{.i=1},{.i=1}};Z CO I ns=L(s),nd=L(d);//d:fd table
+- #define FI P((U)f>=nd||!d[f].i,EBADF)I i=d[f].i;//validate fd "f" and get inode "i"
+- I open(S p,I v,...)_(I m=SL(p);P(m>=SZ s[0].p,ENAMETOOLONG)I i=0;W(i<ns&&strcmp(s[i].p,p),i++)
+-  I(i>=ns,P(O_CREAT&~v,ENOENT)i=0;W(i<ns&&s[i].a,i++)P(i>=ns,ENOSPC)s[i].a="";s[i].n=0;MC(s[i].p,p,m))
+-  I f=0;W(f<nd&&d[f].i,f++)P(f>=nd,EMFILE)d[f].i=i;d[f].o=0;f)
++ #define FI P((U)f>=nd||!d[f].i,-EBADF)I i=d[f].i;//validate fd "f" and get inode "i"
++ I open(S p,I v,...)_(I m=SL(p);P(m>=SZ s[0].p,-ENAMETOOLONG)I i=0;W(i<ns&&strcmp(s[i].p,p),i++)
++  I(i>=ns,P(O_CREAT&~v,-ENOENT)i=0;W(i<ns&&s[i].a,i++)P(i>=ns,-ENOSPC)s[i].a="";s[i].n=0;MC(s[i].p,p,m))
++  I f=0;W(f<nd&&d[f].i,f++)P(f>=nd,-EMFILE)d[f].i=i;d[f].o=0;I(v&O_TRUNC&&i>1,s[i].n=0)f)
+  I close(I f)_(FI d[f].i=0;0)
+- I read(I f,V*a,N n)_(FI P(i==1,js_in(a,n))I o=d[f].o;n=MAX(0,MIN(n,s[i].n-o));MC(a,s[i].a+o,n);d[f].o+=n;n)
+- I write(I f,CO V*a,N n)_(FI;P(i==1,js_out(a,n);n)
+-  I m=d[f].o+n;I(m>s[i].n,C*b=js_alloc(m);MC(b,s[i].a,n);s[i].a=b;s[i].n=m)MC(s[i].a+d[f].o,a,n);n)
+- off_t lseek(I f,off_t o,I w)_(FI;o=w==SEEK_CUR?o+d[f].o:w==SEEK_END?o+s[i].n:w==SEEK_SET?o:-1;P(o<0,EINVAL)d[f].o=o)
++ I read(I f,V*a,N n)_(FI P(i==1,js_in(a,n))I o=d[f].o;P(o>=s[i].n,0)n=MIN(n,s[i].n-o);MC(a,s[i].a+o,n);d[f].o+=n;n)
++ I write(I f,CO V*a,N n)_(FI;P(i==1,js_out(f,a,n);n)
++  P(d[f].o>0x7fffffffu-n,-EFBIG)I m=d[f].o+n;I(m>s[i].n,C*b=js_alloc(m);MC(b,s[i].a,s[i].n);s[i].a=b;s[i].n=m)MC(s[i].a+d[f].o,a,n);d[f].o=m;n)
++ off_t lseek(I f,off_t o,I w)_(FI;o=w==SEEK_CUR?o+d[f].o:w==SEEK_END?o+s[i].n:w==SEEK_SET?o:-1;P(o<0,-EINVAL)d[f].o=o)
+  I fstat(I f,ST stat*r)_(FI;I n=s[i].n;
+   *r=(TY(*r)){.st_ino=i,.st_mode=S_IFCHR,.st_nlink=1,.st_size=n,.st_blksize=512,.st_blocks=n+511>>9};0)
+  V*mmap(V*a,N n,I pr,I fl,I f,off_t o)_(I(!a,a=js_alloc(n))P(f<0,a)P(f>=nd||!d[f].i,(V*)-1)I i=d[f].i;MC(a,s[i].a+o,n);a)
+  I munmap(I f,I n)_(0)
+- I gettimeofday(ST timeval*a,V*b)_(js_time((V*)&a->tv_sec,(V*)&a->tv_usec);0)
++ I gettimeofday(ST timeval*a,V*b)_(I sec=0,usec=0;js_time(&sec,(V*)&usec);a->tv_sec=sec;a->tv_usec=usec;0)
+  V exit(I v){js_exit(v);}
+  I dup2(I f,I v)_(-1)
+  I execve(S p,C*CO*a,C*CO*e)_(-1)
+--- a/m.c
++++ b/m.c
+@@ -16,7 +16,8 @@
+ Z V*mm(W n,U f)_(V*p=mmap(0,n,PROT_READ|PROT_WRITE,MAP_NORESERVE|MAP_PRIVATE|MAP_ANON,-1,0);P((L)p==(C)p,(V*)0)I(nreg==L(reg),mc();I(nreg==L(reg),die("MMAP")))reg[nreg++]=(TY(*reg)){p,n,f};p)
+ A mf(U f,U i,U n)_(V*p=mm(pg+n,1);P(!p,eo0())P(mmap(p+pg,n,PROT_READ|PROT_WRITE,MAP_NORESERVE|MAP_PRIVATE|MAP_FIXED,f,i)!=p+pg,mu(p);eo0())A x=AP(p+pg);xb=0;xr=REFB;xT=tC;xn=n;x)
+ 
+-Z A bkt[24];DBG(Z U lck;)
++// WASM linear memory is committed; reserve 32 MiB buddy arenas, not 512 MiB.
++Z A bkt[20];DBG(Z U lck;)
+ Z W cap(A x/*0*/)_((HD<<xb)-HD)
+ Z A mb(U i)_(P(i>=L(bkt),V*p=mm(HD<<i,0);P(!p,die("OOM"))AP(p+HD))A x=bkt[i];P(x,bkt[i]=xX;DBG(xX=0);x)x=mb(i+1);A y=x+(HD<<i);MS(yV-HD,0,HD);yb=i;yX=bkt[i];bkt[i]=y;x)
+ A1(m0,DBG(lck++;)Q(x)XP(0)P(xr>REFB,xr--;0)I(TR(xT),mrn(xn|!xn,xA);xT=tL)U i=xb;P(!i,mu(xV-pg))P(i>=L(bkt),mu(xV-HD))xX=bkt[i];bkt[i]=x;xr=0;x)

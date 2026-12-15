@@ -1,0 +1,24 @@
+--- a/emu/file.c
++++ b/emu/file.c
+@@ -1571,8 +1571,12 @@
+     strcat(bp_buf, f_name2);
+ 
+     CHANGE_FILE_SEPARATOR(bp_buf);
++#ifdef __EMSCRIPTEN__
++    return BP_FALSE; /* no shell process in the browser */
++#else
+     system(bp_buf);
+     return BP_TRUE;
++#endif
+ }
+ 
+ 
+@@ -1846,7 +1850,7 @@
+ #ifdef ANDROID
+     return(file_table[index].fdes->_file);
+ #else
+-    return(file_table[index].fdes->_fileno);
++    return(fileno(file_table[index].fdes));
+ #endif
+ #endif
+ #endif

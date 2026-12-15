@@ -1,0 +1,43 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/Thunno/Thunno2/tar.gz/1c2f49e0d5dc5fc3d4475a1ab5849eb276277c20",
+    "sha256": "b3a22b6bc9e3d2420c6321ebc0c82ce4912ceeb54f772698b1bcf029733fafec",
+    "prefix": "Thunno2-1c2f49e0d5dc5fc3d4475a1ab5849eb276277c20/"
+  },
+  "include": [
+    "LICENSE.txt"
+  ],
+  "entry": {
+    "callable": "thunno2.run:from_cmdline",
+    "argv": [
+      "{code}",
+      "{options}",
+      "{args}"
+    ]
+  },
+  "options": true,
+  "cwd": "/ATO/context",
+  "dependencies": [
+    {
+      "url": "https://codeload.github.com/Thunno/Thunno2/tar.gz/1c2f49e0d5dc5fc3d4475a1ab5849eb276277c20",
+      "sha256": "b3a22b6bc9e3d2420c6321ebc0c82ce4912ceeb54f772698b1bcf029733fafec",
+      "prefix": "Thunno2-1c2f49e0d5dc5fc3d4475a1ab5849eb276277c20/src/",
+      "include": [
+        "thunno2/__init__.py",
+        "thunno2/autoexplanation.py",
+        "thunno2/codepage.py",
+        "thunno2/commands.py",
+        "thunno2/constants.py",
+        "thunno2/dictionary.py",
+        "thunno2/flags.py",
+        "thunno2/helpers.py",
+        "thunno2/interpreter.py",
+        "thunno2/lexer.py",
+        "thunno2/run.py",
+        "thunno2/tests.py",
+        "thunno2/tokens.py",
+        "thunno2/version.py"
+      ]
+    }
+  ]
+}

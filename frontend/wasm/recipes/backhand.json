@@ -1,0 +1,19 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/GrayJoKing/Backhand/tar.gz/8703a6d384005e18b0b87fd1360c241b9326ae07",
+    "sha256": "b7618c2273f3597112267ae604e343a9ebc996ec7ec1132c552539ab89f25a0a",
+    "prefix": "Backhand-8703a6d384005e18b0b87fd1360c241b9326ae07/"
+  },
+  "include": [
+    "Backhand_Interpreter.py"
+  ],
+  "entry": {
+    "script": "Backhand_Interpreter.py",
+    "argv": [
+      "{options}",
+      "{code}",
+      "{args}"
+    ]
+  },
+  "options": true
+}

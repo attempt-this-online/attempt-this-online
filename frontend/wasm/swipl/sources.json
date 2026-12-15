@@ -1,0 +1,66 @@
+{
+  "npm-swipl-wasm.tar.gz": {
+    "sha256": "7c2d76d1d9ed135e4ab617fd2c844d2a8e0fda6ddbdac6c428ae5d1e0a1fb4da",
+    "url": "https://codeload.github.com/SWI-Prolog/npm-swipl-wasm/tar.gz/refs/tags/v8.3.1"
+  },
+  "packages-RDF.tar.gz": {
+    "sha256": "d5fed9fc7daee982663a3ae0750b9587e7f2cceacc6fb5ee727f42dafaf62487",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-RDF/tar.gz/3684e99b7fe72f89f3d0403ec7a15b5bdf6eb07b"
+  },
+  "packages-chr.tar.gz": {
+    "sha256": "892d7979a148da7b9c336545d0ddabc1e60e344a2742d286e126e5f89ac533a4",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-chr/tar.gz/3f81d6be337cd547b218922e1f4fd36121472bf1"
+  },
+  "packages-clib.tar.gz": {
+    "sha256": "426a0d15c532fe1d21ea46dcdff0d8587ab41364fd758191699f13c4a46ba166",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-clib/tar.gz/5ff56f17cf03cb949a49c6960d28d1f647a1ed64"
+  },
+  "packages-clpqr.tar.gz": {
+    "sha256": "cbd09ff7a7581cc7c71aea56784bfe9fc474971be290f0edeeed01909443afd2",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-clpqr/tar.gz/82094966ecc4562aef53e5eac7db9b6cd914de3a"
+  },
+  "packages-http.tar.gz": {
+    "sha256": "fd683fbce5ad06fff11c1642c1e822aa528a10a4e117853e601fc5d5c8555c52",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-http/tar.gz/30b2b157e46a3c5f1739b3810955c76509a9d986"
+  },
+  "packages-json.tar.gz": {
+    "sha256": "f387ce78c4d718854444d087cf98260c3b0a6d2709d95c98a977bbf6ac13fdf0",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-json/tar.gz/8be86c195c4aeec339abdbbe15e2110d2e3fd419"
+  },
+  "packages-nlp.tar.gz": {
+    "sha256": "c2ab349ebcca7cc18ba002bfbccf6adfa28b44192dd98d0b7c16fa0b3aa32261",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-nlp/tar.gz/a272c64e782cc897e1c7ff56b492f0f146645f99"
+  },
+  "packages-pcre.tar.gz": {
+    "sha256": "7cd6321a28064755fd72a9ea94b7229b3b84e9bcbbe2d62ca6e6c2f21dc73dd9",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-pcre/tar.gz/a5e4c885e372f434868ea827b155427360381124"
+  },
+  "packages-plunit.tar.gz": {
+    "sha256": "984a8cc5e9b972c138e7dbf8f3f84a8261cccc593e0a4818065fb9fa430c8558",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-plunit/tar.gz/5d986bf9e8f22777103f230472505834e28986c8"
+  },
+  "packages-semweb.tar.gz": {
+    "sha256": "422175dcbf61282ec2c466add1268bee15dd0c3a5a6a8c66c459df44d61a8a0c",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-semweb/tar.gz/b8907abd09d8d606e4f768d881b9878f82edbbdb"
+  },
+  "packages-sgml.tar.gz": {
+    "sha256": "42fca9de292284debd2aa7f2b7a55f9671ce4e48de55eac27af1d3f849725d10",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-sgml/tar.gz/13697a6fbd5b7fec4563a19995607942ee9cbc19"
+  },
+  "packages-zlib.tar.gz": {
+    "sha256": "cf323bcc5ad9ba564a4cef5b1e166fe38e5a8ccc0a77bf1361a5c169c873b8bf",
+    "url": "https://codeload.github.com/SWI-Prolog/packages-zlib/tar.gz/9f4be6fe8c63ae0784c6917ed26faa7ebd2bef20"
+  },
+  "pcre2.tar.gz": {
+    "sha256": "d2be545b3f16571d37a81795d0e528007e882b9d95335d6e9344a1574a9ef431",
+    "url": "https://codeload.github.com/PCRE2Project/pcre2/tar.gz/6f9d7c1373262c541324a16a358785b33ef116cf"
+  },
+  "swipl-devel.tar.gz": {
+    "sha256": "56f1ddab6f184dfc87d8ded16e19badffcb3758234fbc002e2c69a0ea58371cf",
+    "url": "https://codeload.github.com/SWI-Prolog/swipl-devel/tar.gz/a2e497d51320c8e474ccc8e314291fe5cff60dc7"
+  },
+  "zlib.tar.gz": {
+    "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
+    "url": "https://zlib.net/zlib-1.4.tar.gz"
+  }
+}

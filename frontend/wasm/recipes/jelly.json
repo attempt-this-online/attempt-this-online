@@ -1,0 +1,22 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/DennisMitchell/jellylanguage/tar.gz/70c9fd93ab009c05dc396f8cc091f72b212fb188",
+    "sha256": "9e8e8e36b8a015058be0913b21ef968f0b91fb835505a667ec98b085c4189ae9",
+    "prefix": "jellylanguage-70c9fd93ab009c05dc396f8cc091f72b212fb188/"
+  },
+  "include": [
+    "jelly/",
+    "LICENSE.txt"
+  ],
+  "entry": {
+    "module": "jelly",
+    "argv": [
+      "fun",
+      "{code}",
+      "{args}"
+    ]
+  },
+  "packages": [
+    "sympy"
+  ]
+}

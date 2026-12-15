@@ -1,0 +1,11 @@
+name: kics2rt
+version: 3.4.0
+id: kics2rt-3.4.0
+key: kics2rt-3.4.0
+exposed: True
+exposed-modules: Basics Curry_Prelude
+import-dirs: /tmp/kics
+library-dirs: /tmp/kics
+dynamic-library-dirs: /tmp/kics
+hs-libraries: HSkics2rt-3.4.0
+depends: @DEPENDS@

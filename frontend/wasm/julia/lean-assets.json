@@ -1,0 +1,5 @@
+{
+  "kernel.wasm": "4dcbe8fe113fdd25184ea528f71d4de99472a909f305b6579bf1b11db2373f3e",
+  "kernel.tar": "101c41fcc1d3e6f7cf41edff08ee2fb06b1f79625fdd77e862494dd552a4bdaf",
+  "whisk.mjs": "a5ec05444ffa907afea63a64ed599b479896f8a5f6fced268576bb9578d4180c"
+}

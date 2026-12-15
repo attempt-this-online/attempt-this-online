@@ -1,0 +1,20 @@
+--- a/src/loadlib.c
++++ b/src/loadlib.c
+@@ -721,6 +721,8 @@
+ }
+ 
+ 
++extern int luaopen_lfs (lua_State *L);
++
+ LUAMOD_API int luaopen_package (lua_State *L) {
+   luaL_getsubtable(L, LUA_REGISTRYINDEX, CLIBS);  /* create CLIBS table */
+   lua_pop(L, 1);  /* will not use it now */
+@@ -738,6 +740,8 @@
+   lua_setfield(L, -2, "loaded");
+   /* set field 'preload' */
+   luaL_getsubtable(L, LUA_REGISTRYINDEX, LUA_PRELOAD_TABLE);
++  lua_pushcfunction(L, luaopen_lfs);
++  lua_setfield(L, -2, "lfs");
+   lua_setfield(L, -2, "preload");
+   lua_pushglobaltable(L);
+   lua_pushvalue(L, -2);  /* set 'package' as upvalue for next lib */

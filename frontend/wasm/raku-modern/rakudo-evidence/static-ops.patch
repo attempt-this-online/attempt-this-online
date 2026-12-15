@@ -1,0 +1,67 @@
+--- a/build/Makefile.in
++++ b/build/Makefile.in
+@@ -83,7 +83,7 @@
+ 
+ JIT_PERL_LIBS = tools/lib/sexpr.pm tools/lib/expr_ops.pm tools/lib/oplist.pm
+ 
+-MAIN_OBJECTS = src/main@obj@
++MAIN_OBJECTS = src/main@obj@ src/rakudo_ops@obj@
+ 
+ OBJECTS = $(OBJECTS1) $(OBJECTS2)
+ OBJECTS1 = src/core/callsite@obj@ \
+--- a/src/core/dll.c
++++ b/src/core/dll.c
+@@ -2,7 +2,14 @@
+ 
+ int MVM_dll_load(MVMThreadContext *tc, MVMString *name, MVMString *path) {
+ #ifdef __EMSCRIPTEN__
+-    MVM_exception_throw_adhoc(tc, "Dynamic library loading is unsupported in the browser VM gate");
++    /* The only permitted load is the pinned NQP --vmlibs operand pair. */
++    char *requested = MVM_string_utf8_c8_encode_C_string(tc, path);
++    MVMint32 permitted = strcmp(requested, "dynext/libperl6_ops_moar.so") == 0
++        && MVM_string_graphs(tc, path) == sizeof("dynext/libperl6_ops_moar.so") - 1
++        && MVM_string_equal(tc, name, path);
++    MVM_free(requested);
++    if (!permitted)
++        MVM_exception_throw_adhoc(tc, "Dynamic library loading is unsupported in the browser VM gate");
+ #endif
+     char *cpath;
+     DLLib *lib;
+@@ -21,9 +28,11 @@
+         return 0;
+     }
+ 
++#ifndef __EMSCRIPTEN__
+     MVMROOT2(tc, name, path) {
+         path = MVM_file_in_libpath(tc, path);
+     }
++#endif
+ 
+     cpath = MVM_string_utf8_c8_encode_C_string(tc, path);
+     lib = MVM_nativecall_load_lib(cpath);
+--- a/src/core/nativecall_emscripten.c
++++ b/src/core/nativecall_emscripten.c
+@@ -14,9 +14,19 @@
+     MVM_exception_throw_adhoc(tc, "NativeCall is unsupported in the browser VM gate");
+ }
+ 
+-DLLib *dlLoadLibrary(const char *path) { return NULL; }
++/* Static symbol table exposed only through the VM's ordinary ext loader. */
++void Rakudo_ops_init(MVMThreadContext *tc);
++struct DLLib_ { void (*init)(MVMThreadContext *); };
++static DLLib rakudo_ops = { Rakudo_ops_init };
++
++DLLib *dlLoadLibrary(const char *path) {
++    return path && strcmp(path, "dynext/libperl6_ops_moar.so") == 0 ? &rakudo_ops : NULL;
++}
+ void dlFreeLibrary(DLLib *lib) {
+-    if (lib)
+-        MVM_panic(1, "Dynamic libraries are unsupported in the browser VM gate");
++    /* The successful lookup owns no dynamic allocation to release. */
++    if (lib && lib != &rakudo_ops)
++        MVM_panic(1, "Cannot free an unknown static library handle");
+ }
+-void *dlFindSymbol(DLLib *lib, const char *name) { return NULL; }
++void *dlFindSymbol(DLLib *lib, const char *name) {
++    return lib == &rakudo_ops && strcmp(name, "Rakudo_ops_init") == 0 ? (void *)lib->init : NULL;
++}

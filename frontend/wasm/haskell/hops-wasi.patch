@@ -1,0 +1,48 @@
+--- a/hops.cabal
++++ b/hops.cabal
+@@ -8,7 +8,7 @@
+ Author:              Anders Claesson
+ Maintainer:          anders.claesson@gmail.com
+ Category:            Math
+-Build-type:          Custom
++Build-type:          Simple
+ Data-Files:          data/stub.db
+ 
+ Cabal-version:       >=1.9.2
+@@ -23,7 +23,7 @@
+ 
+   ghc-options:         -Wall -fno-warn-unused-do-bind
+                        -fno-warn-missing-signatures
+-                       -threaded -O2 -with-rtsopts=-N
++                       -O1
+ 
+   Build-depends:       hops,
+                        aeson >=0.8,
+@@ -66,7 +66,7 @@
+   Other-modules:       Paths_hops
+ 
+   ghc-options:         -Wall -fno-warn-unused-do-bind
+-                       -fno-warn-missing-signatures -O2
++                       -fno-warn-missing-signatures -O1
+ 
+   Build-depends:       aeson >=0.8,
+                        ansi-terminal >=0.6,
+--- a/Paths_hops.hs
++++ b/Paths_hops.hs
+@@ -1,4 +1,4 @@
+ module Paths_hops where
+ 
+ getDataFileName :: FilePath -> IO FilePath
+-getDataFileName = return
++getDataFileName file = return ("/opt/hops/" ++ file)
+--- a/HOPS/GF.hs
++++ b/HOPS/GF.hs
+@@ -44,7 +44,7 @@
+ import GHC.TypeLits
+ import Data.Proxy
+ import Data.Maybe
+-import Data.List
++import Data.List hiding ((!?))
+ import Data.Ratio
+ import Data.Aeson (FromJSON (..), ToJSON(..), Value (..))
+ import Data.Text.Encoding (encodeUtf8, decodeUtf8)

@@ -1,0 +1,83 @@
+{
+  "npm": {
+    "tarball": "https://registry.npmjs.org/@live-codes/scala-wasm/-/scala-wasm-0.1.2.tgz",
+    "integrity": "sha512-ZjOwrr5YI8gMWAnTBhrp/xe4frBBy026QDDWZ7MtnpJuRTLQW1HVL9BXIFp1+KHeLO6YWR8Fuf4HT5gsul6nNg=="
+  },
+  "upstream": {
+    "source": "https://github.com/tothambrus11/scala-toolchain-wasm/releases/download/v0.3.4/scala-toolchain-wasm-0.3.4.tar.gz",
+    "release": "v0.3.4",
+    "tarballSha256": "b09b7c3ce748f604a1e7487e30f6f6034d51f6705b3fbdad75f38b17f58857f1",
+    "toolchain": {
+      "source": "https://github.com/univalence-xyz/scala3-on-wasm",
+      "ref": "8fdbb99d312de6935bb7482624245caafac27b66",
+      "scalaVersion": "3.8.3",
+      "scalaJSVersion": "1.20.2",
+      "buildJdk": "21.0.12.1",
+      "hostVersion": "0.3.4",
+      "builtAt": "2026-09-11T11:47:06.903Z"
+    }
+  },
+  "npm_sha256": "78056fc211693ba41501ee3691afd115c5a0fc983f80c8837863575ed1f33893",
+  "git_head": "83fff6d662e6b6b7c1c834b7d2c588c408a4df01",
+  "engine_assets": {
+    "classpath/rt.zip": "007b0e4be124f2a50c2f8378a24afa7f0b883da2d0de094ca3eadc21e22c86ec",
+    "classpath/scala-lib.zip": "91e86f0800e4e237c1df2ae27479460ba280a50179f1789606693c1406468bec",
+    "classpath/scalajs-lib.zip": "784d4e6ddf8d4c39b4a2ae1402f2eb97f9da96f4996e7edc3e6cb9d050e04531",
+    "compiler/__loader.js": "6462fcf9c2cf0c1f481b900fc4570f865dc24e64a3450ba50630b1e2def28fbe",
+    "compiler/main.js": "7029072eb7620c0390dd66aecb0f2e0127d7f374ee90727b2215f793ad207b8a",
+    "compiler/main.wasm": "9c80822c96c8393416c04e7a1269635fdf6a83b7cf64f72b17c4762a3f539f2a",
+    "host/compressed-assets.js": "2fd18c19e8ad35f66668fc45ec221aca6ac2695a4cf4d7ebc651ec7a050c7524",
+    "host/diagnostics.js": "157822a14874b6d13bf128a010f53289fea89ab3a909f874dca20012df15c236",
+    "host/macros.js": "8a5eccdf077666bf6bff4629b66ab46bec4647ca404f4ac7852841e0e2ab0d25",
+    "host/memory-fs.js": "0148024cbf19cd07b6d852acbb58541d1796eeda6b173bceb7a5a3adb47e8667",
+    "host/module-loader.js": "cc55f29ed69845b03c4be83fbe7307b72fe05dcca27097d0028ceaabd922ec59",
+    "host/net.js": "7fb41bee11afb20506a7520a8b00be9e989fb16ae8b147da02854540a933c7ec",
+    "host/toolchain.js": "12cfbc3644e0786b26bf7b8a4b34b11acf73dcdbf329e7bad99ce047b76c80ba",
+    "host/zip.js": "0a8f1ff8d8848c2ee724d08809d2f97c6e55bfa841bd0796c1c53ece618512bd",
+    "manifest.json": "ca5d9635fd71500e3deb50903e4e95af1f0a3a902610b09f0bd58d3921636c29",
+    "runtime/runtime-sjsir.zip.gz": "bb6efb0b4e07c948007daf062350ac5ca5db84daf905aed7008c41645d19b2fb",
+    "vendor/jszip-compat.js": "685a47ac0855b1121387496febc6f857f1eeda1c36228c19d75adc68771a5dd4",
+    "vendor/jszip-wrapper.js": "0592d3b89bfecaa31029249a65a0b7f897832dd88eebc8029c0d0c0b5973ebbb",
+    "vendor/zip.js": "0a8f1ff8d8848c2ee724d08809d2f97c6e55bfa841bd0796c1c53ece618512bd"
+  },
+  "notices": {
+    "LICENSE": "802281cc46e8f4ab26bb38d2b000787da852a0caadaccbffa7467f86830da635",
+    "NOTICE": "96f88bd9d960efc720b539c30345771399372a1da7e1e4497426e5aa5b995e86",
+    "licenses/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "licenses/GPL-2.0-with-Classpath-Exception.txt": "58471fdd686da6598b78824c36a8637b499e0988b527008cb90f6ada9f05a53c"
+  },
+  "bridge_assets": {
+    "bridge.mjs": "855e1d0498374c385308703ad2bc386b3974fdd11dd5524ac7b5ee46e77f69b4",
+    "helper-ir.json": "60483efdaea946f73aa9ac65a4baab884a745e1d92cb09f65314480cc4b568b0"
+  },
+  "bridge_sources": {
+    "Bridge.scala": "825de7720ada85bd888ca17588212cbc13c2db16a39c39e2b50fca296e9881d2",
+    "AtoByteStreams.scala": "0b0ea869a8fd94ccf8b28a511d8decad3d44bd24dbefade0def2730d268989cf",
+    "build-worker.js": "199b2f46dfaa0d366336c56b28ebab7c0340c9fa88cf254f6a70516003534c14"
+  },
+  "bridge_build_inputs": {
+    "linker_ir_sha256": "9d80547bdb2e4135c4e30520c957f42ac960f5b2835f43a5f2742a8d2980ee4f",
+    "linker_ir_manifest_sha256": "7d646c918ffa5f9bdd7ad53823b26b0a67f968e91017ea40144c0d1ac3fc57e3",
+    "maven": {
+      "scalajs-linker_sjs1_2.13-1.20.2.jar": {
+        "sha256": "2fe04361ee186675e970377921a553dbb8c43708de826fe740eb45f480545d07",
+        "maven_sha1": "29f766c0e15d6ddb00150f8f36c737abe0eda23f",
+        "url": "https://repo.maven.apache.org/maven2/org/scala-js/scalajs-linker_sjs1_2.13/1.20.2/scalajs-linker_sjs1_2.13-1.20.2.jar",
+        "bytes": 6352544
+      },
+      "scalajs-linker-interface_sjs1_2.13-1.20.2.jar": {
+        "sha256": "8d68efd392ef34722d95a7236366e33cbde18495f2fc692e339fa89823e4b1dd",
+        "maven_sha1": "c31fec469aa5888c427bbe86e8acd311d35e2528",
+        "url": "https://repo.maven.apache.org/maven2/org/scala-js/scalajs-linker-interface_sjs1_2.13/1.20.2/scalajs-linker-interface_sjs1_2.13-1.20.2.jar",
+        "bytes": 327767
+      },
+      "scalajs-ir_sjs1_2.13-1.20.2.jar": {
+        "sha256": "ca0e0c6054040563701c7d66593255c7b489a7fa830a6e714a5e7083c5a932b6",
+        "maven_sha1": "e8753bdb47d9d7f22dc8a18f2d814898511a97e5",
+        "url": "https://repo.maven.apache.org/maven2/org/scala-js/scalajs-ir_sjs1_2.13/1.20.2/scalajs-ir_sjs1_2.13-1.20.2.jar",
+        "bytes": 1297769
+      }
+    }
+  },
+  "staged_manifest_sha256": "63fafe7c72123e7b62094c2fca76c91ec45c2c65a25bc9bc60eb9c9ebc5a63c6"
+}

@@ -1,0 +1,20 @@
+Rust browser artifacts: Rust / Cranelift / clif2wasm / riwl and WASI libc
+
+Upstream binary release (compiler + matching Rust standard library):
+https://github.com/AngelOnFira/wasm-rustc/releases/tag/artifacts-test-7
+Build scripts and workflow:
+https://github.com/AngelOnFira/wasm-rustc/tree/d7c1a08a60816ed824bb04f75fe79fa797996deb
+https://github.com/AngelOnFira/wasm-rustc/actions/runs/29926092091
+
+The release names the AngelOnFira/rust riw-wasm20 fork as its source; the
+compiler binary reports no embedded source hash. The source branch tip as of
+release date (compiler backend, integrated linker, source and license notices):
+https://github.com/AngelOnFira/rust/tree/abc48c0b8aba37d3f3862a9d5c76eb4e78f90e88
+Rust source licenses, copyright, and upstream dependency notice guidance are
+in LICENSE-APACHE, LICENSE-MIT and COPYRIGHT; see the fork's Cargo.lock and
+REUSE metadata for dependency and per-file license information.
+
+WASI SDK 32: https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-32
+wasi-libc source and licenses:
+https://github.com/WebAssembly/wasi-libc/tree/2fc32bc81b9f07f8d9525edea59bfbaf760c06d6
+The corresponding WASI-LIBC, CLOUDLIBC, MUSL, and MUSL-FTS notices are included.

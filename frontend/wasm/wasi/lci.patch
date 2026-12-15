@@ -1,0 +1,281 @@
+--- a/binding.c
++++ b/binding.c
+@@ -1,5 +1,4 @@
+ #include "binding.h"
+-#include "inet.h"  /* for sockets */
+ 
+ ValueObject *getArg(struct scopeobject *scope, char *name)
+ {
+@@ -7,107 +6,6 @@
+ 	ValueObject *val = getScopeValue(scope, scope, id);
+ 	deleteIdentifierNode(id);
+ 	return val;
+-}
+-
+-ReturnObject *iopenWrapper(struct scopeobject *scope)
+-{
+-	ValueObject *arg1 = getArg(scope, "addr");
+-	ValueObject *arg2 = getArg(scope, "port");
+-	char *addr = getString(castStringImplicit(arg1, scope));
+-	int port = getInteger(arg2);
+-
+-	inet_host_t *h = malloc(sizeof(inet_host_t));
+-	if (!strcmp(addr, "ANY")) {
+-		inet_open(h, IN_PROT_TCP, (const char *)IN_ADDR_ANY, port);
+-	} else {
+-		inet_open(h, IN_PROT_TCP, addr, port);
+-	}
+-
+-	ValueObject *ret = createBlobValueObject(h);
+-	return createReturnObject(RT_RETURN, ret);
+-}
+-
+-ReturnObject *ilookupWrapper(struct scopeobject *scope)
+-{
+-	ValueObject *arg1 = getArg(scope, "addr");
+-	char *addr = getString(castStringImplicit(arg1, scope));
+-
+-	char *h = inet_lookup(addr);
+-
+-	ValueObject *ret = createStringValueObject(h);
+-	return createReturnObject(RT_RETURN, ret);
+-}
+-
+-ReturnObject *iacceptWrapper(struct scopeobject *scope)
+-{
+-	ValueObject *arg1 = getArg(scope, "local");
+-	inet_host_t *host = (inet_host_t *)getBlob(arg1);
+-
+-	inet_host_t *h = malloc(sizeof(inet_host_t));
+-	inet_accept(h, host);
+-
+-	ValueObject *ret = createBlobValueObject(h);
+-	return createReturnObject(RT_RETURN, ret);
+-}
+-
+-ReturnObject *iconnectWrapper(struct scopeobject *scope)
+-{
+-	ValueObject *arg1 = getArg(scope, "local");
+-	ValueObject *arg2 = getArg(scope, "addr");
+-	ValueObject *arg3 = getArg(scope, "port");
+-	inet_host_t *host = (inet_host_t *)getBlob(arg1);
+-	char *addr = getString(castStringImplicit(arg2, scope));
+-	int port = getInteger(arg3);
+-
+-	inet_host_t *h = malloc(sizeof(inet_host_t));
+-	inet_setup(h, IN_PROT_TCP, addr, port);
+-	inet_connect(host, h);
+-
+-	ValueObject *ret = createBlobValueObject(h);
+-	return createReturnObject(RT_RETURN, ret);
+-}
+-
+-ReturnObject *icloseWrapper(struct scopeobject *scope)
+-{
+-	ValueObject *arg1 = getArg(scope, "local");
+-	inet_host_t *host = (inet_host_t *)getBlob(arg1);
+-
+-	inet_close(host);
+-
+-	ValueObject *ret = createBlobValueObject(host);
+-	return createReturnObject(RT_RETURN, ret);
+-}
+-
+-ReturnObject *isendWrapper(struct scopeobject *scope)
+-{
+-	ValueObject *arg1 = getArg(scope, "local");
+-	ValueObject *arg2 = getArg(scope, "remote");
+-	ValueObject *arg3 = getArg(scope, "data");
+-	inet_host_t *local = (inet_host_t *)getBlob(arg1);
+-	inet_host_t *remote = (inet_host_t *)getBlob(arg2);
+-	char *data = getString(castStringImplicit(arg3, scope));
+-
+-	int n = inet_send(local, remote, data, strlen(data));
+-
+-	ValueObject *ret = createIntegerValueObject(n);
+-	return createReturnObject(RT_RETURN, ret);
+-}
+-
+-ReturnObject *ireceiveWrapper(struct scopeobject *scope)
+-{
+-	ValueObject *arg1 = getArg(scope, "local");
+-	ValueObject *arg2 = getArg(scope, "remote");
+-	ValueObject *arg3 = getArg(scope, "amount");
+-	inet_host_t *local = (inet_host_t *)getBlob(arg1);
+-	inet_host_t *remote = (inet_host_t *)getBlob(arg2);
+-	int amount = getInteger(arg3);
+-
+-	char *data = malloc(sizeof(char) * (amount + 1));
+-	int len = inet_receive(remote, local, data, amount, -1);
+-	data[len] = '\0';
+-
+-	ValueObject *ret = createStringValueObject(data);
+-	return createReturnObject(RT_RETURN, ret);
+ }
+ 
+ ReturnObject *fopenWrapper(struct scopeobject *scope)
+@@ -268,29 +166,6 @@
+ 		loadBinding(lib, "CLOSE", "file", &fcloseWrapper);
+ 
+ 		id = createIdentifierNode(IT_DIRECT, (void *)copyString("STDIO"), NULL, NULL, 0);
+-		if (!id) goto loadLibraryAbort;
+-
+-		if (!createScopeValue(scope, scope, id)) goto loadLibraryAbort;
+-
+-		val = createArrayValueObject(lib);
+-		if (!val) goto loadLibraryAbort;
+-		lib = NULL;
+-
+-		if (!updateScopeValue(scope, scope, id, val)) goto loadLibraryAbort;
+-		deleteIdentifierNode(id);
+-	} else if (!strcmp(name, "SOCKS")) {
+-		lib = createScopeObject(scope);
+-		if (!lib) goto loadLibraryAbort;
+-
+-		loadBinding(lib, "RESOLV", "addr", &ilookupWrapper);
+-		loadBinding(lib, "BIND", "addr port", &iopenWrapper);
+-		loadBinding(lib, "LISTN", "local", &iacceptWrapper);
+-		loadBinding(lib, "KONN", "local addr port", &iconnectWrapper);
+-		loadBinding(lib, "CLOSE", "local", &icloseWrapper);
+-		loadBinding(lib, "PUT", "local remote data", &isendWrapper);
+-		loadBinding(lib, "GET", "local remote amount", &ireceiveWrapper);
+-
+-		id = createIdentifierNode(IT_DIRECT, (void *)copyString("SOCKS"), NULL, NULL, 0);
+ 		if (!id) goto loadLibraryAbort;
+ 
+ 		if (!createScopeValue(scope, scope, id)) goto loadLibraryAbort;
+--- a/main.c
++++ b/main.c
+@@ -109,8 +109,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <getopt.h>
+-#include <readline/readline.h>
+-#include <readline/history.h>
++#include <string.h>
+ 
+ #include "lexer.h"
+ #include "tokenizer.h"
+@@ -195,43 +194,8 @@
+ 				version(revision);
+ 				exit(EXIT_SUCCESS);
+ 			case 'i':
+-				{
+-					char *line = NULL;
+-					/* Save state between lines using a ScopeObject structure */
+-					ScopeObject *scope = createScopeObject(NULL);
+-					if (!scope) return 1;
+-					while ((line = readline("lci> "))) {
+-						char *pre = "HAI 1.4\n";
+-						char *post = "\n\nKTHXBYE\n";
+-						char *code = NULL;
+-						size = strlen(line);
+-						buffer = realloc(buffer, sizeof(char) * (length + size + 1));
+-						strncpy(buffer + length, line, size);
+-						buffer[length + size] = '\n';
+-						length += size + 1;
+-						add_history(line);
+-						/* Intercept KTHXBYE to quit */
+-						if (!strcmp(line, "KTHXBYE")) {
+-							break;
+-						}
+-						/* Intercept HALP to display help message */
+-						else if (!strcmp(line, "HALP")) {
+-							version(revision);
+-							help();
+-							continue;
+-						}
+-						/* Create staged code file */
+-						code = malloc(sizeof(char) * (strlen(pre) + size + strlen(post) + 1));
+-						strcpy(code, pre);
+-						strncpy(code + strlen(pre), line, size);
+-						strcpy(code + strlen(pre) + size, post);
+-						code[strlen(pre) + size + strlen(post)] = '\0';
+-						pipeline(code, strlen(code), "interactive", scope);
+-					}
+-					free(buffer);
+-					deleteScopeObject(scope);
+-					exit(EXIT_SUCCESS);
+-				}
++				fputs("Interactive input is not supported in the browser.\n", stderr);
++				exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 
+@@ -274,7 +238,7 @@
+ 		/* Remove hash bang line if run as a standalone script */
+ 		if (buffer[0] == '#' && buffer[1] == '!') {
+ 			unsigned int n;
+-			for (n = 0; buffer[n] != '\n' && buffer[n] != '\r'; n++)
++			for (n = 0; n < length && buffer[n] != '\n' && buffer[n] != '\r'; n++)
+ 				buffer[n] = ' ';
+ 		}
+ 
+@@ -283,9 +247,9 @@
+ 		 * (we assume here that if a BOM is present, the system will
+ 		 * also expect the output to include a BOM).
+ 		 */
+-		if (buffer[0] == (char)0xef
+-				|| buffer[1] == (char)0xbb
+-				|| buffer[2] == (char)0xbf) {
++		if (length >= 3 && buffer[0] == (char)0xef
++				&& buffer[1] == (char)0xbb
++				&& buffer[2] == (char)0xbf) {
+ 			buffer[0] = ' ';
+ 			buffer[1] = ' ';
+ 			buffer[2] = ' ';
+--- a/interpreter.c
++++ b/interpreter.c
+@@ -1901,48 +1901,10 @@
+ ValueObject *interpretSystemCommandExprNode(ExprNode *node,
+                                        ScopeObject *scope)
+ {
+-	SystemCommandExprNode *expr = (SystemCommandExprNode *)node->expr;
+-	ValueObject *val = NULL;
+-	FILE *f;
+-	char *cmd = NULL;
+-	unsigned int buflen = 2048;
+-	char buf[buflen];
+-	char *out = NULL;
+-	unsigned int len;
+-	unsigned int total = 0;
+-	unsigned int prev = 0;
+-
+-	/* Sanity checks */
+-	if (scope == NULL) return NULL;
+-	if (node->type != ET_SYSTEMCOMMAND) return NULL;
+-	if (expr == NULL) return NULL;
+-
+-	val = interpretExprNode(expr->cmd, scope);
+-        if (!val) return NULL;
+-
+-	cmd = getString(val);
+-
+-
+-	/* Open the command for reading */
+-	f = popen(cmd, "r");
+-	if (f == NULL) {
+-		error(IN_UNABLE_TO_EXECUTE_COMMAND);
+-		return NULL;
+-	}
+-
+-	while ((len = fread(buf, 1, buflen, f)) > 0) {
+-		prev = total;
+-		total += len;
+-		out = realloc(out, total + 1);
+-		memcpy(out + prev, buf, len);
+-	}
+-	if (total > 0) out[total] = '\0';
+-
+-	/* Close */
+-	pclose(f);
+-
+-	/* Return the command object */
+-	return createStringValueObject(out == NULL ? "" : out);
++	(void)node;
++	(void)scope;
++	error(IN_UNABLE_TO_EXECUTE_COMMAND);
++	return NULL;
+ }
+ 
+ /**

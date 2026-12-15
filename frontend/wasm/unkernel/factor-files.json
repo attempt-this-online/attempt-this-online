@@ -1,0 +1,351 @@
+[
+  {
+    "path": "box64",
+    "size": 23942552,
+    "sha256": "21a021fd7f340df619191d7213be7000927c160d106bdd978e865cee4ff3f82d",
+    "package": "box64_0.3.4+dfsg-1_arm64.deb",
+    "member": "./usr/bin/box64"
+  },
+  {
+    "path": "amd64/ld-linux-x86-64.so.2",
+    "size": 225672,
+    "sha256": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+    "package": "libc6_2.41-12+deb13u4_amd64.deb",
+    "member": "./usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+  },
+  {
+    "path": "amd64/libc.so.6",
+    "size": 1995216,
+    "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+    "package": "libc6_2.41-12+deb13u4_amd64.deb",
+    "member": "./usr/lib/x86_64-linux-gnu/libc.so.6"
+  },
+  {
+    "path": "amd64/libm.so.6",
+    "size": 977112,
+    "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+    "package": "libc6_2.41-12+deb13u4_amd64.deb",
+    "member": "./usr/lib/x86_64-linux-gnu/libm.so.6"
+  },
+  {
+    "path": "amd64/libdl.so.2",
+    "size": 14408,
+    "sha256": "295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872",
+    "package": "libc6_2.41-12+deb13u4_amd64.deb",
+    "member": "./usr/lib/x86_64-linux-gnu/libdl.so.2"
+  },
+  {
+    "path": "amd64/libpthread.so.0",
+    "size": 14408,
+    "sha256": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+    "package": "libc6_2.41-12+deb13u4_amd64.deb",
+    "member": "./usr/lib/x86_64-linux-gnu/libpthread.so.0"
+  },
+  {
+    "path": "amd64/librt.so.1",
+    "size": 14552,
+    "sha256": "7b7b84d1aedda0e0b2bdfc68844362782132180b8f02be1300e21e77572e514b",
+    "package": "libc6_2.41-12+deb13u4_amd64.deb",
+    "member": "./usr/lib/x86_64-linux-gnu/librt.so.1"
+  },
+  {
+    "path": "amd64/libgcc_s.so.1",
+    "size": 182856,
+    "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+    "package": "libgcc-s1_14.2.0-19_amd64.deb",
+    "member": "./usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+  },
+  {
+    "path": "amd64/libstdc++.so.6",
+    "size": 2497768,
+    "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+    "package": "libstdc++6_14.2.0-19_amd64.deb",
+    "member": "./usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33"
+  },
+  {
+    "path": "factor/factor",
+    "size": 487624,
+    "sha256": "0ab769685b0309d04e1af8e6119417e9c17cad62447afd438abe766e3358b177"
+  },
+  {
+    "path": "factor/factor.image",
+    "size": 153823640,
+    "sha256": "a9840cbbbec94a1789913834a7aaa0760483f191e314984c0ea4734862e60a73"
+  },
+  {
+    "path": "factor/vocabularies.bin",
+    "size": 86761837,
+    "sha256": "519960e60fb6aee892c68ca0265d35664d4d734ec0af671c56df1358d0a11bfe"
+  },
+  {
+    "path": "factor/vocab-index.json",
+    "size": 667002,
+    "sha256": "dded3c2a0f607767c0040a739eac9c84aa9a4a9363e49d07d4702955b45e8fce"
+  },
+  {
+    "path": "native/libX11.so.6",
+    "size": 1395344,
+    "sha256": "94938979e2e2030f3471823a186eec66f994b128125ea2f4b4c18b502444b0a0",
+    "package": "libx11-6_1.8.12-1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libX11.so.6.4.0"
+  },
+  {
+    "path": "native/libXau.so.6",
+    "size": 67752,
+    "sha256": "66ba1611449064d4beb81d33d9200eed4cfad41771dbbf38895774690c29bb26",
+    "package": "libxau6_1.0.11-1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libXau.so.6.0.0"
+  },
+  {
+    "path": "native/libXdmcp.so.6",
+    "size": 67728,
+    "sha256": "d2374e9168c2d221a527088b18781cd11da9735b8053b8231359f4fe11428298",
+    "package": "libxdmcp6_1.1.5-1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libXdmcp.so.6.0.0"
+  },
+  {
+    "path": "native/libXext.so.6",
+    "size": 134768,
+    "sha256": "1c169c283fde27467ad2dc72e7efafe99881c973bb32f8779e02718b6027b651",
+    "package": "libxext6_1.3.4-1+b3_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libXext.so.6.4.0"
+  },
+  {
+    "path": "native/libXrender.so.1",
+    "size": 68080,
+    "sha256": "33fe5e2aefc2e3b63699cc856a6703a871b6f54f8d187ce0424fae64042af102",
+    "package": "libxrender1_0.9.12-1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libXrender.so.1.3.0"
+  },
+  {
+    "path": "native/libatomic.so.1",
+    "size": 67800,
+    "sha256": "6465c95aef505776652e9caf582d54c67b8e6314ae5a26973bd188b8f5d56c8e",
+    "package": "libatomic1_14.2.0-19_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libatomic.so.1.2.0"
+  },
+  {
+    "path": "native/libblkid.so.1",
+    "size": 461856,
+    "sha256": "d7c45dbfe33b6d0067a9a1fa7f73f4401bb662bc9efdb31ca8ce52f0ace33741",
+    "package": "libblkid1_2.41.5-0+deb13u1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libblkid.so.1.1.0"
+  },
+  {
+    "path": "native/libbrotlicommon.so.1",
+    "size": 198880,
+    "sha256": "077a32bb1d3d9b50d74d03aec2758c6ef94a422f28baab5fa6f3c04f1a0bc69e",
+    "package": "libbrotli1_1.1.0-2+b7_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libbrotlicommon.so.1.1.0"
+  },
+  {
+    "path": "native/libbrotlidec.so.1",
+    "size": 67784,
+    "sha256": "3ac5116be503e51a11954f9b4dff0932319368501eb26be8ff06f0618eac624e",
+    "package": "libbrotli1_1.1.0-2+b7_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libbrotlidec.so.1.1.0"
+  },
+  {
+    "path": "native/libbz2.so.1.0",
+    "size": 70584,
+    "sha256": "810fa9b02adc39be4a7542bde79f1da0575e9bbdf8fc3c27deeb1ee97f59fe46",
+    "package": "libbz2-1.0_1.0.8-6_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libbz2.so.1.0.4"
+  },
+  {
+    "path": "native/libcairo.so.2",
+    "size": 1317448,
+    "sha256": "b521e34150ccce3a2338197bcb399ea13b4ccef6d3e1e5ce406fd7eef1c35de6",
+    "package": "libcairo2_1.18.4-1+b1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libcairo.so.2.11804.4"
+  },
+  {
+    "path": "native/libdatrie.so.1",
+    "size": 67512,
+    "sha256": "ee763715bba3095402e1d5713c95acbc1efaf47081e8c01b21ad27c2aa877a45",
+    "package": "libdatrie1_0.2.13-3+b1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libdatrie.so.1.4.0"
+  },
+  {
+    "path": "native/libexpat.so.1",
+    "size": 198848,
+    "sha256": "fce86854472200d93318ae3fa39333025381e769cd1980810f804e49529fed48",
+    "package": "libexpat1_2.8.3-1~deb13u1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libexpat.so.1.12.3"
+  },
+  {
+    "path": "native/libffi.so.8",
+    "size": 68088,
+    "sha256": "f0527ef7efeaf85fc2f5855d68fddb63bf7b3b90f1228c6b49fb6020b0dca490",
+    "package": "libffi8_3.4.8-2_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libffi.so.8.1.4"
+  },
+  {
+    "path": "native/libfontconfig.so.1",
+    "size": 329664,
+    "sha256": "6a9db1b9262267a0c291de43c0e827263fed8d3f39138d1d7853d2a8d45ba8ad",
+    "package": "libfontconfig1_2.15.0-2.3_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libfontconfig.so.1.12.1"
+  },
+  {
+    "path": "native/libfreetype.so.6",
+    "size": 854184,
+    "sha256": "037c1e131385f08bf00cf6159b5f4a8063876312787d754407ca228d75dafc3e",
+    "package": "libfreetype6_2.13.3+dfsg-1+deb13u1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libfreetype.so.6.20.2"
+  },
+  {
+    "path": "native/libfribidi.so.0",
+    "size": 133392,
+    "sha256": "9cfcdfa3bc7b3805923034a61d7e36b914251b2eb8e50bc6cd9621c10215a720",
+    "package": "libfribidi0_1.0.16-1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libfribidi.so.0.4.0"
+  },
+  {
+    "path": "native/libgdk_pixbuf-2.0.so.0",
+    "size": 198840,
+    "sha256": "16d15168c69d4ad61862462da9fe811b5be3bef898b940a4023e15b039f5b43c",
+    "package": "libgdk-pixbuf-2.0-0_2.42.12+dfsg-4+deb13u1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libgdk_pixbuf-2.0.so.0.4200.12"
+  },
+  {
+    "path": "native/libgio-2.0.so.0",
+    "size": 2231760,
+    "sha256": "9d86f5b4be765956f050fc52a948c2c3fd47064a495f6bcdd44738c726bc6a77",
+    "package": "libglib2.0-0t64_2.84.4-3~deb13u5_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libgio-2.0.so.0.8400.4"
+  },
+  {
+    "path": "native/libglib-2.0.so.0",
+    "size": 1511048,
+    "sha256": "a8458849feaa22469c20baf36917c3538bf75d52da710097b5829b6d4a95a6d1",
+    "package": "libglib2.0-0t64_2.84.4-3~deb13u5_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libglib-2.0.so.0.8400.4"
+  },
+  {
+    "path": "native/libgmodule-2.0.so.0",
+    "size": 67672,
+    "sha256": "81469dcde80a41b2277563912d428ecbdd006694aa60d6d801d4b233a117cd08",
+    "package": "libglib2.0-0t64_2.84.4-3~deb13u5_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libgmodule-2.0.so.0.8400.4"
+  },
+  {
+    "path": "native/libgobject-2.0.so.0",
+    "size": 462784,
+    "sha256": "1e0f94a31513dc217b17aa995af65d19f938ef023648c8f22ccacb3f7d4def2f",
+    "package": "libglib2.0-0t64_2.84.4-3~deb13u5_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libgobject-2.0.so.0.8400.4"
+  },
+  {
+    "path": "native/libgraphite2.so.3",
+    "size": 198848,
+    "sha256": "42e818b1b54b1aab4093206e99bc03a5f1b7d9bf60b0303acc504013f4e16402",
+    "package": "libgraphite2-3_1.3.14-2+deb13u1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libgraphite2.so.3.2.1"
+  },
+  {
+    "path": "native/libharfbuzz.so.0",
+    "size": 1314696,
+    "sha256": "49fa0c14f82e02af0e147b86be18055f28b85539cf3f151adf552b1d9885458c",
+    "package": "libharfbuzz0b_10.2.0-1+deb13u1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libharfbuzz.so.0.61020.0"
+  },
+  {
+    "path": "native/libjpeg.so.62",
+    "size": 395344,
+    "sha256": "c16e513a19cbc9a5a296d71000cf59b0221c66ae3c0d0305110a44662a4b9b87",
+    "package": "libjpeg62-turbo_2.1.5-4_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libjpeg.so.62.3.0"
+  },
+  {
+    "path": "native/libmount.so.1",
+    "size": 592688,
+    "sha256": "8ae95c5bf1823240c271243dc8f69a7a6f5788bf478e1953b1bc8297acee3538",
+    "package": "libmount1_2.41.5-0+deb13u1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libmount.so.1.1.0"
+  },
+  {
+    "path": "native/libpango-1.0.so.0",
+    "size": 462288,
+    "sha256": "df07bdd25d01d963733956c0947a7ae717ff7b147987417d54acc95384a04233",
+    "package": "libpango-1.0-0_1.56.3-1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libpango-1.0.so.0.5600.3"
+  },
+  {
+    "path": "native/libpangocairo-1.0.so.0",
+    "size": 67552,
+    "sha256": "0a2421f1c23b7b0456136f12d453e98888f5c8a26cfdba58e9bb697e2947ffa5",
+    "package": "libpangocairo-1.0-0_1.56.3-1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libpangocairo-1.0.so.0.5600.3"
+  },
+  {
+    "path": "native/libpangoft2-1.0.so.0",
+    "size": 132984,
+    "sha256": "732e5e0a7abb18cc4bb229248d3c4e5ab98682ebe9072333366ac87f878b7db2",
+    "package": "libpangoft2-1.0-0_1.56.3-1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libpangoft2-1.0.so.0.5600.3"
+  },
+  {
+    "path": "native/libpcre2-8.so.0",
+    "size": 657952,
+    "sha256": "97b4e0f33829849a806c2d322f2febcd06c0cd5b22bff8c9422bf238ec265f75",
+    "package": "libpcre2-8-0_10.46-1~deb13u2_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libpcre2-8.so.0.14.0"
+  },
+  {
+    "path": "native/libpixman-1.so.0",
+    "size": 657440,
+    "sha256": "65d35c86104c4eef92fa3a6cdab0bb9a15e981ea95c6cef2cee8e9cc92efc197",
+    "package": "libpixman-1-0_0.44.0-3_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libpixman-1.so.0.44.0"
+  },
+  {
+    "path": "native/libpng16.so.16",
+    "size": 264200,
+    "sha256": "7113982f81eef42c185f09262d20cd7024da0919df0b092f7918768bad7d6e1e",
+    "package": "libpng16-16t64_1.6.48-1+deb13u5_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libpng16.so.16.48.0"
+  },
+  {
+    "path": "native/libselinux.so.1",
+    "size": 264424,
+    "sha256": "18a3d9b827b34c87c51cd5954868a8bf9aa206717b414987074b5fb11f74e952",
+    "package": "libselinux1_3.8.1-1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libselinux.so.1"
+  },
+  {
+    "path": "native/libthai.so.0",
+    "size": 69632,
+    "sha256": "d43ce32ea48bfb639c884200ed0a69efc61defb6ad7af48d96ba2e25053a89f7",
+    "package": "libthai0_0.1.29-2+b1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libthai.so.0.3.1"
+  },
+  {
+    "path": "native/libxcb-render.so.0",
+    "size": 67864,
+    "sha256": "d950ba98a821169bab5e2331c62d9d318d75fe26e09669dbc85bf997c78e00d0",
+    "package": "libxcb-render0_1.17.0-2+b1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libxcb-render.so.0.0.0"
+  },
+  {
+    "path": "native/libxcb-shm.so.0",
+    "size": 67656,
+    "sha256": "70176ec6e656846387f537996bd5fdfabfcc174da6ba815f579f0ec98cc5fca0",
+    "package": "libxcb-shm0_1.17.0-2+b1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libxcb-shm.so.0.0.0"
+  },
+  {
+    "path": "native/libxcb.so.1",
+    "size": 199640,
+    "sha256": "e8ede627b1ff9101854931904ee57a7c19ed2a359fa7bc2fb9522cf923950210",
+    "package": "libxcb1_1.17.0-2+b1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libxcb.so.1.1.0"
+  },
+  {
+    "path": "native/libz.so.1",
+    "size": 133600,
+    "sha256": "6fe00acadf8119ff245855e5dcc7f26c6c0ffaf4bfa2baa88feab58f23727d65",
+    "package": "zlib1g_1.3.dfsg+really1.3.1-1+b1_arm64.deb",
+    "member": "./usr/lib/aarch64-linux-gnu/libz.so.1.3.1"
+  }
+]

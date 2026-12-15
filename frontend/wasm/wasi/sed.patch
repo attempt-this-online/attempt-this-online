@@ -1,0 +1,30 @@
+--- a/lib/getdtablesize.c
++++ b/lib/getdtablesize.c
+@@ -87,6 +87,10 @@
+   return dtablesize;
+ }
+ 
++#elif defined __wasi__
++
++int getdtablesize (void) { return 1024; } /* ATO WASI descriptor limit. */
++
+ #else
+ 
+ # include <limits.h>
+--- a/sed/utils.c
++++ b/sed/utils.c
+@@ -191,10 +191,14 @@
+    /* The ownership might change, so omit some permissions at first
+       so unauthorized users cannot nip in before the file is ready.
+       mkstemp forces O_BINARY on cygwin, so use mkostemp instead.  */
++#ifndef __wasi__
+   mode_t save_umask = umask (0077);
++#endif
+   int fd = mkostemp (template, 0);
+   int err = errno;
++#ifndef __wasi__
+   umask (save_umask);
++#endif
+   FILE *fp = NULL;
+ 
+   if (0 <= fd)

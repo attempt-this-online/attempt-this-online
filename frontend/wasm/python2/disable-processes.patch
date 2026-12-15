@@ -1,0 +1,24 @@
+--- a/Modules/posixmodule.c
++++ b/Modules/posixmodule.c
+@@ -166,6 +166,21 @@
+ #endif  /* __BORLANDC__ */
+ #endif  /* ! __WATCOMC__ || __QNX__ */
+ #endif /* ! __IBMC__ */
++
++/* The browser Worker has no host processes. */
++#ifdef __EMSCRIPTEN__
++#undef HAVE_EXECV
++#undef HAVE_FORK
++#undef HAVE_FORKPTY
++#undef HAVE_KILL
++#undef HAVE_POPEN
++#undef HAVE_SYSTEM
++#undef HAVE_WAIT
++#undef HAVE_WAIT3
++#undef HAVE_WAIT4
++#undef HAVE_WAITPID
++#undef HAVE_TTYNAME
++#endif
+ 
+ #ifndef _MSC_VER
+ 

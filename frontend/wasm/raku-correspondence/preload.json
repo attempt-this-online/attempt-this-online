@@ -1,0 +1,458 @@
+{
+  "members": [
+    {
+      "path": "/hello.raku",
+      "start": 0,
+      "end": 202,
+      "sha256": "c7cea98420c2ebf2ee469318cfe1f3130495178aae30d60dd811f01e07f8e978",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/MAST/Nodes.nqp",
+      "start": 202,
+      "end": 38987,
+      "sha256": "cf6e72df72e139974748e5ab3eb8a38273c8d24ca926467c24ed32b2ae276aab",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/MAST/Ops.nqp",
+      "start": 38987,
+      "end": 469301,
+      "sha256": "db9d49e84c11d16217d7be1f05db2a766778f3c8464b6b4210a97afff4a52a4f",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/MASTNodes.moarvm",
+      "start": 469301,
+      "end": 559189,
+      "sha256": "3274f3f08311330d1b186caa993f98dc5a95e007a5f6035e4ee056b530be07e8",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/MASTOps.moarvm",
+      "start": 559189,
+      "end": 1770301,
+      "sha256": "6492e2782bfa1045e778092413db20e06a9298a99d2da3fa38a3d50f736f4e4e",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/ModuleLoader.moarvm",
+      "start": 1770301,
+      "end": 1790397,
+      "sha256": "8c1ad3544ccbd0440f3402c28f15754be8ea776ecae9e5a0b9743f4a8c15377a",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/NQPCORE.setting.moarvm",
+      "start": 1790397,
+      "end": 1890941,
+      "sha256": "048409e21ca1800472e5f026121269e6690491c3cb7f204e4ecb215a6dc98ad8",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/NQPHLL.moarvm",
+      "start": 1890941,
+      "end": 2317837,
+      "sha256": "9419ed401a021a26191c5dc8c4dbfb341dcc6552a62eedd0baff8d7efeb326fa",
+      "2026_strings": [
+        "2026.05"
+      ]
+    },
+    {
+      "path": "/nqp/lib/NQPP5QRegex.moarvm",
+      "start": 2317837,
+      "end": 2563093,
+      "sha256": "402a87ed0c6f7aaff5d070a5366d8a39cac351aa2ee249c3656503f6b3ab0317",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/NQPP6QRegex.moarvm",
+      "start": 2563093,
+      "end": 2981805,
+      "sha256": "88e37cef6d222cefe4fd3799dcb0915f8140fc0be899279e699ce423c7414780",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/QAST.moarvm",
+      "start": 2981805,
+      "end": 3556941,
+      "sha256": "fe29d8376b317db759721e92eed2bba31f13a73e4a936ec291cf0d82ebb4c98a",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/QASTNode.moarvm",
+      "start": 3556941,
+      "end": 3673341,
+      "sha256": "3e30f42fe84bbf29b4fb80b8562a9c7766552a8203b081766acfd2bcb72dffe7",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/QRegex.moarvm",
+      "start": 3673341,
+      "end": 3879229,
+      "sha256": "0b1680af39dcfb36085460c9b1eb076ef1484fdcba9c351d04a5c6f94ea405b5",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/nqp.moarvm",
+      "start": 3879229,
+      "end": 4718461,
+      "sha256": "93caa3b9566c847e09009991a1989c20af87faa1485017d2d848e62b3ac56293",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/nqpmo.moarvm",
+      "start": 4718461,
+      "end": 4824013,
+      "sha256": "5cf0774a9e29c179837dd81952fe9062489e9df845c7b63a1ea2e4869cd056f4",
+      "2026_strings": []
+    },
+    {
+      "path": "/nqp/lib/profiler/template.html",
+      "start": 4824013,
+      "end": 4880843,
+      "sha256": "a070a3a800d0e2d8b3d5de8d3dbe3b0f3c03ecbec81df244579f9a80eb281b39",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/Actions.moarvm",
+      "start": 4880843,
+      "end": 5809835,
+      "sha256": "dec5c80f9e45bbdec14dd7e75fb2e9da871a9eab1bed3c9cf17526c98bd8a790",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/BOOTSTRAP/v6c.moarvm",
+      "start": 5809835,
+      "end": 13337283,
+      "sha256": "25c6353644f3dd2424a259f08b7925d7dee5885a978022e1508eeedbff16f8a5",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/BOOTSTRAP/v6d.moarvm",
+      "start": 13337283,
+      "end": 13342275,
+      "sha256": "1f2ca6fa5ec39185a3bcecb9b9100ee866284dcfb3d01dc37639c12e56a93519",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/BOOTSTRAP/v6e.moarvm",
+      "start": 13342275,
+      "end": 13347763,
+      "sha256": "9788a89927d0a99775e462d9caf17afe01a442ea91c8dea141a1f251e09fa209",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/Compiler.moarvm",
+      "start": 13347763,
+      "end": 13384723,
+      "sha256": "81801b4d47be6d93b5f38402e1275f8016169470ea5a67a904becfe6e7177caf",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/Grammar.moarvm",
+      "start": 13384723,
+      "end": 19442083,
+      "sha256": "815affbdc38258c2596fcf3c296dd17e1ad831d62ca3f6cc7092e6ab7648fdef",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/Metamodel.moarvm",
+      "start": 19442083,
+      "end": 20024859,
+      "sha256": "31a074d9bcd3b626220c56c23ae4c83c6fe8b4a8e2e91b32e22a94217ebc9e2f",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/ModuleLoader.moarvm",
+      "start": 20024859,
+      "end": 20051195,
+      "sha256": "8be3451216860cf102048c9e4ea8778ffb0b6fc0342ebcca34b8a1929a9801b1",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/Ops.moarvm",
+      "start": 20051195,
+      "end": 20089515,
+      "sha256": "dab38d0314384aae249df9636876ff641dddcb9f549b496f44b0ebf08bbb30e0",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/Optimizer.moarvm",
+      "start": 20089515,
+      "end": 20380859,
+      "sha256": "99ce9097b44e7582e2b42275c9a27da579bf7eb15fef234d3555be26898c0837",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/Pod.moarvm",
+      "start": 20380859,
+      "end": 20700131,
+      "sha256": "011fa2c6da838c140b4c21009d479e9e0624b6b2e466ae59afb94f132eede412",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/SysConfig.moarvm",
+      "start": 20700131,
+      "end": 20710051,
+      "sha256": "726c291bade798e750b93537eafe7a6913031ad4527369e61694e5a1f1d8b713",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Perl6/World.moarvm",
+      "start": 20710051,
+      "end": 21088155,
+      "sha256": "9f309f4cd28bf62e39c4a12f3ba13a28ff2da3e762e2a2eeccfc23234daeb846",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Raku/Actions.moarvm",
+      "start": 21088155,
+      "end": 21565539,
+      "sha256": "0dd4c29860d0504c1491a4c50620042c998e8956b334f5788b4f924d71e81d1d",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/lib/Raku/Grammar.moarvm",
+      "start": 21565539,
+      "end": 27451355,
+      "sha256": "602b7a60ce9dcd0c5d646b5f5f0d7f82d6f597be6ea46a5029350ad86b0e74ed",
+      "2026_strings": []
+    },
+    {
+      "path": "/perl6/runtime/CORE.c.setting.moarvm",
+      "start": 27451355,
+      "end": 60756459,
+      "sha256": "b50e28921f296e73beebecfdf195ea0f20b33e5c4f7b9123c74b0ac4fe4deb20",
+      "2026_strings": [
+        "2026.05"
+      ]
+    },
+    {
+      "path": "/perl6/runtime/CORE.d.setting.moarvm",
+      "start": 60756459,
+      "end": 60874659,
+      "sha256": "109a9168c43858d133bc2cdd091400bc7f94479f2918f6f78defb68720da5d4d",
+      "2026_strings": [
+        "2026.05"
+      ]
+    },
+    {
+      "path": "/perl6/runtime/CORE.e.setting.moarvm",
+      "start": 60874659,
+      "end": 61980107,
+      "sha256": "c85874af5e59898c3f8fdf89cb601dfbdf9ab3a16fa31f88cd0a450510e3dfe5",
+      "2026_strings": [
+        "2026.05"
+      ]
+    },
+    {
+      "path": "/perl6/runtime/dynext/libperl6_ops_moar.dylib",
+      "start": 61980107,
+      "end": 62050251,
+      "sha256": "614d2f42c3a7dbdd20dc5c46eace830d4509ffc91bfb36ac9cb99ff21083a31e",
+      "2026_strings": [
+        "2026.05"
+      ]
+    },
+    {
+      "path": "/perl6/runtime/perl6-debug.moarvm",
+      "start": 62050251,
+      "end": 62183595,
+      "sha256": "2ab56a02b61a8c28044ef3b459ae300c4b50d0fdd103a1353d4f31c2562d64db",
+      "2026_strings": [
+        "2026.05"
+      ]
+    },
+    {
+      "path": "/perl6/runtime/perl6.moarvm",
+      "start": 62183595,
+      "end": 62200691,
+      "sha256": "0fde899f0218b49052249abb3e93cc4b077bdb6c1b8303f60134a18ddfaa5599",
+      "2026_strings": [
+        "2026.05"
+      ]
+    },
+    {
+      "path": "/perl6/runtime/rakudo-debug.moarvm",
+      "start": 62200691,
+      "end": 62334035,
+      "sha256": "2ab56a02b61a8c28044ef3b459ae300c4b50d0fdd103a1353d4f31c2562d64db",
+      "2026_strings": [
+        "2026.05"
+      ]
+    },
+    {
+      "path": "/perl6/runtime/rakudo.moarvm",
+      "start": 62334035,
+      "end": 62351131,
+      "sha256": "0fde899f0218b49052249abb3e93cc4b077bdb6c1b8303f60134a18ddfaa5599",
+      "2026_strings": [
+        "2026.05"
+      ]
+    }
+  ],
+  "bottle_comparisons": [
+    {
+      "name": "nqp",
+      "tag": "arm64_tahoe",
+      "digest": "d8569348a3fddba182b91c5aa4acd262862e6f5dbdebd4da1100720876a990a8",
+      "matching": [
+        "/nqp/lib/MASTNodes.moarvm",
+        "/nqp/lib/MASTOps.moarvm",
+        "/nqp/lib/ModuleLoader.moarvm",
+        "/nqp/lib/NQPCORE.setting.moarvm",
+        "/nqp/lib/NQPHLL.moarvm",
+        "/nqp/lib/NQPP5QRegex.moarvm",
+        "/nqp/lib/NQPP6QRegex.moarvm",
+        "/nqp/lib/QAST.moarvm",
+        "/nqp/lib/QASTNode.moarvm",
+        "/nqp/lib/QRegex.moarvm",
+        "/nqp/lib/nqp.moarvm",
+        "/nqp/lib/nqpmo.moarvm",
+        "/nqp/lib/profiler/template.html"
+      ],
+      "differing": []
+    },
+    {
+      "name": "nqp",
+      "tag": "arm64_sequoia",
+      "digest": "a6eb151c292c9ca6900d1f8f88590272f8baf1c0df04736fbb5d41981fcd0fed",
+      "matching": [
+        "/nqp/lib/MASTNodes.moarvm",
+        "/nqp/lib/MASTOps.moarvm",
+        "/nqp/lib/ModuleLoader.moarvm",
+        "/nqp/lib/NQPCORE.setting.moarvm",
+        "/nqp/lib/NQPHLL.moarvm",
+        "/nqp/lib/NQPP5QRegex.moarvm",
+        "/nqp/lib/NQPP6QRegex.moarvm",
+        "/nqp/lib/QAST.moarvm",
+        "/nqp/lib/QASTNode.moarvm",
+        "/nqp/lib/QRegex.moarvm",
+        "/nqp/lib/nqp.moarvm",
+        "/nqp/lib/nqpmo.moarvm",
+        "/nqp/lib/profiler/template.html"
+      ],
+      "differing": []
+    },
+    {
+      "name": "nqp",
+      "tag": "arm64_sonoma",
+      "digest": "6e6391206d0fa27adb6af8e2ff726d9a72a41b9131e9aaa721b40616fe10fa4f",
+      "matching": [
+        "/nqp/lib/MASTNodes.moarvm",
+        "/nqp/lib/MASTOps.moarvm",
+        "/nqp/lib/ModuleLoader.moarvm",
+        "/nqp/lib/NQPCORE.setting.moarvm",
+        "/nqp/lib/NQPHLL.moarvm",
+        "/nqp/lib/NQPP5QRegex.moarvm",
+        "/nqp/lib/NQPP6QRegex.moarvm",
+        "/nqp/lib/QAST.moarvm",
+        "/nqp/lib/QASTNode.moarvm",
+        "/nqp/lib/QRegex.moarvm",
+        "/nqp/lib/nqp.moarvm",
+        "/nqp/lib/nqpmo.moarvm",
+        "/nqp/lib/profiler/template.html"
+      ],
+      "differing": []
+    },
+    {
+      "name": "rakudo",
+      "tag": "arm64_tahoe",
+      "digest": "e7c044bed7c07526837efb2d52c20804beaf4e93c7081989bbede4046ef8d270",
+      "matching": [
+        "/perl6/lib/Perl6/Actions.moarvm",
+        "/perl6/lib/Perl6/BOOTSTRAP/v6c.moarvm",
+        "/perl6/lib/Perl6/BOOTSTRAP/v6d.moarvm",
+        "/perl6/lib/Perl6/BOOTSTRAP/v6e.moarvm",
+        "/perl6/lib/Perl6/Compiler.moarvm",
+        "/perl6/lib/Perl6/Grammar.moarvm",
+        "/perl6/lib/Perl6/Metamodel.moarvm",
+        "/perl6/lib/Perl6/ModuleLoader.moarvm",
+        "/perl6/lib/Perl6/Ops.moarvm",
+        "/perl6/lib/Perl6/Optimizer.moarvm",
+        "/perl6/lib/Perl6/Pod.moarvm",
+        "/perl6/lib/Perl6/SysConfig.moarvm",
+        "/perl6/lib/Perl6/World.moarvm",
+        "/perl6/lib/Raku/Actions.moarvm",
+        "/perl6/lib/Raku/Grammar.moarvm",
+        "/perl6/runtime/CORE.c.setting.moarvm",
+        "/perl6/runtime/CORE.d.setting.moarvm",
+        "/perl6/runtime/CORE.e.setting.moarvm",
+        "/perl6/runtime/perl6-debug.moarvm",
+        "/perl6/runtime/perl6.moarvm",
+        "/perl6/runtime/rakudo-debug.moarvm",
+        "/perl6/runtime/rakudo.moarvm"
+      ],
+      "differing": [
+        "/perl6/runtime/dynext/libperl6_ops_moar.dylib"
+      ]
+    },
+    {
+      "name": "rakudo",
+      "tag": "arm64_sequoia",
+      "digest": "91378cd35d2cc1a042549263ef1a6386b406363c611ecfec358e2a44d2a7cb06",
+      "matching": [],
+      "differing": [
+        "/perl6/lib/Perl6/Actions.moarvm",
+        "/perl6/lib/Perl6/BOOTSTRAP/v6c.moarvm",
+        "/perl6/lib/Perl6/BOOTSTRAP/v6d.moarvm",
+        "/perl6/lib/Perl6/BOOTSTRAP/v6e.moarvm",
+        "/perl6/lib/Perl6/Compiler.moarvm",
+        "/perl6/lib/Perl6/Grammar.moarvm",
+        "/perl6/lib/Perl6/Metamodel.moarvm",
+        "/perl6/lib/Perl6/ModuleLoader.moarvm",
+        "/perl6/lib/Perl6/Ops.moarvm",
+        "/perl6/lib/Perl6/Optimizer.moarvm",
+        "/perl6/lib/Perl6/Pod.moarvm",
+        "/perl6/lib/Perl6/SysConfig.moarvm",
+        "/perl6/lib/Perl6/World.moarvm",
+        "/perl6/lib/Raku/Actions.moarvm",
+        "/perl6/lib/Raku/Grammar.moarvm",
+        "/perl6/runtime/CORE.c.setting.moarvm",
+        "/perl6/runtime/CORE.d.setting.moarvm",
+        "/perl6/runtime/CORE.e.setting.moarvm",
+        "/perl6/runtime/dynext/libperl6_ops_moar.dylib",
+        "/perl6/runtime/perl6-debug.moarvm",
+        "/perl6/runtime/perl6.moarvm",
+        "/perl6/runtime/rakudo-debug.moarvm",
+        "/perl6/runtime/rakudo.moarvm"
+      ]
+    },
+    {
+      "name": "rakudo",
+      "tag": "arm64_sonoma",
+      "digest": "d7bfdd4361f1f8daf0aa3876e50dc48684689bbbc84a2756af4a5a31c9cd92ae",
+      "matching": [],
+      "differing": [
+        "/perl6/lib/Perl6/Actions.moarvm",
+        "/perl6/lib/Perl6/BOOTSTRAP/v6c.moarvm",
+        "/perl6/lib/Perl6/BOOTSTRAP/v6d.moarvm",
+        "/perl6/lib/Perl6/BOOTSTRAP/v6e.moarvm",
+        "/perl6/lib/Perl6/Compiler.moarvm",
+        "/perl6/lib/Perl6/Grammar.moarvm",
+        "/perl6/lib/Perl6/Metamodel.moarvm",
+        "/perl6/lib/Perl6/ModuleLoader.moarvm",
+        "/perl6/lib/Perl6/Ops.moarvm",
+        "/perl6/lib/Perl6/Optimizer.moarvm",
+        "/perl6/lib/Perl6/Pod.moarvm",
+        "/perl6/lib/Perl6/SysConfig.moarvm",
+        "/perl6/lib/Perl6/World.moarvm",
+        "/perl6/lib/Raku/Actions.moarvm",
+        "/perl6/lib/Raku/Grammar.moarvm",
+        "/perl6/runtime/CORE.c.setting.moarvm",
+        "/perl6/runtime/CORE.d.setting.moarvm",
+        "/perl6/runtime/CORE.e.setting.moarvm",
+        "/perl6/runtime/dynext/libperl6_ops_moar.dylib",
+        "/perl6/runtime/perl6-debug.moarvm",
+        "/perl6/runtime/perl6.moarvm",
+        "/perl6/runtime/rakudo-debug.moarvm",
+        "/perl6/runtime/rakudo.moarvm"
+      ]
+    }
+  ],
+  "formulas": [
+    "https://raw.githubusercontent.com/Homebrew/homebrew-core/82c5773cfedef4e2a56ec6f1002ff2a013a617cd/Formula/n/nqp.rb",
+    "https://raw.githubusercontent.com/Homebrew/homebrew-core/4a85fd6954959ddcb5c1b6bc066eaee9524bed3f/Formula/r/rakudo.rb"
+  ]
+}

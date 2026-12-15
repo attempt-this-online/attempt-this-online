@@ -1,0 +1,11 @@
+MASTNodes.moarvm
+MASTOps.moarvm
+ModuleLoader.moarvm
+NQPCORE.setting.moarvm
+NQPHLL.moarvm
+NQPP6QRegex.moarvm
+QAST.moarvm
+QASTNode.moarvm
+QRegex.moarvm
+nqp.moarvm
+nqpmo.moarvm

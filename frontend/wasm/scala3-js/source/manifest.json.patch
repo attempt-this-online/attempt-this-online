@@ -1,0 +1,20 @@
+--- official/manifest.json
++++ npm/manifest.json
+@@ -20 +20 @@
+-      "url": "./classpath/rt.jar"
++      "url": "./classpath/rt.zip"
+@@ -24 +24 @@
+-      "url": "./classpath/scala-lib.jar"
++      "url": "./classpath/scala-lib.zip"
+@@ -28 +28 @@
+-      "url": "./classpath/scalajs-lib.jar"
++      "url": "./classpath/scalajs-lib.zip"
+@@ -30 +30,7 @@
+-  ]
++  ],
++  "compressed": {
++    "./runtime/runtime-sjsir.zip": {
++      "url": "./runtime/runtime-sjsir.zip.gz",
++      "encoding": "gzip"
++    }
++  }

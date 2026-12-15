@@ -1,0 +1,1024 @@
+--- a/cognac.c
++++ b/cognac.c
+@@ -5,7 +5,7 @@
+ #include <stdlib.h>
+ #include <locale.h>
+ #include <unistd.h>
+-#include <sys/wait.h>
++
+ #include <limits.h>
+ 
+ #include "runtime.h"
+@@ -16,7 +16,7 @@
+ size_t current_register = 0;
+ sym_list* declared_symbols = NULL;
+ ast* full_ast;
+-bool release = false;
++bool release = true;
+ bool gc_test = false;
+ 
+ char * restrict_chars(char* in)
+@@ -616,21 +616,10 @@
+ 		fprintf(stderr, "Usage: %s filename.cog -option1 -option2\n", argv[0]);
+ 		return EXIT_FAILURE;
+ 	}
+-	bool run = false;
+-	char* source_file_path = argv[1];
+-	size_t len = strlen(source_file_path);
+-	char* c_file_path		  = strdup(source_file_path); c_file_path[len-2] = '\0';
+-	char* binary_file_path = strdup(source_file_path); binary_file_path[len-4] = '\0';
+-	yyin = fopen(source_file_path, "r");
+-	if (!yyin) { fprintf(stderr, "File %s not found\n", source_file_path); return EXIT_FAILURE; }
+-	outfile = fopen(c_file_path, "w");
+-	for (argv += 2 ; *argv ; argv++)
+-	{
+-		if			(!strcmp(*argv, "-output")) { binary_file_path = argv[1]; argv++; }
+-		else if (!strcmp(*argv, "-release")) release = true;
+-		else if (!strcmp(*argv, "-run")) { run = true; argv[0] = binary_file_path; /* TODO prepend path with ./ */ break; }
+-		else { fprintf(stderr, "Invalid option: %s\n", *argv); return EXIT_FAILURE; }
+-	}
++	yyin = fopen(argv[1], "r");
++	if (!yyin) { perror("opening Cognate input"); return EXIT_FAILURE; }
++	outfile = fopen("/ATO/program.c", "w");
++	if (!outfile) { perror("opening generated C"); return EXIT_FAILURE; }
+ 	yyparse();
+ 	//fputs("#include<cognate.c>\n",outfile);
+ 	if (!release) fputs("#define DEBUG 1\n", outfile);
+@@ -644,28 +633,5 @@
+ 	compile(full_ast, NULL, predeclare(full_ast, builtins()));
+ 	fputs("cleanup();}\n", outfile);
+ 	fflush(outfile);
+-	int status;
+-	if (fork() == 0)
+-	{
+-		char* args[] =
+-		{
+-			"clang", c_file_path, "-o", binary_file_path, "-fblocks",
+-#ifndef __APPLE__
+-			"-lBlocksRuntime",
+-#endif
+-			"-lpthread", release ? "-Ofast" : "-O1", "-Wall", "-Wextra", "-Werror", "-Wno-unused", "-pedantic-errors",
+-			"-std=c11", "-lm", "-g0", "-s", NULL
+-			// "-flto" and "-fuse-ld=lld" give smaller binaries but make installation a pain
+-		};
+-		execvp(args[0], args);
+-	}
+-	else wait(&status);
+-	//free(c_file_path);
+-	//free(binary_file_path);
+-	if (!run || status) return status;
+-	char prog_name[strlen(argv[0])+3];
+-	strcpy(prog_name, "./");
+-	strcpy(prog_name + 2, argv[0]);
+-	argv[0] = prog_name;
+-	execvp(argv[0], argv);
+-}
++	return fclose(outfile) ? EXIT_FAILURE : EXIT_SUCCESS;
++}
+--- a/lexer.l
++++ b/lexer.l
+@@ -24,17 +24,18 @@
+ 	rewind(yyin);
+ 	while (--line_n)
+ 	{
+-		char c;
+-		do { c = fgetc(yyin); } while (c != '\n');
++		int c;
++		do { c = fgetc(yyin); } while (c != '\n' && c != EOF);
++		if (c == EOF) break;
+ 	}
+-	size_t n = SIZE_MAX;
+-	getline(&line, &n, yyin);
++	size_t n = 0;
++	if (getline(&line, &n, yyin) < 0) line = "";
+ 	int whitespace = 0;
+ 	while (isspace(line[whitespace])) whitespace++;
+ 	line += whitespace;
+ 	col_n -= whitespace;
+ 	fprintf(stderr, "\033[0;1m%s", line);
+-	while (--col_n) fputc(' ', stderr);
++	while (--col_n > 0) fputc(' ', stderr);
+ 	fprintf(stderr, "\033[31;1m^ %s\033[0m\n", str);
+ 	exit(EXIT_FAILURE);
+ }
+--- a/runtime.c
++++ b/runtime.c
+@@ -7,21 +7,21 @@
+ #include <ctype.h>
+ #include <Block.h>
+ #include <assert.h>
+-#include <setjmp.h>
++
+ #include <string.h>
+-#include <sys/mman.h>
++
+ #include <limits.h>
+ #include <ctype.h>
+ #include <errno.h>
+ #include <stdarg.h>
+ #include <locale.h>
+-#include <signal.h>
++
+ #include <stdlib.h>
+ #include <string.h>
+-#include <sys/resource.h>
++
+ #include <time.h>
+ #include <math.h>
+-#include <sys/mman.h>
++
+ #include <math.h>
+ #include <regex.h>
+ #include <stdlib.h>
+@@ -29,12 +29,12 @@
+ #include <unistd.h>
+ #include <stdint.h>
+ #include <sys/stat.h>
+-#include <setjmp.h>
+ 
+ #define INITIAL_READ_SIZE 64
+ #define STACK_MARGIN_KB		50
+ 
+-typedef unsigned long ANY;
++typedef uint64_t ANY;
++_Static_assert(sizeof(ANY)==sizeof(double) && sizeof(uintptr_t)==4, "requires wasm32");
+ typedef ANY* restrict ANYPTR;
+ typedef ANY* restrict BOX;
+ typedef void(^BLOCK)(void);
+@@ -60,7 +60,7 @@
+ typedef struct cognate_record
+ {
+ 	size_t id;
+-	ANY items[1];
++	ANY items[];
+ } cognate_record;
+ 
+ typedef struct cognate_list
+@@ -101,10 +101,6 @@
+ #define TYP_MASK 0x0007000000000000
+ #define NIL_OBJ  0x7ff8000000000000
+ 
+-#define SET_FUNCTION_STACK_START() \
+-	function_stack_start = __builtin_frame_address(0); \
+-	function_stack_top = function_stack_start - function_stack_size;
+-
+ #define VAR(name) ___##name
+ #define SYM(name) ____##name
+ #define CALL(name, args) VAR(name) args
+@@ -118,16 +114,10 @@
+ #define unlikely(expr) (__builtin_expect((_Bool)(expr), 0))
+ #define likely(expr)	 (__builtin_expect((_Bool)(expr), 1))
+ 
+-#define ALLOC_RECORD(n) (gc_malloc(sizeof(size_t)+n*sizeof(ANY)))
+-
+-static ANY* space[2] = {NULL,NULL};
+-static char* bitmap[2] = {NULL,NULL};
+-static size_t alloc[2] = {0, 0};
+-static _Bool z = 0;
+-
++#define ALLOC_RECORD(n) (gc_malloc(offsetof(cognate_record,items)+(n)*sizeof(ANY)))
++
++static ANY data_stack[131072];
+ static _Bool pure = 0;
+-
+-static size_t system_memory;
+ 
+ // Global variables
+ static cognate_stack stack;
+@@ -144,14 +134,10 @@
+ 
+ extern int main(int, char**);
+ 
+-static const char* restrict function_stack_top;
+-static const char* restrict function_stack_start;
+-static rlim_t function_stack_size;
+-
+ // Variables and	needed by functions.c defined in runtime.c
+ static void init_stack(void);
+ static void check_record_id(size_t, RECORD);
+-static void set_function_stack_start(void);
++
+ static void expand_stack(void);
+ static char* show_object(const ANY object, const _Bool);
+ static void _Noreturn __attribute__((format(printf, 1, 2))) throw_error_fmt(const char* restrict const, ...);
+@@ -166,7 +152,7 @@
+ #endif
+ 
+ static void* gc_malloc(size_t);
+-static void gc_collect(void);
++
+ static void gc_init(void);
+ static char* gc_strdup(char*);
+ static char* gc_strndup(char*, size_t);
+@@ -318,7 +304,7 @@
+ static _Bool compare_records(RECORD, RECORD);
+ static _Bool match_records(RECORD, RECORD);
+ static _Bool match_lists(LIST, LIST);
+-static void handle_error_signal(int);
++
+ static void assert_impure(void);
+ 
+ #ifdef DEBUG
+@@ -334,12 +320,6 @@
+ {
+ 	_argc = argc;
+ 	_argv = argv;
+-	struct rlimit stack_limit;
+-	if unlikely(getrlimit(RLIMIT_STACK, &stack_limit) == -1)
+-		throw_error("Cannot get return stack limit");
+-	function_stack_size = stack_limit.rlim_cur;
+-	SET_FUNCTION_STACK_START();
+-	if (function_stack_size == ULONG_MAX) function_stack_top = NULL;
+ 	// Set locale for strings.
+ 	if unlikely(setlocale(LC_ALL, "") == NULL)
+ 	{
+@@ -362,9 +342,6 @@
+ 		tmp->next = cmdline_parameters;
+ 		cmdline_parameters = tmp;
+ 	}
+-	// Bind error signals.
+-	char signals[] = { SIGHUP, SIGSEGV, SIGINT, SIGQUIT, SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGPIPE, SIGTERM, SIGCHLD };
+-	for (size_t i = 0; i < sizeof(signals); ++i) signal(signals[i], handle_error_signal);
+ 	// Initialize the stack.
+ 	init_stack();
+ #ifdef DEBUG
+@@ -379,9 +356,7 @@
+ 
+ static void check_function_stack_size(void)
+ {
+-	const char sp;
+-	if unlikely(&sp < function_stack_top + STACK_MARGIN_KB * 1024)
+-		throw_error("Maximum recursion depth exceeded");
++	// wasm traps on call stack exhaustion; wasm-ld stack-first guards the linear stack.
+ }
+ 
+ #ifdef DEBUG
+@@ -596,108 +571,96 @@
+ 	exit(EXIT_FAILURE);
+ }
+ 
+-static void handle_error_signal(int sig)
+-{
+-	throw_error_fmt("Recieved signal %i (%s)", sig, strsignal(sig));
+-}
+-
+ static void assert_impure(void)
+ {
+ 	if unlikely(pure) throw_error("Invalid operation for pure function");
+ }
+ 
+-
+ static char* show_object (const ANY object, const _Bool raw_strings)
+ {
+-	static char* buffer;
+-	static size_t depth = 0;
+-	if (depth++ == 0) buffer = (char*)(space[z] + alloc[z]); // i dont like resizing buffers
++	static FILE *stream;
++	static char *text;
++	static size_t size, depth;
++	if (depth++ == 0 && !(stream = open_memstream(&text, &size))) throw_error("Cannot create show stream");
+ 	switch (get_type(object))
+ 	{
+-		case number: sprintf(buffer, "%.14g", unbox_number(object));
+-						 buffer += strlen(buffer);
++		case number: fprintf(stream, "%.14g", unbox_number(object));
+ 						 break;
+ 		case string:
+ 			if (raw_strings)
+-				buffer += strlen(strcpy(buffer, unbox_string(object)));
++				fputs(unbox_string(object), stream);
+ 			else
+ 			{
+-				*buffer++ = '\'';
++				fputc('\'', stream);
+ 				for (const char* str = unbox_string(object) ; *str ; ++str)
+ 				{
+ 					char c = *str;
+ 					if unlikely(c >= '\a' && c <= '\r')
+ 					{
+-						*buffer++ = '\\';
+-						*buffer++ = "abtnvfr"[c-'\a'];
++						fputc('\\', stream);
++						fputc("abtnvfr"[c-'\a'], stream);
+ 					}
+-					else if (c == '\\') { *buffer++ = '\\'; *buffer++ = '\\'; }
+-					else if (c == '\'') { *buffer++ = '\\'; *buffer++ = '\''; }
+-					else *buffer++ = c;
++					else if (c == '\\') { fputc('\\', stream); fputc('\\', stream); }
++					else if (c == '\'') { fputc('\\', stream); fputc('\'', stream); }
++					else fputc(c, stream);
+ 				}
+-				*buffer++ = '\'';
++				fputc('\'', stream);
+ 			}
+ 			break;
+ 		case list:
+-			*buffer++ = '(';
++			fputc('(', stream);
+ 			for (LIST l = unbox_list(object) ; l ; l = l->next)
+ 			{
+ 				show_object(l->object, 0);
+ 				if (!l->next) break;
+-				*buffer++ = ',';
+-				*buffer++ = ' ';
++				fputc(',', stream);
++				fputc(' ', stream);
+ 			}
+-			*buffer++ = ')';
++			fputc(')', stream);
+ 			break;
+-		case boolean: strcpy(buffer, unbox_boolean(object) ? "True" : "False");
+-						  buffer += strlen(buffer);
++		case boolean: fputs(unbox_boolean(object) ? "True" : "False", stream);
+ 						  break;
+-		case symbol:  strcpy(buffer, unbox_symbol(object));
+-						  buffer += strlen(buffer);
++		case symbol:  fputs(unbox_symbol(object), stream);
+ 						  break;
+-		case block:	  sprintf(buffer, "<block %p>", (void*)unbox_block(object));
+-						  buffer += strlen(buffer);
++		case block:	  fprintf(stream, "<block %p>", (void*)unbox_block(object));
+ 						  break;
+ 		case record:
+ 		{
+ 			RECORD r = unbox_record(object);
+-			*buffer++ = '<';
+-			buffer += strlen(strcpy(buffer, record_info[r->id][0]));
+-			*buffer++ = ':';
+-			*buffer++ = ' ';
++			fputc('<', stream);
++			fputs(record_info[r->id][0], stream);
++			fputc(':', stream);
++			fputc(' ', stream);
+ 			for (size_t i = 0;;++i)
+ 			{
+ 				if (record_info[r->id][i+1])
+-					buffer+=strlen(strcpy(buffer, record_info[r->id][i+1]));
++					fputs(record_info[r->id][i+1], stream);
+ 				else break;
+-				*buffer++ = ' ';
++				fputc(' ', stream);
+ 				show_object(r->items[i], 0);
+ 				if (!record_info[r->id][i+2]) break;
+-				*buffer++ = ',';
+-				*buffer++ = ' ';
++				fputc(',', stream);
++				fputc(' ', stream);
+ 			}
+-			*buffer++ = '>';
++			fputc('>', stream);
+ 		}
+ 		break;
+ 		case box:
+-			*buffer++ = '[';
++			fputc('[', stream);
+ 			show_object(*unbox_box(object), 0);
+-			*buffer++ = ']';
++			fputc(']', stream);
+ 			break;
+ 	}
+ 	depth--;
+ 	if (depth) return NULL;
+-	*buffer++ = '\0';
+-	char* b = strdup((char*)(space[z] + alloc[z]));
+-	char* c = gc_strdup(b);
+-	free(b);
+-	return c;
++	if (ferror(stream) || fclose(stream)) throw_error("Cannot format object");
++	return text;
+ }
+ 
+ static void init_stack(void)
+ {
+ 	stack.absolute_start = stack.top = stack.start
+-		= mmap(0, system_memory/10, PROT_READ | PROT_WRITE, MAP_ANONYMOUS | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
++		= data_stack;
+ 	stack.cache = NIL_OBJ;
+ }
+ 
+@@ -705,6 +668,7 @@
+ static void push(ANY object)
+ {
+ 	if likely(stack.cache == NIL_OBJ) { stack.cache = object; return; }
++	if (stack.top == data_stack + 131072) throw_error("Data stack full");
+ 	*stack.top++ = stack.cache;
+ 	stack.cache = object;
+ }
+@@ -785,7 +749,6 @@
+ 	}
+ 	return 1;
+ }
+-
+ 
+ static _Bool compare_objects(ANY ob1, ANY ob2)
+ {
+@@ -904,111 +867,111 @@
+ {
+ 	if unlikely(is_nan(box))
+ 		type_error("number", box);
+-	return *(NUMBER*)&box;
++	NUMBER n; memcpy(&n, &box, sizeof n); return n;
+ }
+ 
+ __attribute__((hot))
+ static ANY box_number(NUMBER num)
+ {
+-	return *(ANY*)&num;
++	ANY bits; memcpy(&bits, &num, sizeof bits); return bits;
+ }
+ 
+ __attribute__((hot))
+ static BOX unbox_box(ANY b)
+ {
+-	if unlikely(!is_nan(b) || (TYP_MASK & b) != (long)box << 48)
++	if unlikely(!is_nan(b) || (TYP_MASK & b) != (uint64_t)box << 48)
+ 		type_error("box", b);
+-	return (BOX)(PTR_MASK & b);
++	return (BOX)(uintptr_t)(PTR_MASK & b);
+ }
+ 
+ __attribute__((hot))
+ static ANY box_box(BOX b)
+ {
+-	return NAN_MASK | ((long)box << 48) | (long)b;
++	return NAN_MASK | ((uint64_t)box << 48) | (uintptr_t)b;
+ }
+ 
+ __attribute__((hot))
+ static BOOLEAN unbox_boolean(ANY box)
+ {
+-	if unlikely(!is_nan(box) || (TYP_MASK & box) != (long)boolean << 48)
++	if unlikely(!is_nan(box) || (TYP_MASK & box) != (uint64_t)boolean << 48)
+ 		type_error("boolean", box);
+-	return (BOOLEAN)(PTR_MASK & box);
++	return (BOOLEAN)(uintptr_t)(PTR_MASK & box);
+ }
+ 
+ __attribute__((hot))
+ static ANY box_boolean(BOOLEAN b)
+ {
+-	return NAN_MASK | ((long)boolean << 48) | b;
++	return NAN_MASK | ((uint64_t)boolean << 48) | b;
+ }
+ 
+ __attribute__((hot))
+ static STRING unbox_string(ANY box)
+ {
+-	if unlikely(!is_nan(box) || (TYP_MASK & box) != (long)string << 48)
++	if unlikely(!is_nan(box) || (TYP_MASK & box) != (uint64_t)string << 48)
+ 		type_error("string", box);
+-	return (STRING)(PTR_MASK & box);
++	return (STRING)(uintptr_t)(PTR_MASK & box);
+ }
+ 
+ __attribute__((hot))
+ static ANY box_string(STRING s)
+ {
+-	return NAN_MASK | ((long)string << 48) | (long)s;
++	return NAN_MASK | ((uint64_t)string << 48) | (uintptr_t)s;
+ }
+ 
+ __attribute__((hot))
+ static LIST unbox_list(ANY box)
+ {
+-	if unlikely(!is_nan(box) || (TYP_MASK & box) != (long)list << 48)
++	if unlikely(!is_nan(box) || (TYP_MASK & box) != (uint64_t)list << 48)
+ 		type_error("list", box);
+-	return (LIST)(PTR_MASK & box);
++	return (LIST)(uintptr_t)(PTR_MASK & box);
+ }
+ 
+ __attribute__((hot))
+ static ANY box_list(LIST s)
+ {
+-	return NAN_MASK | ((long)list << 48) | (long)s;
++	return NAN_MASK | ((uint64_t)list << 48) | (uintptr_t)s;
+ }
+ 
+ __attribute__((hot))
+ static RECORD unbox_record(ANY box)
+ {
+-	if unlikely(!is_nan(box) || (TYP_MASK & box) != (long)record << 48)
++	if unlikely(!is_nan(box) || (TYP_MASK & box) != (uint64_t)record << 48)
+ 		type_error("record", box);
+-	return (RECORD)(PTR_MASK & box);
++	return (RECORD)(uintptr_t)(PTR_MASK & box);
+ }
+ 
+ __attribute__((hot))
+ static ANY box_record(RECORD s)
+ {
+-	return NAN_MASK | ((long)record << 48) | (long)s;
++	return NAN_MASK | ((uint64_t)record << 48) | (uintptr_t)s;
+ }
+ 
+ __attribute__((hot))
+ static SYMBOL unbox_symbol(ANY box)
+ {
+-	if unlikely(!is_nan(box) || (TYP_MASK & box) != (long)symbol << 48)
++	if unlikely(!is_nan(box) || (TYP_MASK & box) != (uint64_t)symbol << 48)
+ 		type_error("symbol", box);
+-	return (SYMBOL)(PTR_MASK & box);
++	return (SYMBOL)(uintptr_t)(PTR_MASK & box);
+ }
+ 
+ __attribute__((hot))
+ static ANY box_symbol(SYMBOL s)
+ {
+-	return NAN_MASK | ((long)symbol << 48) | (long)s;
++	return NAN_MASK | ((uint64_t)symbol << 48) | (uintptr_t)s;
+ }
+ 
+ __attribute__((hot))
+ static BLOCK unbox_block(ANY box)
+ {
+-	if unlikely(!is_nan(box) || (TYP_MASK & box) != (long)block << 48)
++	if unlikely(!is_nan(box) || (TYP_MASK & box) != (uint64_t)block << 48)
+ 		type_error("block", box);
+-	return (BLOCK)(PTR_MASK & box);
++	return (BLOCK)(uintptr_t)(PTR_MASK & box);
+ }
+ 
+ __attribute__((hot))
+ static ANY box_block(BLOCK s)
+ {
+-	return NAN_MASK | ((long)block << 48) | (long)Block_copy(s);
++	return NAN_MASK | ((uint64_t)block << 48) | (uintptr_t)Block_copy(s);
+ }
+ 
+ __attribute__((hot))
+@@ -1019,167 +982,14 @@
+ 
+ }
+ 
+-#define PAGE_SIZE 4096
+-
+-#define EMPTY     0x0
+-#define ALLOC     0x1
+-#define FLATALLOC 0x2
+-#define FORWARD   0x3
+-
+-#ifndef __APPLE__
+-// Blocksruntime stuff, nothing to see here
+-static void* blk_alloc(const unsigned long size, __attribute__((unused)) const _Bool _, __attribute__((unused)) const _Bool __) { return gc_malloc(size); }
+-static void blk_setHasRefcount(__attribute__((unused)) const void* _, __attribute__((unused)) const _Bool __) {}
+-static void blk_gc_assign_strong(void* src, void** dst) { *dst = src; }
+-static void blk_gc_assign_weak(const void* src, void* dst) { *(void**)dst = (void*)src; }
+-static void blk_gc_memmove(void* dst, void* src, unsigned long size) { memmove(dst, src, size); }
+-
+-extern void _Block_use_GC(void *(*)(const unsigned long, const _Bool, const _Bool),
+-                          void (*)(const void *, const _Bool),
+-                          void (*)(void *, void **),
+-                          void (*)(const void *, void *),
+-                          void (*)(void *, void *, unsigned long)) __attribute__((weak));
+-#endif
+-
+-static void gc_init(void)
+-{
+-	// Tell blocksruntime to use the gc
+-#ifndef __APPLE__
+-	if (_Block_use_GC != NULL) _Block_use_GC(blk_alloc, blk_setHasRefcount, blk_gc_assign_strong, blk_gc_assign_weak, blk_gc_memmove);
+-#endif
+-	system_memory = sysconf(_SC_PHYS_PAGES) * 4096;
+-	bitmap[0] = mmap(0, system_memory/18, PROT_READ|PROT_WRITE, MAP_ANONYMOUS|MAP_PRIVATE|MAP_NORESERVE, -1, 0);
+-	bitmap[1] = mmap(0, system_memory/18, PROT_READ|PROT_WRITE, MAP_ANONYMOUS|MAP_PRIVATE|MAP_NORESERVE, -1, 0);
+-	space[0]  = mmap(0, (system_memory/18)*8, PROT_READ|PROT_WRITE, MAP_ANONYMOUS|MAP_PRIVATE|MAP_NORESERVE, -1, 0);
+-	space[1]  = mmap(0, (system_memory/18)*8, PROT_READ|PROT_WRITE, MAP_ANONYMOUS|MAP_PRIVATE|MAP_NORESERVE, -1, 0);
+-	bitmap[0][0] = ALLOC;
+-	bitmap[1][0] = ALLOC;
+-}
+-
+-__attribute__((malloc, hot, assume_aligned(sizeof(uint64_t)), alloc_size(1), returns_nonnull))
+-static void* gc_malloc(size_t sz)
+-{
+-	static ptrdiff_t interval = 1024l*1024l*10;
+-	interval -= sz;
+-	if unlikely(interval < 0)
+-	{
+-		gc_collect();
+-		interval = 1024l*1024l*10l + alloc[z] * 6;
+-	}
+-	void* buf = space[z] + alloc[z];
+-	//assert(bitmap[z][alloc[z]] == ALLOC);
+-	alloc[z] += (sz + 7) / 8;
+-	//assert(!sz || bitmap[z][alloc[z]] == EMPTY);
+-	bitmap[z][alloc[z]] = ALLOC;
+-	//assert(!((ANY)buf & 7));
+-	return buf;
+-}
+-
+-__attribute__((malloc, hot, assume_aligned(sizeof(uint64_t)), alloc_size(1), returns_nonnull))
+-static void* gc_flatmalloc(size_t sz)
+-{
+-	static ptrdiff_t interval = 1024l*1024l*10;
+-	interval -= sz;
+-	if unlikely(interval < 0)
+-	{
+-		gc_collect();
+-		interval = 1024l*1024l*10l + alloc[z] * 6;
+-	}
+-	void* buf = space[z] + alloc[z];
+-	//assert(bitmap[z][alloc[z]] == ALLOC);
+-	alloc[z] += (sz + 7) / 8;
+-	//assert(!sz || bitmap[z][alloc[z]] == EMPTY);
+-	bitmap[z][alloc[z]] = FLATALLOC;
+-	//assert(!((ANY)buf & 7));
+-	return buf;
+-}
+-
+-__attribute__((hot))
+-static _Bool is_gc_ptr(ANY object)
+-{
+-	const ANY upper_bits = object & ~PTR_MASK;
+-	if (upper_bits && !is_nan(object)) return 0;
+-	const ANY index = (ANY*)(object & PTR_MASK & ~7) - space[!z];
+-	if (index >= alloc[!z]) return 0;
+-	return 1;
+-}
+-
+-__attribute__((hot))
+-static void gc_collect_root(ANY* restrict addr)
+-{
+-	if (!is_gc_ptr(*addr)) return;
+-	struct action {
+-		ANY from;
+-		ANY* restrict to;
+-	};
+-	struct action* restrict act_stk_start = (struct action*)space[!z] + alloc[!z];
+-	struct action* restrict act_stk_top = act_stk_start;
+-	*act_stk_top++ = (struct action) { .from=*addr, .to=addr };
+-	while (act_stk_top-- != act_stk_start)
+-	{
+-		ANY from = act_stk_top->from;
+-		ANY* to = act_stk_top->to;
+-		const ANY upper_bits = from & ~PTR_MASK;
+-		const ANY lower_bits = from & 7;
+-		ANY index = (ANY*)(from & PTR_MASK & ~7) - space[!z];
+-		ptrdiff_t offset = 0;
+-		while (bitmap[!z][index] == EMPTY) index--, offset++; // Ptr to middle of object
+-		if (bitmap[!z][index] == FORWARD)
+-			*to = lower_bits | upper_bits | (ANY)((ANY*)space[!z][index] + offset);
+-		else
+-		{
+-			_Bool flat = bitmap[!z][index] == FLATALLOC;
+-			//assert(bitmap[!z][index] == ALLOC);
+-			ANY* buf = space[z] + alloc[z]; // Buffer in newspace
+-			//assert(bitmap[z][alloc[z]] == ALLOC);
+-			size_t sz = 1;
+-			for (;bitmap[!z][index+sz] == EMPTY;sz++);
+-			alloc[z] += sz;
+-			//assert(bitmap[z][alloc[z]] == EMPTY);
+-			bitmap[z][alloc[z]] = ALLOC;
+-			for (size_t i = 0;i < sz;i++)
+-			{
+-				ANY from = space[!z][index+i];
+-				if (!flat && is_gc_ptr(from))
+-					*act_stk_top++ = (struct action) { .from=from, .to=buf+i };
+-				else buf[i] = from;
+-			}
+-			space[!z][index] = (ANY)buf; // Set forwarding address
+-			bitmap[!z][index] = FORWARD;
+-			*to = lower_bits | upper_bits | (ANY)(buf + offset);
+-		}
+-	}
+-}
+-
+-static __attribute__((noinline,hot)) void gc_collect(void)
+-{
+-	/*
+-	clock_t start, end;
+-	double cpu_time_used;
+-	size_t heapsz = alloc[z];
+-	start = clock();
+-	*/
+-	z = !z;
+-	memset(bitmap[z], EMPTY, alloc[z]+1);
+-	alloc[z] = 0;
+-	bitmap[z][0] = ALLOC;
+-
+-	flush_stack_cache();
+-	for (ANY* root = stack.absolute_start; root != stack.top; ++root)
+-		gc_collect_root(root);
+-
+-	jmp_buf a;
+-	if (setjmp(a)) return;
+-
+-	for (ANY* root = (ANY*)&a; root < (ANY*)function_stack_start; ++root)
+-		gc_collect_root(root); // Watch me destructively modify the call stack
+-
+-	//end = clock();
+-	//printf("%lf seconds for %ziMB -> %ziMB\n", (double)(end - start) / CLOCKS_PER_SEC, heapsz * 8 /1024/1024, alloc[z] * 8 / 1024/1024);
+-
+-	longjmp(a, 1);
+-}
+-
++// Single-run, nonmoving heap: no object is reclaimed during execution.
++static void gc_init(void) {}
++static void *gc_malloc(size_t n) {
++  void *p = calloc(1, n ? n : 1);
++  if (!p) throw_error("Run heap exhausted");
++  return p;
++}
++#define gc_flatmalloc gc_malloc
+ static char* gc_strdup(char* src)
+ {
+ 	const size_t len = strlen(src);
+@@ -1243,7 +1053,7 @@
+ static NUMBER VAR(M)(NUMBER a, NUMBER b)
+ {
+ 	const double r = a * b;
+-	if unlikely(is_nan(*(long*)&r))
++	if unlikely(is_nan(box_number(r)))
+ 		throw_error_fmt("Multiplication by %.14g of %.14g yields invalid result", a, b);
+ 	return r;
+ }
+@@ -1251,7 +1061,7 @@
+ static NUMBER VAR(D)(NUMBER a, NUMBER b)
+ {
+ 	const double r = b - a;
+-	if unlikely(is_nan(*(long*)&r))
++	if unlikely(is_nan(box_number(r)))
+ 		throw_error_fmt("Subtraction of %.14g from %.14g yields invalid result", a, b);
+ 	return r;
+ }
+@@ -1259,7 +1069,7 @@
+ static NUMBER VAR(S)(NUMBER a, NUMBER b)
+ {
+ 	const double r = b / a;
+-	if unlikely(is_nan(*(long*)&r))
++	if unlikely(is_nan(box_number(r)))
+ 		throw_error_fmt("Division by %.14g of %.14g yields invalid result", a, b);
+ 	return r;
+ }
+@@ -1267,7 +1077,7 @@
+ static NUMBER VAR(C)(NUMBER a, NUMBER b)
+ {
+ 	const double r = pow(b, a);
+-	if unlikely(is_nan(*(long*)&r))
++	if unlikely(is_nan(box_number(r)))
+ 		throw_error_fmt("Raising %.14g to the power of %.14g yeilds invalid result", b, a);
+ 	return r;
+ }
+@@ -1275,7 +1085,7 @@
+ static NUMBER VAR(modulo)(NUMBER a, NUMBER b)
+ {
+ 	const double r = b - a * floor(b / a);
+-	if unlikely(is_nan(*(long*)&r))
++	if unlikely(is_nan(box_number(r)))
+ 		throw_error_fmt("Modulo by %.14g of %.14g yields invalid result", a, b);
+ 	return r;
+ }
+@@ -1295,14 +1105,14 @@
+ 	else if (high - low < 1) return low;
+ 	// This is not cryptographically secure btw.
+ 	// Since RAND_MAX may only be 2^15, we need to do this:
+-	const long num
+-		= ((long)(short)rand())
+-		| ((long)(short)rand() << 15)
+-		| ((long)(short)rand() << 30)
+-		| ((long)(short)rand() << 45)
+-		| ((long)				rand() << 60);
++	const uint64_t num
++		= ((uint64_t)(short)rand())
++		| ((uint64_t)(short)rand() << 15)
++		| ((uint64_t)(short)rand() << 30)
++		| ((uint64_t)(short)rand() << 45)
++		| ((uint64_t)				rand() << 60);
+ 	const double r = low + (NUMBER)(num % (unsigned long)(high - low));
+-	if unlikely(is_nan(*(long*)&r)) goto invalid_range;
++	if unlikely(is_nan(box_number(r))) goto invalid_range;
+ 	return r;
+ invalid_range:
+ 	throw_error_fmt("Invalid range %.14g..%.14g", low, high);
+@@ -1527,15 +1337,15 @@
+ 	throw_error_fmt("Invalid range %.14g..%.14g", startf, endf);
+ }
+ 
+-
+ static STRING VAR(input)(void)
+ {
+ 	// Read user input to a string.
+ 	assert_impure();
+ 	size_t size = 0;
+-	char* buf;
+-	size_t chars = getline(&buf, &size, stdin);
+-	char* ret = gc_strndup(buf, chars-1); // Don't copy trailing newline.
++	char* buf = NULL;
++	ssize_t chars = getline(&buf, &size, stdin);
++	if (chars < 0) { free(buf); return ""; }
++	char* ret = gc_strndup(buf, chars && buf[chars-1]=='\n' ? chars-1 : chars); // Don't copy trailing newline.
+ 	free(buf);
+ 	return ret;
+ }
+@@ -1563,7 +1373,7 @@
+ 	char* end;
+ 	NUMBER num = strtod(str, &end);
+ 	if (end == str || *end != '\0') goto cannot_parse;
+-	if unlikely(is_nan(*(long*)&num))
++	if unlikely(is_nan(box_number(num)))
+ 		goto cannot_parse;
+ 	return num;
+ cannot_parse:
+@@ -1827,7 +1637,6 @@
+ 		len++;
+ 	return len;
+ }
+-
+ 
+ static LIST VAR(take)(NUMBER n, LIST l) {
+ 	if unlikely(n != (unsigned long)n) throw_error_fmt("Cannot take %.14g elements", n);
+@@ -1999,7 +1808,7 @@
+ {
+ 	double rad = degrees_to_radians(a);
+ 	double sinrad = sin(rad);
+-	if unlikely(is_nan(*(long*)&sinrad))
++	if unlikely(is_nan(box_number(sinrad)))
+ 		     throw_error_fmt("sind(%.14g) yields invalid result", a);
+ 	return sinrad;
+ }
+@@ -2008,7 +1817,7 @@
+ {
+ 	double rad = degrees_to_radians(a);
+ 	double cosrad = cos(rad);
+-	if unlikely(is_nan(*(long*)&cosrad))
++	if unlikely(is_nan(box_number(cosrad)))
+ 		     throw_error_fmt("cosd(%.14g) yields invalid result", a);
+ 	return cosrad;
+ }
+@@ -2017,7 +1826,7 @@
+ {
+ 	double rad = degrees_to_radians(a);
+ 	double tanrad = tan(rad);
+-	if unlikely(is_nan(*(long*)&tanrad))
++	if unlikely(is_nan(box_number(tanrad)))
+ 		     throw_error_fmt("tand(%.14g) yields invalid result", a);
+ 	return tanrad;
+ }
+@@ -2025,7 +1834,7 @@
+ static NUMBER VAR(sin)(NUMBER a)
+ {
+ 	double tmp = sin(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("sin(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2033,7 +1842,7 @@
+ static NUMBER VAR(cos)(NUMBER a)
+ {
+ 	double tmp = cos(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("cos(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2041,7 +1850,7 @@
+ static NUMBER VAR(tan)(NUMBER a)
+ {
+ 	double tmp = tan(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("tan(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2049,7 +1858,7 @@
+ static NUMBER VAR(exp)(NUMBER a)
+ {
+ 	double tmp = exp(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("exp(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2062,7 +1871,7 @@
+ 	*/
+ 	const double top = log(b);
+ 	const double bottom = log(a);
+-	if unlikely(is_nan(*(long*)&top) || is_nan(*(long*)&bottom))
++	if unlikely(is_nan(box_number(top)) || is_nan(box_number(bottom)))
+ 		     throw_error_fmt("Log base %.14g (%.14g) yields invalid result", a, b);
+ 	return top / bottom;
+ }
+@@ -2070,16 +1879,15 @@
+ static NUMBER VAR(ln)(NUMBER a)
+ {
+ 	double tmp = log(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("ln(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+ 
+-
+ static NUMBER VAR(asind)(NUMBER a)
+ {
+ 	double tmp = radians_to_degrees(asin(a));
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("asind(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2087,7 +1895,7 @@
+ static NUMBER VAR(acosd)(NUMBER a)
+ {
+ 	double tmp = radians_to_degrees(acos(a));
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("acosd(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2095,7 +1903,7 @@
+ static NUMBER VAR(atand)(NUMBER a)
+ {
+ 	double tmp = radians_to_degrees(atan(a));
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("atand(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2103,7 +1911,7 @@
+ static NUMBER VAR(asin)(NUMBER a)
+ {
+ 	double tmp = asin(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("asin(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2111,7 +1919,7 @@
+ static NUMBER VAR(acos)(NUMBER a)
+ {
+ 	double tmp = acos(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("acos(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2119,7 +1927,7 @@
+ static NUMBER VAR(atan)(NUMBER a)
+ {
+   	double tmp = atan(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("atan(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2127,7 +1935,7 @@
+ static NUMBER VAR(sinhd)(NUMBER a)
+ {
+ 	double tmp = radians_to_degrees(sinh(a));
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("sinhd(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2135,7 +1943,7 @@
+ static NUMBER VAR(coshd)(NUMBER a)
+ {
+ 	double tmp = radians_to_degrees(cosh(a));
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("coshd(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2143,7 +1951,7 @@
+ static NUMBER VAR(tanhd)(NUMBER a)
+ {
+ 	double tmp = radians_to_degrees(tanh(a));
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("tanhd(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2151,7 +1959,7 @@
+ static NUMBER VAR(sinh)(NUMBER a)
+ {
+ 	double tmp = sinh(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("sinh(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2159,7 +1967,7 @@
+ static NUMBER VAR(cosh)(NUMBER a)
+ {
+ 	double tmp = cosh(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("cosh(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+@@ -2167,12 +1975,10 @@
+ static NUMBER VAR(tanh)(NUMBER a)
+ {
+   	double tmp = tanh(a);
+-	if unlikely(is_nan(*(long*)&tmp))
++	if unlikely(is_nan(box_number(tmp)))
+ 		     throw_error_fmt("tanh(%.14g) yields invalid result", a);
+ 	return tmp;
+ }
+-
+-
+ 
+ static void VAR(times)(NUMBER n, BLOCK f)
+ {

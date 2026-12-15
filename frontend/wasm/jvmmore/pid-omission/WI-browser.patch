@@ -1,0 +1,9 @@
+--- a/WI.java
++++ b/WI.java
+@@ -9,6 +9,5 @@
+         String javaHome = System.getProperty("java.home");
+         env.b("sh:java-bin", new AF(javaHome + File.separator + "bin" + File.separator + "java"));
+         env.b("sh:java-home", new AF(javaHome));
+-        env.b("sh:pid", new AF(String.valueOf(ProcessHandle.current().pid())));
+     }
+ }

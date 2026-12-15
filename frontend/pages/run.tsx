@@ -31,55 +31,9 @@ const NEWLINE = '\n'.charCodeAt(0);
 
 const EMPTY_BUFFER = new Uint8Array([]);
 
-const SIGNALS: Record<number, string> = {
-  1: 'SIGHUP',
-  2: 'SIGINT',
-  3: 'SIGQUIT',
-  4: 'SIGILL',
-  5: 'SIGTRAP',
-  6: 'SIGABRT',
-  7: 'SIGBUS',
-  8: 'SIGFPE',
-  9: 'SIGKILL',
-  10: 'SIGUSR1',
-  11: 'SIGSEGV',
-  12: 'SIGUSR2',
-  13: 'SIGPIPE',
-  14: 'SIGALRM',
-  15: 'SIGTERM',
-  // 16 unused
-  17: 'SIGCHLD',
-  18: 'SIGCONT',
-  19: 'SIGSTOP',
-  20: 'SIGTSTP',
-  21: 'SIGTTIN',
-  22: 'SIGTTOU',
-  23: 'SIGURG',
-  24: 'SIGXCPU',
-  25: 'SIGXFSZ',
-  26: 'SIGVTALRM',
-  27: 'SIGPROF',
-  28: 'SIGWINCH',
-  29: 'SIGIO',
-  30: 'SIGPWR',
-  31: 'SIGSYS',
-};
-
-const statusToString = (
-  type: 'exited' | 'killed' | 'core_dumped' | 'unknown',
-  value: number,
-) => {
-  switch (type) {
-    case 'exited':
-      return `Exited with status code ${value}`;
-    case 'killed':
-      return `Killed by ${SIGNALS[value] || 'unknown signal'}`;
-    case 'core_dumped':
-      return `Killed by ${SIGNALS[value] || 'unknown signal'} and dumped core`;
-    default:
-      return 'Unknown status';
-  }
-};
+const statusToString = (type: 'exited' | 'stopped', value: number) => (
+  type === 'stopped' ? 'Stopped' : `Exited with status code ${value}`
+);
 
 const pluralise = (
   string: string,
@@ -112,7 +66,7 @@ function _Run(
   const [stderrEncoding, setStderrEncoding] = useState('utf-8');
 
   const [statusType, setStatusType] = useState<
-  'exited' | 'killed' | 'core_dumped' | 'unknown' | null
+  'exited' | 'stopped' | null
   >(null);
   const [statusValue, setStatusValue] = useState<number | null>(null);
   const [timing, setTiming] = useState('');
@@ -160,26 +114,57 @@ function _Run(
 
   const [killCallback, setKillCallback] = useState<(() => void) | null>(null);
 
-  const submit = async (event: SyntheticEvent) => {
-    event.preventDefault();
-    setSubmitting(true);
+  const chapelStop = useRef<(() => void) | null>(null);
+  const generation = useRef(0);
+  const [chapelResult, setChapelResult] = useState(false);
+  const [admission, setAdmission] = useState<ReturnType<typeof API.chapelAdmission> | null>(null);
+  useEffect(() => () => {
+    ++generation.current;
+    chapelStop.current?.();
+    chapelStop.current = null;
+  }, []);
+  useEffect(() => {
+    if (language !== 'chapel') {
+      chapelStop.current?.();
+      setAdmission(null);
+      return undefined;
+    }
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => {
+      const state = API.chapelAdmission();
+      setAdmission(state);
+      if (state.waitMs > 0) timer = setTimeout(refresh, Math.ceil(state.waitMs));
+    };
+    refresh();
+    return () => clearTimeout(timer);
+  }, [language, submitting]);
 
-    const headerBytes = ENCODERS[headerEncoding](header);
-    const footerBytes = ENCODERS[footerEncoding](footer);
-    const codeBytes = ENCODERS[codeEncoding!](code);
-    const combined = new Uint8Array([
-      ...headerBytes,
-      ...(headerBytes.length === 0 ? [] : [NEWLINE]),
-      ...codeBytes,
-      ...(footerBytes.length === 0 ? [] : [NEWLINE]),
-      ...footerBytes,
-    ]);
-    const inputBytes = ENCODERS[inputEncoding](input);
+  const submit = async (event: SyntheticEvent, retryChapel = false) => {
+    event.preventDefault();
+    if (!readyToSubmit || chapelStop.current || retryChapel !== needsRetry) return;
+    const chapel = language === 'chapel';
+    const run = ++generation.current;
+    setChapelResult(chapel);
+    setSubmitting(true);
+    setStatusType(null);
+    setTiming('');
 
     let killCallback1: () => void;
     let pData;
 
     try {
+      const headerBytes = ENCODERS[headerEncoding](header);
+      const footerBytes = ENCODERS[footerEncoding](footer);
+      const codeBytes = ENCODERS[codeEncoding!](code);
+      const combined = new Uint8Array([
+        ...headerBytes,
+        ...(headerBytes.length === 0 ? [] : [NEWLINE]),
+        ...codeBytes,
+        ...(footerBytes.length === 0 ? [] : [NEWLINE]),
+        ...footerBytes,
+      ]);
+      const inputBytes = ENCODERS[inputEncoding](input);
+
       const payload = {
         language: language!,
         input: inputBytes,
@@ -187,14 +172,12 @@ function _Run(
         options: options!,
         programArguments: programArguments!,
         timeout: 60, // TODO
-        customRunner: isAdvanced
-          ? ENCODERS[customRunnerEncoding](customRunner)
-          : null,
       };
-      [killCallback1, pData] = await API.runWs(payload);
+      [killCallback1, pData] = API.runLocal(payload, retryChapel);
+      if (chapel) chapelStop.current = killCallback1;
     } catch (e) {
       console.error(e);
-      notify('An error occurred; see the console for details');
+      notify(e instanceof Error ? e.message : 'Could not run program');
       setSubmitting(false);
       return;
     }
@@ -208,7 +191,11 @@ function _Run(
       let data: API.RunAPIResponse;
       try {
         [data, pData] = await pData;
+        if (run !== generation.current) return;
       } catch (e) {
+        if (run !== generation.current) return;
+        chapelStop.current?.();
+        chapelStop.current = null;
         setKillCallback(null);
         console.error(e);
         notify('An error occurred; see the console for details');
@@ -216,25 +203,13 @@ function _Run(
         return;
       }
       if ('Done' in data) {
+        chapelStop.current = null;
         setKillCallback(null);
 
         setStatusType(data.Done.status_type);
         setStatusValue(data.Done.status_value);
 
-        setTiming(
-          `
-          Real time: ${data.Done.real / 1e9} s
-          Kernel time: ${data.Done.kernel / 1e9} s
-          User time: ${data.Done.user / 1e9} s
-          Maximum lifetime memory usage: ${data.Done.max_mem} KiB
-          Waits (voluntary context switches): ${data.Done.waits}
-          Preemptions (involuntary context switches): ${data.Done.preemptions}
-          Minor page faults: ${data.Done.minor_page_faults}
-          Major page faults: ${data.Done.major_page_faults}
-          Input operations: ${data.Done.input_ops}
-          Output operations: ${data.Done.output_ops}
-          `.trim().split('\n').map(s => s.trim()).join('\n'),
-        );
+        setTiming(`Browser elapsed time (including startup): ${(data.Done.elapsedMs / 1000).toFixed(3)} s`);
 
         if (data.Done.timed_out) {
           notify('The program ran for over 60 seconds and timed out');
@@ -248,11 +223,11 @@ function _Run(
       }
       if ('Stdout' in data) {
         const output = data.Stdout;
-        setStdout(current => concatUint8Array(current, output));
+        setStdout(current => run === generation.current ? concatUint8Array(current, output) : current);
       }
       if ('Stderr' in data) {
         const output = data.Stderr;
-        setStderr(current => concatUint8Array(current, output));
+        setStderr(current => run === generation.current ? concatUint8Array(current, output) : current);
       }
     } while (pData);
 
@@ -292,7 +267,8 @@ function _Run(
         setCustomRunnerEncoding(loadedData.customRunnerEncoding);
         setIsAdvanced(true);
       } else {
-        setOptions([loadedData.options, parseList(loadedData.options)]);
+        const savedOptions = loadedData.options ?? '';
+        setOptions([savedOptions, parseList(savedOptions)]);
         setIsAdvanced(false);
       }
       setHeader(loadedData.header);
@@ -305,8 +281,8 @@ function _Run(
       setFooter(loadedData.footer);
       setFooterEncoding(loadedData.footerEncoding);
       setProgramArguments([
-        loadedData.programArguments,
-        parseList(loadedData.programArguments),
+        loadedData.programArguments ?? '',
+        parseList(loadedData.programArguments ?? ''),
       ]);
       setInput(loadedData.input);
       setInputEncoding(loadedData.inputEncoding);
@@ -464,12 +440,26 @@ ${markdownCode}
     notify('Copied to clipboard!');
   };
 
-  const readyToSubmit = !submitting && language && codeEncoding
+  const runtime = language ? API.runtimeFor(language) : undefined;
+  const cannotRun = !language ? null
+    : !runtime ? 'No browser runtime for this language yet. You can still edit and share it.'
+    : language === 'chapel' && !submitting && admission?.blocked
+      ? 'Chapel cleanup is unconfirmed. Close this tab before running Chapel again.'
+    : language === 'chapel' && !submitting && admission?.waitMs
+      ? 'Cleanup requested. Waiting before another attempt; browser threads may still be running.'
+    : isAdvanced ? 'Custom shell runners are not supported in the browser.'
+    : runtime.requiresIsolation && typeof crossOriginIsolated !== 'undefined' && !crossOriginIsolated
+      ? 'This runtime requires cross-origin isolation (COOP/COEP).'
+    : options?.length && !runtime.options ? 'Interpreter options are not supported by this browser runtime yet.'
+    : null;
+  const needsRetry = language === 'chapel' && admission?.retry === true && !admission.blocked;
+  const readyToSubmit = !submitting && language && codeEncoding && !cannotRun
+    && (language !== 'chapel' || !!admission)
     && options !== null && programArguments !== null;
 
   const keyDownHandler = (e: any) => {
     if (
-      readyToSubmit && e.ctrlKey && !e.shiftKey && !e.metaKey && !e.altKey
+      readyToSubmit && !needsRetry && e.ctrlKey && !e.shiftKey && !e.metaKey && !e.altKey
       && e.key === 'Enter'
     ) {
       submit(e);
@@ -525,7 +515,7 @@ ${markdownCode}
               fullWidthMode ? '' : ' md:container md:mx-auto'
             }`}
           >
-            <form onSubmit={submit}>
+            <form onSubmit={e => submit(e)}>
               <div className="flex flex-wrap justify-between mt-4 pb-1 gap-y-2">
                 <div className="mr-4 my-auto" style={{ flexGrow: 99999 }}>
                   <span className="my-auto">
@@ -702,14 +692,36 @@ ${markdownCode}
               >
                 Input
               </CollapsibleText>
+              {runtime?.worker === 'chapel-private' && (
+                <p className="mb-2 text-sm text-gray-700 dark:text-gray-300">
+                  Experimental single-locale Chapel 2.8 for WebAssembly, not Linux Chapel.
+                  Compilation counts toward 60 seconds. Stop disconnects output but browser
+                  threads can keep running. Close this tab if activity persists.
+                  {!submitting && admission?.retry && !cannotRun
+                    && ' Retry starts fresh workers; earlier shutdown is not confirmed.'}
+                </p>
+              )}
+              {runtime?.worker === 'kotlin-legacy' && (
+                <p className="mb-2 text-sm text-gray-700 dark:text-gray-300">
+                  Experimental Kotlin/JVM 1.2.71 scripts, not current Kotlin. Compilation can exceed
+                  60 seconds. The browser JVM can print startup errors even on successful runs.
+                </p>
+              )}
+              {runtime?.worker === 'scala3-js' && (
+                <p className="mb-2 text-sm text-gray-700 dark:text-gray-300">
+                  Browser target: Scala.js. JVM-only libraries and numeric System.exit statuses are not supported.
+                </p>
+              )}
+              {cannotRun && <p className="mb-2" role="status">{cannotRun}</p>}
               <div className="flex mb-6 items-center">
                 <button
-                  type="submit"
+                  type={needsRetry ? 'button' : 'submit'}
+                  onClick={needsRetry ? e => submit(e, true) : undefined}
                   className="rounded px-4 py-2 bg-blue-500 hover:bg-blue-400 text-white flex focus:outline-none focus:ring disabled:bg-gray-200 disabled:text-black dark:disabled:bg-gray-700 dark:disabled:text-white disabled:cursor-not-allowed transition"
                   onKeyDown={keyDownHandler}
                   disabled={!readyToSubmit}
                 >
-                  <span>Execute</span>
+                  <span>{needsRetry && !submitting ? 'Retry Chapel' : 'Execute'}</span>
                   {submitting && (
                     /* this SVG is taken from https://git.io/JYHot, under the MIT licence https://git.io/JYHoh */
                     <svg
@@ -744,12 +756,14 @@ ${markdownCode}
                     disabled={!killCallback}
                     onClick={() => killCallback?.()}
                   >
-                    Kill
+                    Stop
                   </button>
                 )}
                 {statusType && (
                   <p className="ml-4">
-                    {statusToString(statusType, statusValue!)}
+                    {chapelResult && statusType === 'stopped'
+                      ? 'Stop requested — output disconnected. Thread shutdown is not confirmed.'
+                      : statusToString(statusType, statusValue!)}
                   </p>
                 )}
               </div>

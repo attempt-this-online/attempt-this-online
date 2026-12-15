@@ -1,0 +1,103 @@
+diff --git a/build/build-jdk-modules.sh b/build/build-jdk-modules.sh
+index 68de980..9e13f2f 100755
+--- a/build/build-jdk-modules.sh
++++ b/build/build-jdk-modules.sh
+@@ -50,9 +50,10 @@ echo "Output:  $OUTPUT_DIR"
+ mkdir -p "$(dirname "$OUTPUT_DIR")"
+ 
+ $JLINK \
++  --module-path "${JAVABOX_JMOD_PATH:?pinned target-format JMODs required}" \
+   --add-modules $MODULES \
+   --output "$OUTPUT_DIR" \
+-  --strip-debug \
++  --strip-java-debug-attributes \
+   --no-man-pages \
+   --no-header-files \
+   --compress=2
+@@ -62,6 +63,8 @@ $JLINK \
+ echo "Cleaning native binaries..."
+ find "$OUTPUT_DIR/lib" -name "*.so" -type f -size +0c -exec rm {} \; 2>/dev/null || true
+ find "$OUTPUT_DIR/lib" -name "*.dylib" -type f -size +0c -exec rm {} \; 2>/dev/null || true
++# These non-libraries from the macOS JMODs are unusable in the browser too.
++rm -f "$OUTPUT_DIR/lib/jspawnhelper" "$OUTPUT_DIR/lib/shaders.metallib"
+ # Remove native executables
+ find "$OUTPUT_DIR/bin" -type f -exec rm {} \; 2>/dev/null || true
+ 
+diff --git a/build/build-jvm-wasm.sh b/build/build-jvm-wasm.sh
+index 26298d9..a7df912 100755
+--- a/build/build-jvm-wasm.sh
++++ b/build/build-jvm-wasm.sh
+@@ -94,7 +94,7 @@ build_libffi() {
+ 
+   (
+     cd "$LIBFFI_MAKE_DIR"
+-    emmake make -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
++    emmake make -j"${JAVABOX_BUILD_JOBS:-2}"
+     emmake make install
+   )
+ 
+@@ -169,13 +169,14 @@ configure_openjdk() {
+     --with-cups=no \
+     --with-alsa=no \
+     --with-fontconfig=no \
+-    --with-num-cores=4 \
++    --with-num-cores="${JAVABOX_BUILD_JOBS:-2}" \
++    --with-source-date="${JAVABOX_SOURCE_DATE:?pin source date}" \
+     CC=emcc CXX=em++ AR=emar \
+     NM="$EMSDK_LLVM_BIN/llvm-nm" \
+     STRIP="$EMSDK_LLVM_BIN/llvm-strip" \
+     OBJCOPY="$EMSDK_LLVM_BIN/llvm-objcopy" \
+     OBJDUMP="$EMSDK_LLVM_BIN/llvm-objdump" \
+-    BUILD_CC=cc BUILD_CXX=c++ \
++    BUILD_CC=/usr/bin/clang-19 BUILD_CXX=/usr/bin/clang++-19 \
+     2>&1 | tee "$REPO_ROOT/build/configure-emscripten.log"
+ 
+   echo "Configuration complete. Build dir: $BUILD_DIR"
+@@ -191,7 +192,7 @@ build_hotspot() {
+   # java.base include headers have to be made first. OpenJDK's make wrapper
+   # rejects -jN and wants JOBS=N.
+   local JOBS
+-  JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
++  JOBS="${JAVABOX_BUILD_JOBS:-2}"
+   make CONF=emscripten-zero buildtools-hotspot java.base-copy JOBS="$JOBS" \
+     2>&1 | tee "$REPO_ROOT/build/build-hotspot.log"
+   make CONF=emscripten-zero hotspot-only JOBS="$JOBS" \
+diff --git a/build/link-direct-wasm.sh b/build/link-direct-wasm.sh
+index b9a541f..a937126 100755
+--- a/build/link-direct-wasm.sh
++++ b/build/link-direct-wasm.sh
+@@ -36,6 +36,8 @@ if ! command -v emcc &>/dev/null; then
+   source ~/emsdk/emsdk_env.sh 2>/dev/null
+ fi
+ 
++JDK_IMAGE="${JAVABOX_JDK_IMAGE:-build/jdk-wasm}"
++
+ # ── Library paths ──────────────────────────────────────────────────────────────
+ LIBJVM="openjdk/build/emscripten-zero/jdk/lib/zero/libjvm.a"
+ LIBJAVA="build/jdk-native-wasm/libjava.a"
+@@ -54,7 +56,7 @@ for f in "$LIBJVM" "$LIBJAVA" "$LIBJIMAGE" "$LIBZIP" "$LIBNIO" "$LIBFFI" "$JVM_M
+     exit 1
+   fi
+ done
+-if [ ! -d "build/jdk-wasm/lib" ]; then
++if [ ! -d "$JDK_IMAGE/lib" ]; then
+   echo "ERROR: JDK modules not found at build/jdk-wasm/. Run build/build-jdk-modules.sh first." >&2
+   exit 1
+ fi
+@@ -80,7 +82,7 @@ fi
+ 
+ # ── Preload files ──────────────────────────────────────────────────────────────
+ PRELOAD_FLAGS=(
+-  --preload-file "build/jdk-wasm@/opt/jdk"
++  --preload-file "$JDK_IMAGE@/opt/jdk"
+   --preload-file "build/javabox-classes@/opt/javabox"
+ )
+ 
+@@ -142,6 +144,7 @@ em++ -O3 -mtail-call -pthread \
+   ${EXTRA_LINK_FLAGS_ARR[@]+"${EXTRA_LINK_FLAGS_ARR[@]}"} \
+   -sUSE_PTHREADS=1 -sSHARED_MEMORY=1 \
+   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=268435456 -sMAXIMUM_MEMORY=536870912 \
++  -sEXIT_RUNTIME=1 \
+   -sPROXY_TO_PTHREAD=1 -sPTHREAD_POOL_SIZE=16 \
+   -sSTACK_SIZE=4194304 -sDEFAULT_PTHREAD_STACK_SIZE=4194304 \
+   -sSUPPORT_LONGJMP=wasm -fwasm-exceptions \

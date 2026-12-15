@@ -1,0 +1,21 @@
+{
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/89/29/585ade69fd8d96537796f3a69d2d5d50cdfcf7095c25379246b3e22497d7/thunno-1.2.1.tar.gz",
+    "sha256": "b823e906a90c882de98e8afd437b9042958e9bcc5bcd85256c902968d71b03e2",
+    "prefix": "thunno-1.2.1/"
+  },
+  "include": [
+    "thunno/",
+    "LICENSE.txt"
+  ],
+  "entry": {
+    "callable": "thunno.main:cmdline",
+    "argv": [
+      "{code}",
+      "{options}",
+      "{args}"
+    ]
+  },
+  "options": true,
+  "cwd": "/ATO/context"
+}

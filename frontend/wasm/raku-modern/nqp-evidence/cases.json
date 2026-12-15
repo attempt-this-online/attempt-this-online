@@ -1,0 +1,26 @@
+{
+  "version": [
+    null,
+    [
+      "--version"
+    ]
+  ],
+  "source": [
+    "my $topic := 'banana';\nsay($topic ~ ' ' ~ (6 * 7));\n",
+    [
+      "/program.nqp"
+    ]
+  ],
+  "syntax-error": [
+    "my $x := ;\n",
+    [
+      "/program.nqp"
+    ]
+  ],
+  "exit": [
+    "say('before exit');\nnqp::exit(19);\n",
+    [
+      "/program.nqp"
+    ]
+  ]
+}

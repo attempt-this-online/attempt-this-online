@@ -1,0 +1,25 @@
+--- official/host/toolchain.js
++++ npm/host/toolchain.js
+@@ -82,0 +83,6 @@
++    // A deploy build may store large assets compressed; the compiler bundle asks for the
++    // uncompressed names, so redirect those fetches before importing it.
++    if (manifest.compressed) {
++      installCompressedAssetFetch(manifest.compressed, resolve);
++    }
++
+@@ -83,0 +90,5 @@
++    // Loading the compiler instantiates a ~10 MB Wasm module; the classpath is a separate
++    // ~30 MB of downloads. Neither needs the other - the compiler only needs the file
++    // system to exist, not the jars to be in it - so overlap them.
++    const compilerModulePromise = import(resolve(manifest.compilerModule));
++    compilerModulePromise.catch(() => {});
+@@ -90,6 +100,0 @@
+-    // A deploy build may store large assets compressed; the compiler bundle asks for the
+-    // uncompressed names, so redirect those fetches before importing it.
+-    if (manifest.compressed) {
+-      installCompressedAssetFetch(manifest.compressed, resolve);
+-    }
+-
+@@ -97 +102 @@
+-    const compilerModule = await import(resolve(manifest.compilerModule));
++    const compilerModule = await compilerModulePromise;

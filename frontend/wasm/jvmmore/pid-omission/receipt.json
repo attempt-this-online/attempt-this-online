@@ -1,0 +1,66 @@
+{
+  "source_archive_sha256": "1cfcce062e0c9fd4b0a923b071fae2915a21d5bd2bddef4990dbd8e4e03cbc57",
+  "upstream_jar_sha256": "496d14e3cdde1e9b64630fb2255ff670899f2b7b848e497c99ae78c9e6a017ab",
+  "baseline_patched_jar_sha256": "562cdf43016c83159ae5fb9291d4390f9914c2d746f16d10255a2a1844808c21",
+  "probe_patched_jar_sha256": "6c7cc69a3c5e914827a114b95fdc7c343c8d0da8dc15397e663072963a21790d",
+  "only_differing_jar_members": [
+    "WI.class"
+  ],
+  "unchanged_compile_server_sha256": "7a4c174453d76a5e3ffadb39637b7ffcf09aac073ee76548c37ae5485c9a5130",
+  "unchanged_worker_sha256": "82198acae29de685a44aa059c25710f6bd2d316a60f0b75366bf40a22a61b9bf",
+  "baseline_vm": {
+    "mode": "source-build",
+    "local_only": true,
+    "runtime_inputs": {
+      "javabox-direct.data": "47a18d3be8283f20f13882b52de58bf28ac04bbade02877df7aaf8bd3c9c115d",
+      "javabox-direct.mjs": "5ecad5f95d138ef30c8358b54ae8755dc6038c2438faa33a0e13c9f07e7274ab",
+      "javabox-direct.wasm": "5f084d2a2eede31e95c9751300021acd4b01ccddbe85ba1e3c4bd06512eb8a91"
+    },
+    "staged_runtime": {
+      "javabox-direct.data": "2a354b822d017ecbfc25dee048c2b5af934268357cbfaa168ae7068d7220f842",
+      "javabox-direct.mjs": "9261bd15c2fdee9674c3f6cb84844ab2a40a4b3814de94c065f46b41391503bd",
+      "javabox-direct.wasm": "5f084d2a2eede31e95c9751300021acd4b01ccddbe85ba1e3c4bd06512eb8a91"
+    }
+  },
+  "sandbox": [
+    {
+      "pid": 86294,
+      "Uid": "997\t997\t997\t997",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    },
+    {
+      "pid": 86308,
+      "Uid": "997\t997\t997\t997",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    },
+    {
+      "pid": 86440,
+      "Uid": "997\t997\t997\t997",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    },
+    {
+      "pid": 86534,
+      "Uid": "997\t997\t997\t997",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    },
+    {
+      "pid": 86602,
+      "Uid": "997\t997\t997\t997",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    },
+    {
+      "pid": 86950,
+      "Uid": "997\t997\t997\t997",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    }
+  ],
+  "browser": "Chrome/156.0.8078.4",
+  "peak_allocated_bytes_sampled": 22533632,
+  "min_root_free_bytes_sampled": 64893878272
+}

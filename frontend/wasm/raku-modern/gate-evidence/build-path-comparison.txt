@@ -1,0 +1,53 @@
+--- incremental sha256
++++ clean sha256
+@@ -1,5 +1,5 @@
+ 7c122a8b719d306ff51297b02b9bcaa43fe70d79c12e5bf78d6612585b22ed09  moar.js
+-0df09303df9077928083cf395fef0672e50e6f7d71690ff777d36b6c61fce685  moar.wasm
++0ff20b955bb8bf0a581ed55a3fd71398df6ca8a60e9293042eeef193613f16cf  moar.wasm
+ f498ab0220355303dad9a40fa05fcc95e146226123765520333133b0a91696ef  dylib-disabled.moarvm
+ 115d5df0478954caf23e07edca7cd1bfae3b9e630a93edb2ffeded287d86739a  exit7.moarvm
+ 87e421036c5fbb6c581812a62ff17ea5f5c86f112e9d2cb212cbaa5009f8484c  fd.moarvm
+
+Generated src/gen/config.c differences:
+--- incremental config.c
++++ clean config.c
+@@ -33,7 +33,7 @@
+         add_entry(tc, config, "asmswitch", "-S");
+         add_entry(tc, config, "auxclean", "@:");
+         add_entry(tc, config, "be", "0");
+-        add_entry(tc, config, "bindir", "/tmp/ato-moar-gate-c274jum4/MoarVM-2026.11/install/bin");
++        add_entry(tc, config, "bindir", "/tmp/ato-moar-gate-c274jum4/clean/MoarVM-2026.11/install/bin");
+         add_entry(tc, config, "booltype", "_Bool");
+         add_entry(tc, config, "can_unaligned_int32", "0");
+         add_entry(tc, config, "can_unaligned_int64", "0");
+@@ -134,18 +134,18 @@
+         add_entry(tc, config, "ldmiscflags", "");
+         add_entry(tc, config, "ldoptiflags", "-O0 -DNDEBUG");
+         add_entry(tc, config, "ldout", "-o ");
+-        add_entry(tc, config, "ldrpath", "-Wl,-rpath,\"//tmp/ato-moar-gate-c274jum4/MoarVM-2026.11/install/lib\"");
++        add_entry(tc, config, "ldrpath", "-Wl,-rpath,\"//tmp/ato-moar-gate-c274jum4/clean/MoarVM-2026.11/install/lib\"");
+         add_entry(tc, config, "ldrpath_relocatable", "-Wl,-z,origin,-rpath,'$$ORIGIN/../lib'");
+         add_entry(tc, config, "ldshared", "-shared -fPIC");
+         add_entry(tc, config, "ldsys", "-l%s");
+         add_entry(tc, config, "ldusr", "-l%s");
+         add_entry(tc, config, "lib", "lib%s.a");
+-        add_entry(tc, config, "libdir", "/tmp/ato-moar-gate-c274jum4/MoarVM-2026.11/install/lib");
++        add_entry(tc, config, "libdir", "/tmp/ato-moar-gate-c274jum4/clean/MoarVM-2026.11/install/lib");
+         add_entry(tc, config, "lincludes", "");
+         add_entry(tc, config, "mainflags", "");
+         add_entry(tc, config, "mainlibs", "libmoar.a 3rdparty/cmp/libcmp.a 3rdparty/sha1/libsha1.a 3rdparty/libtommath/libtommath.a 3rdparty/libuv/libuv.a $(LDLIBS)");
+         add_entry(tc, config, "make", "make");
+-        add_entry(tc, config, "mastdir", "/tmp/ato-moar-gate-c274jum4/MoarVM-2026.11/install/share/nqp/lib/MAST");
++        add_entry(tc, config, "mastdir", "/tmp/ato-moar-gate-c274jum4/clean/MoarVM-2026.11/install/share/nqp/lib/MAST");
+         add_entry(tc, config, "mimalloc_include", "");
+         add_entry(tc, config, "mimalloc_object", "");
+         add_entry(tc, config, "mkflags", "");
+@@ -178,7 +178,7 @@
+         add_entry(tc, config, "pkgconfig", "/bin/false");
+         add_entry(tc, config, "pkgconfig_works", "0");
+         add_entry(tc, config, "platform", "$(PLATFORM_POSIX)");
+-        add_entry(tc, config, "prefix", "/tmp/ato-moar-gate-c274jum4/MoarVM-2026.11/install");
++        add_entry(tc, config, "prefix", "/tmp/ato-moar-gate-c274jum4/clean/MoarVM-2026.11/install");
+         add_entry(tc, config, "ptr_size", "4");
+         add_entry(tc, config, "rm", "rm -f");
+         add_entry(tc, config, "sh", "/bin/sh");

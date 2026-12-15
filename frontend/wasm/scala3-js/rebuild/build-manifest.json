@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "toolchain": {
+    "source": "https://github.com/univalence-xyz/scala3-on-wasm",
+    "ref": "8fdbb99d312de6935bb7482624245caafac27b66",
+    "scalaVersion": "3.8.3",
+    "scalaJSVersion": "1.20.2",
+    "buildJdk": "21.0.12.1",
+    "hostVersion": "0.3.4",
+    "builtAt": "2026-09-11T11:47:06.903Z"
+  },
+  "compilerModule": "/dist/toolchain/compiler/main.js",
+  "runtimeIR": "/dist/toolchain/runtime/runtime-sjsir.zip",
+  "compilerIR": "/dist/toolchain/compiler/compiler-sjsir.zip",
+  "host": "/dist/toolchain/host/index.js",
+  "hostWorker": "/dist/toolchain/host/worker.js",
+  "classpath": [
+    {
+      "path": "/lib/rt.jar",
+      "url": "/dist/toolchain/classpath/rt.zip"
+    },
+    {
+      "path": "/lib/scala-lib.jar",
+      "url": "/dist/toolchain/classpath/scala-lib.zip"
+    },
+    {
+      "path": "/lib/scalajs-lib.jar",
+      "url": "/dist/toolchain/classpath/scalajs-lib.zip"
+    },
+    {
+      "path": "/lib/scalajs-linker_sjs1_2.13-1.20.2.jar",
+      "url": "/deps/scalajs-linker_sjs1_2.13-1.20.2.jar"
+    },
+    {
+      "path": "/lib/scalajs-linker-interface_sjs1_2.13-1.20.2.jar",
+      "url": "/deps/scalajs-linker-interface_sjs1_2.13-1.20.2.jar"
+    },
+    {
+      "path": "/lib/scalajs-ir_sjs1_2.13-1.20.2.jar",
+      "url": "/deps/scalajs-ir_sjs1_2.13-1.20.2.jar"
+    }
+  ],
+  "compressed": {
+    "/dist/toolchain/runtime/runtime-sjsir.zip": {
+      "url": "/dist/toolchain/runtime/runtime-sjsir.zip.gz",
+      "encoding": "gzip"
+    }
+  }
+}

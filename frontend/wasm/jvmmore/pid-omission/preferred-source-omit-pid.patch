@@ -1,0 +1,9 @@
+--- a/src/main/java/palaiologos/kamilalisp/runtime/sh/SysArch.java
++++ b/src/main/java/palaiologos/kamilalisp/runtime/sh/SysArch.java
+@@ -19,6 +19,5 @@
+         String javaBin = javaHome + File.separator + "bin" + File.separator + "java";
+         env.setPrimitive("sh:java-bin", new Atom(javaBin));
+         env.setPrimitive("sh:java-home", new Atom(javaHome));
+-        env.setPrimitive("sh:pid", new Atom(String.valueOf(ProcessHandle.current().pid())));
+     }
+ }

@@ -1,0 +1,139 @@
+{
+  "distro": {
+    "file": "debian.erofs",
+    "sha256": "15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78",
+    "size": 77791232
+  },
+  "release_ready": false,
+  "runner": {
+    "sha256": "cb908298c3a5a6246f40140e7126039946a0a73e277f2836130b265063e9e529",
+    "size": 246
+  },
+  "runtime": {
+    "aplkeys/default": {
+      "sha256": "b2effa9b4d8b522a2551477a6d39b28abdc9bf6a26d31761b32534ef5ae6aec6",
+      "size": 8043
+    },
+    "aplkeys/file": {
+      "sha256": "94db1ca4772688808407af581c93f636c9d13995b36d9a52601c412a05b22114",
+      "size": 641
+    },
+    "aplkeys/file_siso": {
+      "sha256": "33354d9778af4caf6f8f2961fce5a38e1f21513617a4a4bfe238563655df5eb1",
+      "size": 6797
+    },
+    "aplkeys/screen": {
+      "sha256": "b2effa9b4d8b522a2551477a6d39b28abdc9bf6a26d31761b32534ef5ae6aec6",
+      "size": 8043
+    },
+    "aplkeys/utf8": {
+      "sha256": "94db1ca4772688808407af581c93f636c9d13995b36d9a52601c412a05b22114",
+      "size": 641
+    },
+    "aplkeys/utf8codes": {
+      "sha256": "7b6bb243822d735bd764d6f39fb8c31fbb8600d42d3f078156f8678298b81998",
+      "size": 8836
+    },
+    "aplkeys/xterm": {
+      "sha256": "b2effa9b4d8b522a2551477a6d39b28abdc9bf6a26d31761b32534ef5ae6aec6",
+      "size": 8043
+    },
+    "apltrans/default": {
+      "sha256": "3a7a0a0f177bdb01de6ed940bf989ed322839ccb06917576e7da4f5a74f30c24",
+      "size": 6832
+    },
+    "apltrans/file": {
+      "sha256": "e01baf84d28bf4df366b3b2f6677bb61a4d61a8fecdd6585acb54a2277d08586",
+      "size": 580
+    },
+    "apltrans/screen": {
+      "sha256": "3a7a0a0f177bdb01de6ed940bf989ed322839ccb06917576e7da4f5a74f30c24",
+      "size": 6832
+    },
+    "apltrans/utf8": {
+      "sha256": "b4c9f4af9835b56c59bc3dd9109b0c2f7280531542d2666d52f9dfc80ae522d7",
+      "size": 173
+    },
+    "apltrans/xterm": {
+      "sha256": "3a7a0a0f177bdb01de6ed940bf989ed322839ccb06917576e7da4f5a74f30c24",
+      "size": 6832
+    },
+    "aplunicd.ini": {
+      "sha256": "4b93261df466fffb4417fe68752fcae8201165958f93d2094a52a77054e6aab6",
+      "size": 10687
+    },
+    "default.dse": {
+      "sha256": "53e93186a6fbe8518a2bc8729015c2ab82d46000de314a8ba94d55699db86968",
+      "size": 28368
+    },
+    "dyalog": {
+      "sha256": "3973607529673704becd762a17d37a0408848107c5630e3ed2aa4f3920161e8f",
+      "size": 9985432
+    },
+    "dyalog.dcfg.template": {
+      "sha256": "845beb98806577f86703ccb58546d3a05caa7d653a44d5fd27912361316faa75",
+      "size": 1124
+    },
+    "dyalog.ver.dcfg.template": {
+      "sha256": "5bd6ab6399c7081c718cd178f2eb1b2f8e7be4f3aff06f38ff17bc7d59f17dc4",
+      "size": 2100
+    },
+    "scriptbin/dyalogscript": {
+      "sha256": "10affc14f9e21157c57ba165ae045371dc17134c1a6b2133815ef3313f0579d4",
+      "size": 1024
+    }
+  },
+  "runtime_aliases": {
+    "aplkeys/default": "aplkeys/xterm",
+    "aplkeys/file": "aplkeys/utf8",
+    "aplkeys/screen": "aplkeys/xterm",
+    "apltrans/default": "apltrans/xterm",
+    "apltrans/screen": "apltrans/xterm"
+  },
+  "sdk": {
+    "file": "unkernel-0.3.0-261211-8c60aa6.tgz",
+    "members": {
+      "LICENSE": {
+        "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c",
+        "size": 18002
+      },
+      "LICENSE-MIT": {
+        "sha256": "e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e",
+        "size": 1083
+      },
+      "THIRD-PARTY.md": {
+        "sha256": "3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4",
+        "size": 7117
+      },
+      "dist/_chunks/core.mjs": {
+        "sha256": "89964df580cfd84757be69612c7d9d0d8b7f78fd8bafb1aaad91722821071c92",
+        "size": 1108248
+      },
+      "dist/unkernel.wasm": {
+        "sha256": "462be42ae29e3b0797dbb49fd55bf1a092d8b7f31c4dcd781c42038edd52d61b",
+        "size": 13346400
+      },
+      "dist/web.mjs": {
+        "sha256": "ccdec27a04d1ad6439ed2aafce2cef2943b85384b41242b6c2c3cb739185fc90",
+        "size": 518984
+      }
+    },
+    "sha256": "8171889657a74a951d824f1bc9ab8b0347b3f124aa313a3cf4f6acd64ec75a74",
+    "size": 6588404
+  },
+  "vendor": {
+    "architecture": "arm64",
+    "file": "dyalog-21.0.55109-arm64.deb",
+    "package": "dyalog-unicode-210",
+    "sha256": "7ac252a4e7e72d48bfc286d585393429a3110f4dd4896a4654cccbe55a8a7513",
+    "size": 86249974,
+    "url": "https://dyalog.com/uploads/php/download.dyalog.com/download.php?file=21.0/linux_64_21.0.55109_unicode.aarch64.deb",
+    "version": "21.0.55109"
+  },
+  "yargs": {
+    "file": "yargs-arm64",
+    "sha256": "57032bb8baf16aacbab0a916d8b78e1e65f275c30b4b113cd81f7fb2c8efa1e5",
+    "size": 705232,
+    "source_sha256": "472e2be00c339964cf5d5ea997b898f77ef7c27fc33e5be93ed3858bef7e38c8"
+  }
+}

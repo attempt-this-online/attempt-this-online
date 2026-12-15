@@ -1,0 +1,37 @@
+--- a/gcc/objc/objc-gnu-runtime-abi-01.cc
++++ b/gcc/objc/objc-gnu-runtime-abi-01.cc
+@@ -21,6 +21,7 @@
+ #include "config.h"
+ #include "system.h"
+ #include "coretypes.h"
++#include "tm.h"
+ #include "options.h"
+ #include "tree.h"
+ #include "stringpool.h"
+@@ -731,6 +732,26 @@
+   t = build3 (OBJ_TYPE_REF, sender_cast, method, lookup_object,
+ 	      build_int_cst (TREE_TYPE (lookup_object), 0));
+   t = build_function_call_vec (loc, vNULL, t, parms, NULL);
++#ifdef GCC_WASM_H
++  /* GNU libobjc's single nil_method cannot match arbitrary Wasm indirect
++     call signatures. Keep normal dispatch for real receivers and evaluate
++     the already-converted arguments before producing the typed nil result. */
++  if (!super_flag && !error_operand_p (t) && TREE_CODE (t) == CALL_EXPR)
++    {
++      tree type = TREE_TYPE (t);
++      if (VOID_TYPE_P (type) || INTEGRAL_TYPE_P (type)
++          || SCALAR_FLOAT_TYPE_P (type) || POINTER_TYPE_P (type) || AGGREGATE_TYPE_P (type))
++        {
++          tree nil_result = VOID_TYPE_P (type) ? void_node : build_zero_cst (type);
++          for (int i = call_expr_nargs (t) - 1; i >= 2; --i)
++            nil_result = build2_loc (loc, COMPOUND_EXPR, type,
++                                     CALL_EXPR_ARG (t, i), nil_result);
++          tree is_nil = build2_loc (loc, EQ_EXPR, boolean_type_node,
++                                    lookup_object, build_zero_cst (rcv_p));
++          t = build3_loc (loc, COND_EXPR, type, is_nil, nil_result, t);
++        }
++    }
++#endif
+   vec_free (parms);
+   return t;
+ }

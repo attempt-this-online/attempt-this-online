@@ -1,0 +1,235 @@
+--- a/vm/alloc.c
++++ b/vm/alloc.c
+@@ -41,7 +41,9 @@
+ #	define GC_WIN32_THREADS
+ #endif
+ 
++#ifdef NEKO_THREADS
+ #define GC_THREADS
++#endif
+ #include "gc/gc.h"
+ 
+ #ifndef GC_MALLOC
+@@ -108,7 +110,7 @@
+ }
+ #endif
+ 
+-static void null_warn_proc( char *msg, int arg ) {
++static void null_warn_proc( char *msg, GC_word arg ) {
+ #	ifdef GC_LOG
+ 	printf(msg,arg);
+ 	if( strstr(msg,"very large block") )
+@@ -130,6 +132,10 @@
+ #endif
+ 	GC_java_finalization = 1;
+ 	GC_init();
++#ifdef __EMSCRIPTEN__
++	// Register scanning yields through Asyncify; batch ordinary collections.
++	GC_set_min_bytes_allocd(4 * 1024 * 1024);
++#endif
+ 	GC_set_warn_proc((GC_warn_proc)(void*)null_warn_proc);
+ 	GC_no_dls = 1;
+ #ifdef LOW_MEM
+--- a/vm/interp.c
++++ b/vm/interp.c
+@@ -22,6 +22,9 @@
+ #include <math.h>
+ #include <string.h>
+ #include <stdio.h>
++#if defined(__EMSCRIPTEN__)
++#include <emscripten/stack.h>
++#endif
+ #include "opcodes.h"
+ #include "vm.h"
+ #include "neko_mod.h"
+@@ -98,7 +101,9 @@
+ 
+ EXTERN neko_vm *neko_vm_alloc( void *custom ) {
+ 	neko_vm *vm = (neko_vm*)alloc(sizeof(neko_vm));
+-#	ifdef NEKO_WINDOWS
++#	if defined(__EMSCRIPTEN__)
++	// Use Wasm linear stack bounds rather than getrlimit.
++#	elif defined(NEKO_WINDOWS)
+ 	int stack_size = 0x100000; // 1MB default
+ #	else
+ 	struct rlimit st;
+@@ -116,7 +121,11 @@
+ 	//  - stack grows bottom
+ 	//  - neko_vm_alloc should be near the beginning of the stack
+ 	//  - we keep 64KB for the C call work space and error margin
++#if defined(__EMSCRIPTEN__)
++	vm->c_stack_max = (void*)(emscripten_stack_get_end() + 0x10000);
++#else
+ 	vm->c_stack_max = (void*)(((int_val)&vm) - (stack_size - 0x10000));
++#endif
+ 	vm->exc_stack = alloc_array(0);
+ 	vm->spmax = vm->spmin + INIT_STACK_SIZE;
+ 	vm->sp = vm->spmax;
+--- a/vm/load.c
++++ b/vm/load.c
+@@ -194,72 +194,11 @@
+ 	struct _liblist *next;
+ } liblist;
+ 
+-typedef value (*PRIM0)();
++extern void *ato_neko_primitive(const char *prim, int nargs);
++extern void std_main(void);
+ 
+ static void *load_primitive( const char *prim, int nargs, value path, liblist **libs ) {
+-	char *pos = strchr(prim,'@');
+-	int len;
+-	liblist *l;
+-	PRIM0 ptr;
+-	if( pos == NULL )
+-		return NULL;
+-	l = *libs;
+-	*pos = 0;
+-	len = (int)strlen(prim) + 1;
+-#	ifndef NEKO_STANDALONE
+-	while( l != NULL ) {
+-		if( memcmp(l->name,prim,len) == 0 )
+-			break;
+-		l = l->next;
+-	}
+-#	endif
+-	if( l == NULL ) {
+-		void *h;
+-		value pname = pname = neko_select_file(path,prim,".ndll");
+-#ifdef NEKO_STANDALONE
+-#	ifdef NEKO_WINDOWS
+-		h = (void*)GetModuleHandle(NULL);
+-#	else
+-		h = dlopen(NULL,RTLD_LAZY);
+-#	endif
+-#else
+-		h = dlopen(val_string(pname),RTLD_LAZY);
+-#endif
+-		if( h == NULL ) {
+-			buffer b = alloc_buffer("Failed to load library : ");
+-			val_buffer(b,pname);
+-#ifndef NEKO_WINDOWS
+-			buffer_append(b," (");
+-			buffer_append(b,dlerror());
+-			buffer_append(b,")");
+-#endif
+-			*pos = '@';
+-			bfailure(b);
+-		}
+-		l = (liblist*)alloc(sizeof(liblist));
+-		l->handle = h;
+-		l->name = alloc_private(len);
+-		memcpy(l->name,prim,len);
+-		l->next = *libs;
+-		*libs = l;
+-		ptr = (PRIM0)dlsym(l->handle,"__neko_entry_point");
+-		if( ptr != NULL )
+-			((PRIM0)ptr())();
+-	}
+-	*pos++ = '@';
+-	{
+-		char buf[100];
+-		if( strlen(pos) > 90 )
+-			return NULL;
+-		if( nargs == VAR_ARGS )
+-			sprintf(buf,"%s__MULT",pos);
+-		else
+-			sprintf(buf,"%s__%d",pos,nargs);
+-		ptr = (PRIM0)dlsym(l->handle,buf);
+-		if( ptr == NULL )
+-			return NULL;
+-		return ptr();
+-	}
++    return ato_neko_primitive(prim, nargs);
+ }
+ 
+ static value init_path( const char *path ) {
+@@ -322,6 +261,7 @@
+ 	return l;
+ }
+ 
++#if !defined(__EMSCRIPTEN__)
+ typedef value (*stats_callback)( value, value, value, value, value, value );
+ 
+ static value stats_proxy( value p1, value p2, value p3, value p4, value p5, value p6 ) {
+@@ -333,6 +273,9 @@
+ 	if( vm->pstats ) vm->pstats(vm,val_string(val_array_ptr(env)[0]),0);
+ 	return ret;
+ }
++
++
++#endif
+ 
+ static value loader_loadprim( value prim, value nargs ) {
+ 	value o = val_this();
+@@ -357,6 +300,7 @@
+ 			bfailure(b);
+ 		}
+ 		f = (vfunction*)alloc_function(ptr,val_int(nargs),val_string(copy_string(val_string(prim),val_strlen(prim))));
++#if !defined(__EMSCRIPTEN__)
+ 		if( vm->pstats && val_int(nargs) <= 6 ) {
+ 			value env = alloc_array(2);
+ 			val_array_ptr(env)[0] = f->module;
+@@ -364,6 +308,7 @@
+ 			f->addr = stats_proxy;
+ 			f->env = env;
+ 		}
++#endif
+ 		return (value)f;
+ 	}
+ }
+@@ -411,6 +356,7 @@
+ 	value o = alloc_object(NULL);
+ 	value args = alloc_array(argc);
+ 	int i;
++	std_main();
+ 	for(i=0;i<argc;i++)
+ 		val_array_ptr(args)[i] = alloc_string(argv[i]);
+ 	alloc_field(o,id_path,init_path(getenv("NEKOPATH")));
+--- a/libs/std/init.c
++++ b/libs/std/init.c
+@@ -40,9 +40,7 @@
+ 
+ DEFINE_ENTRY_POINT(std_main);
+ extern vkind k_file;
+-extern vkind k_socket;
+ extern vkind k_buffer;
+-extern vkind k_thread;
+ 
+ void std_main() {
+ 	id_h = val_id("h");
+@@ -62,9 +60,7 @@
+ 	id_serialize = val_id("__serialize");
+ 	id_unserialize = val_id("__unserialize");
+ 	kind_share(&k_file,"file");
+-	kind_share(&k_socket,"socket");
+ 	kind_share(&k_buffer,"buffer");
+-	kind_share(&k_thread,"thread");
+ }
+ 
+ /* ************************************************************************ */
+--- a/libs/std/sys.c
++++ b/libs/std/sys.c
+@@ -202,7 +202,9 @@
+ 	</doc>
+ **/
+ static value sys_string() {
+-#if defined(NEKO_WINDOWS) || defined(NEKO_CYGWIN)
++#if defined(__EMSCRIPTEN__)
++	return alloc_string("WebAssembly");
++#elif defined(NEKO_WINDOWS) || defined(NEKO_CYGWIN)
+ 	return alloc_string("Windows");
+ #elif defined(NEKO_GNUKBSD)
+ 	return alloc_string("GNU/kFreeBSD");
+@@ -284,9 +286,11 @@
+ 	sys_exit : int -> void
+ 	<doc>Exit with the given errorcode. Never returns.</doc>
+ **/
++extern _Noreturn void ato_neko_exit(int status);
++
+ static value sys_exit( value ecode ) {
+ 	val_check(ecode,int);
+-	exit(val_int(ecode));
++	ato_neko_exit(val_int(ecode));
+ 	return val_true;
+ }
+ 

@@ -1,0 +1,30 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/dloscutoff/pip/tar.gz/b0b249ae3d658b42e658c5c35a76181a829a77aa",
+    "sha256": "25bf2e491f924d6c135df3d6a54be5bc8b87cf9867291b456e43b4dca5fb1004",
+    "prefix": "pip-b0b249ae3d658b42e658c5c35a76181a829a77aa/"
+  },
+  "include": [
+    "LICENSE",
+    "Tao of Pip.txt",
+    "errors.py",
+    "execution.py",
+    "operators.py",
+    "parsing.py",
+    "pip.py",
+    "ptypes.py",
+    "scanning.py",
+    "tokens.py",
+    "version.py"
+  ],
+  "entry": {
+    "script": "pip.py",
+    "argv": [
+      "{options}",
+      "{code}",
+      "{args}"
+    ]
+  },
+  "options": true,
+  "cwd": "/ATO/context"
+}

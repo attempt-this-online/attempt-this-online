@@ -1,0 +1,48 @@
+--- a/io/unix.c
++++ b/io/unix.c
+@@ -1267,12 +1267,25 @@
+ 	    break;
+ 	}
+ 
++#ifdef __wasi__
++      unsigned char random_suffix[6];
++      if (getentropy (random_suffix, sizeof random_suffix) == -1)
++        {
++          free (template);
++          *fname = NULL;
++          return -1;
++        }
++      for (size_t i = 0; i < sizeof random_suffix; i++)
++        template[tempdirlen + slashlen + sizeof ("gfortrantmpaaa") - 1 + i]
++          = 'a' + random_suffix[i] % 26;
++#else
+       if (!mktemp (template))
+       {
+ 	errno = EEXIST;
+ 	count++;
+ 	continue;
+       }
++#endif
+ 
+       TEMP_FAILURE_RETRY (fd = open (template, flags, S_IRUSR | S_IWUSR));
+     }
+--- a/runtime/backtrace.c
++++ b/runtime/backtrace.c
+@@ -33,6 +33,9 @@
+ #include <unistd.h>
+ #endif
+ 
++#ifdef __wasi__
++void show_backtrace(bool in_signal_handler) { (void)in_signal_handler; st_printf("backtrace unavailable on WASI\n"); }
++#else
+ #include "backtrace-supported.h"
+ #include "backtrace.h"
+ 
+@@ -187,6 +190,7 @@
+ 
+ 
+ 
++#endif
+ /* Function called by the front-end translating the BACKTRACE intrinsic.  */
+ 
+ extern void backtrace (void);

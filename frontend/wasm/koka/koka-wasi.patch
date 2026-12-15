@@ -1,0 +1,316 @@
+--- a/koka.cabal
++++ b/koka.cabal
+@@ -132,21 +132,18 @@
+   other-extensions:
+       CPP
+       OverloadedStrings
+-  ghc-options: -rtsopts -j8
+-  cpp-options: -DKOKA_MAIN="koka" -DKOKA_VARIANT="release" -DKOKA_VERSION="2.4.2" -DREADLINE=0
++  ghc-options: -rtsopts -j2
++  cpp-options: -DKOKA_MAIN="koka" -DKOKA_VARIANT="release" -DKOKA_VERSION="2.4.2" -DREADLINE=2
+   include-dirs:
+       src/Platform/cpp/Platform
+   c-sources:
+       src/Platform/cpp/Platform/cconsole.c
+-  build-tools:
+-      alex
+   build-depends:
+       array
+     , base >=4.9
+     , bytestring
+     , containers
+     , directory
+-    , isocline >=1.0.6
+     , mtl
+     , parsec
+     , process
+--- a/src/Platform/cpp/Platform/ReadLine.hs
++++ b/src/Platform/cpp/Platform/ReadLine.hs
+@@ -90,10 +90,10 @@
+ withReadLine historyFile io
+   = io
+ 
+-readLine roots prompt
+-  = readLineEx roots prompt (do{ putStr prompt; hFlush stdout})
+-
+-readLineEx roots prompt putPrompt
++readLine colors roots identifiers tags prompt
++  = readLineEx colors roots identifiers tags prompt (do{ putStr prompt; hFlush stdout})
++
++readLineEx _colors _roots _identifiers _tags _prompt putPrompt
+   = do s <- readLines
+        return s
+   where
+--- a/src/Lib/Printer.hs
++++ b/src/Lib/Printer.hs
+@@ -43,7 +43,11 @@
+ 
+ import Debug.Trace
+ 
+-import System.Console.Isocline( withTerm, termWriteLn, termWrite, termFlush )
++termWrite, termWriteLn :: String -> IO ()
++termWrite = putStr
++termWriteLn = putStrLn
++termFlush :: IO ()
++termFlush = hFlush stdout
+ 
+ {--------------------------------------------------------------------------
+   Printer
+--- a/src/Syntax/Highlight.hs
++++ b/src/Syntax/Highlight.hs
+@@ -12,7 +12,6 @@
+ module Syntax.Highlight( Context(..), Nesting(..), Token(..), TokenComment(..)
+                        , highlight
+                        , highlightPrint
+-                       , highlightInput
+                        -- * Low level primitives
+                        , highlightLexemes, highlightLexeme
+                        , commentFlatten
+@@ -30,50 +29,6 @@
+ import Syntax.Lexeme   ( Lexeme(..), Lex(..), lexemeIsWhite, isTypeVar)
+ import Syntax.Lexer    ( lexer )
+ import Syntax.Layout   ( combineLineComments )
+-
+------------------------------------------------------------
+--- Syntax highlighting for readline
+------------------------------------------------------------
+-import qualified System.Console.Isocline as IC
+-
+-highlightInput :: ColorScheme -> String -> IC.Fmt
+-highlightInput cscheme input
+-  = concat $ highlight (fmtAttr cscheme) id CtxNormal "" bigLine (stringToBString (input ++ "\n"))
+-
+-fmtAttr :: ColorScheme -> Token Lexeme -> Lexeme -> String -> IC.Fmt
+-fmtAttr cscheme tok lexeme display
+-  = IC.pre (styleOf tok) rawInput
+-  where
+-    rawInput
+-      = rawSourceFromRange (getRange lexeme)
+-
+-    styleOf :: Token a -> IC.Style
+-    styleOf token
+-      = case token of
+-          TokId _ _    -> ""
+-          TokOp _ _    -> ""
+-          TokTypeVar   -> styleColor (colorTypeVar cscheme)
+-          TokTypeId _  -> styleColor (colorTypeCon cscheme)
+-          TokTypeOp _  -> styleColor (colorTypeCon cscheme)
+-          TokTypeSpecial -> styleColor (colorTypeSpecial cscheme)
+-          TokTypeParam   -> styleColor (colorTypeParam cscheme)
+-          TokModule mid  -> styleColor (colorModule cscheme)
+-          TokCons _   -> styleColor (colorCons cscheme)
+-          TokNumber   -> styleColor (colorNumber cscheme)
+-          TokString   -> styleColor (colorString cscheme)
+-          TokSpecial  -> styleColor (colorSpecial cscheme)
+-          TokTypeKeyword -> styleColor (if (not (isKeywordOp display)) then colorTypeKeyword cscheme else colorTypeKeywordOp cscheme)
+-          TokKeyword  -> styleColor (colorKeyword cscheme)
+-          TokComment  -> styleColor (colorComment cscheme)
+-          TokRichComment _ -> styleColor (colorComment cscheme)
+-          TokWhite    -> ""
+-          TokError    -> "ansi-red"
+-      
+-    styleColor :: Color -> IC.Style
+-    styleColor color
+-      = case color of
+-          ColorDefault -> ""
+-          _            -> "ansi-color=" ++ show (fromEnum color)
+ 
+ -----------------------------------------------------------
+ -- Easy syntax highlighting
+--- a/src/Compiler/Options.hs
++++ b/src/Compiler/Options.hs
+@@ -664,7 +664,7 @@
+                            else if (ccompPath flags == "mingw") then return "gcc"
+                            else return (ccompPath flags)
+                    (cc,asan) <- ccFromPath flags ccmd
+-                   ccCheckExist cc
++                   -- The WebAssembly worker invokes Clang separately.
+                    let stdAlloc = if asan then True else useStdAlloc flags   -- asan implies useStdAlloc
+                        cdefs    = ccompDefs flags 
+                                    ++ (if stdAlloc then [] else [("KK_MIMALLOC",show (sizePtr (platform flags)))])
+--- a/src/Compiler/Compile.hs
++++ b/src/Compiler/Compile.hs
+@@ -699,7 +699,7 @@
+              (imports,resolved1) <- resolveImportModules name term flags (dirname iface) modules (map ImpCore (Core.coreProgImports (modCore mod)))
+              let latest = maxFileTimes (map modTime imports)
+              -- trace ("loaded iface: " ++ show iface ++ "\n time: "  ++ show (modTime mod) ++ "\n latest: " ++ show (latest)) $ return ()
+-             if (latest >= modTime mod
++             if (latest > modTime mod
+                   && not (null source)) -- happens if no source is present but (package) depencies have updated...
+                then loadFromSource resolved1 root source -- load from source after all
+                else do liftIO $ copyPkgIFaceToOutputDir term flags iface (modCore mod) (modPackageQPath mod) imports
+@@ -1247,88 +1247,12 @@
+       writeDocW 120 outH (hdoc <.> linebreak)
+       when (showAsmC flags) (termDoc term (hdoc <//> cdoc))
+ 
+-      -- copy libraries
+-      let cc       = ccomp flags
+-          eimports = externalImportsFromCore (target flags) bcore
+-          clibs    = clibsFromCore flags bcore 
+-      extraIncDirs <- fmap concat $ mapM (copyCLibrary term flags cc) eimports
+-
+-      -- compile      
+-      ccompile term flags cc outBase extraIncDirs [outC] 
+-
+-      -- compile and link?
++      -- The disposable browser worker compiles and links these translation units.
+       case mbEntry of
+-       Nothing -> return Nothing
+-       Just _ ->
+-         do currentDir <- getCurrentDirectory
+-            
+-            let mainModName= showModName (Core.coreProgName core0)
+-                mainName   = if null (outBaseName flags) then mainModName else outBaseName flags
+-                mainExe    = outName flags mainName
+-
+-            -- build kklib for the specified build variant
+-            -- cmakeLib term flags cc "kklib" (ccLibFile cc "kklib") cmakeGeneratorFlag
+-            kklibObj <- kklibBuild term flags cc "kklib" (ccObjFile cc "kklib")
+-
+-            let objs   = [kklibObj] ++
+-                         [outName flags (ccObjFile cc (showModName mname)) 
+-                         | mname <- (map modName modules ++ [Core.coreProgName core0])]
+-                syslibs= concat [csyslibsFromCore flags mcore | mcore <- map modCore modules]
+-                         ++ ccompLinkSysLibs flags
+-                         ++ (if onWindows && not (isTargetWasm (target flags))
+-                              then ["bcrypt","psapi","advapi32"]
+-                              else ["m","pthread"])
+-                libs   = -- ["kklib"] -- [normalizeWith '/' (outName flags (ccLibFile cc "kklib"))] ++ ccompLinkLibs flags
+-                         -- ++ 
+-                         clibs 
+-                         ++
+-                         concat [clibsFromCore flags mcore | mcore <- map modCore modules]
+-
+-                libpaths = map (\lib -> outName flags (ccLibFile cc lib)) libs
+-
+-                stksize = if (stackSize flags == 0 && (onWindows || isTargetWasm (target flags)))
+-                            then 8*1024*1024    -- default to 8Mb on windows and wasi
+-                            else stackSize flags
+-                hpsize  = if (heapSize flags == 0 && isTargetWasm (target flags)) 
+-                            then 1024*1024*1024 -- default to 1Gb on wasi
+-                            else heapSize flags
+- 
+-                clink  = concat $
+-                         [ [ccPath cc]
+-                         , ccFlags cc
+-                         , ccFlagsBuildFromFlags cc flags
+-                         , ccTargetExe cc mainExe
+-                         ]
+-                         ++ [objs]
+-                         ++ [ccFlagsLink cc]  -- must be last due to msvc
+-                         ++ [ccFlagStack cc stksize,ccFlagHeap cc hpsize]
+-                         -- ++ [ccAddLibraryDir cc (fullBuildDir flags)]
+-                         ++ map (ccAddLib cc) libpaths  -- libs
+-                         ++ map (ccAddSysLib cc) syslibs
+-                         
+-
+-            termPhaseDoc term (color (colorInterpreter (colorScheme flags)) (text "linking:") <+>
+-                               color (colorSource (colorScheme flags)) (text mainName))
+-            runCommand term flags clink
+-
+-            let mainTarget = mainExe ++ targetExeExtension (target flags)
+-            when (not (null (outFinalPath flags))) $
+-              termPhaseDoc term $ color (colorInterpreter (colorScheme flags)) (text "created:") <+>
+-                                    color (colorSource (colorScheme flags)) (text (normalizeWith pathSep mainTarget))
+-            let cmdflags = if (showElapsed flags) then " --kktime" else ""
+-            
+-            case target flags of
+-              C Wasm 
+-                -> do return (Just (mainTarget, 
+-                               runSystemEcho term flags (wasmrun flags ++ " " ++ dquote mainTarget ++ " -- " ++ cmdflags ++ " " ++ execOpts flags))) 
+-              C WasmWeb
+-                -> do return (Just (mainTarget, runSystemEcho term flags (dquote mainTarget ++ " &")))                
+-              C WasmJs
+-                -> do let nodeStack = if (stksize == 0) then 100000 else (stksize `div` 1024)
+-                      return (Just (mainTarget, 
+-                               runCommand term flags [node flags,"--stack-size=" ++ show nodeStack,mainTarget]))                               
+-              _ -> do return (Just (mainTarget, 
+-                               runSystemEcho term flags (dquote mainExe ++ cmdflags ++ " " ++ execOpts flags))) -- use shell for proper rss accounting
++        Nothing -> return ()
++        Just _ -> writeFile "/ATO/koka-units" $ unlines $
++                    map (\m -> outName flags (showModName (modName m)) ++ ".c") modules ++ [outC]
++      return Nothing
+ 
+ 
+ ccompile :: Terminal -> Flags -> CC -> FilePath -> [FilePath] -> [FilePath] -> IO ()
+--- a/src/Core/Core.hs
++++ b/src/Core/Core.hs
+@@ -107,7 +107,7 @@
+                    ) where
+ 
+ import Control.Applicative (liftA2)
+-import Control.Monad (forM)
++import Control.Monad (ap, forM)
+ import Control.Monad.Identity
+ 
+ import Data.Char( isDigit )
+--- a/src/Core/Specialize.hs
++++ b/src/Core/Specialize.hs
+@@ -11,6 +11,7 @@
+ 
+ import Data.List (transpose, foldl', intersect, intersperse)
+ import Control.Applicative
++import Control.Monad (guard)
+ import Control.Monad.State
+ import Control.Monad.Reader
+ import Control.Arrow ((***))
+--- a/kklib/src/init.c
++++ b/kklib/src/init.c
+@@ -348,7 +348,9 @@
+   Debugger
+ --------------------------------------------------------------------------------------------------*/
+ 
++#if !defined(__wasi__)
+ #include <signal.h>
++#endif
+ 
+ kk_decl_export void kk_debugger_break(kk_context_t* ctx) {
+   kk_unused(ctx);
+--- a/kklib/src/os.c
++++ b/kklib/src/os.c
+@@ -584,6 +584,11 @@
+ --------------------------------------------------------------------------------------------------*/
+ 
+ kk_decl_export int kk_os_run_command(kk_string_t cmd, kk_string_t* output, kk_context_t* ctx) {
++#if defined(__wasi__)
++  kk_string_drop(cmd, ctx);
++  *output = kk_string_empty();
++  return ENOSYS;
++#else
+   FILE* f = NULL;
+ #if defined(WIN32)
+   kk_with_string_as_qutf16w_borrow(cmd, wcmd, ctx) {
+@@ -610,9 +615,14 @@
+ #endif
+   *output = out;
+   return errno;
++#endif
+ }
+ 
+ kk_decl_export int kk_os_run_system(kk_string_t cmd, kk_context_t* ctx) {
++#if defined(__wasi__)
++  kk_string_drop(cmd, ctx);
++  return 127; // shell unavailable
++#else
+   int exitcode = 0;
+   #if defined(WIN32)
+   kk_with_string_as_qutf16w_borrow(cmd, wcmd, ctx) {
+@@ -625,6 +635,7 @@
+   #endif
+   kk_string_drop(cmd, ctx);
+   return exitcode;
++#endif
+ }
+ 
+ 
+--- a/kklib/include/kklib.h
++++ b/kklib/include/kklib.h
+@@ -551,7 +551,7 @@
+   kk_free(p,ctx);
+ }
+ 
+-#if defined(__linux__) || defined(__GLIBC__)
++#if defined(__linux__) || defined(__GLIBC__) || defined(__wasi__)
+ #include <malloc.h>
+ #define kk_malloc_usable_size(p)  malloc_usable_size(p)
+ #elif defined(__APPLE__)

@@ -1,0 +1,96 @@
+--- a/runtime/unix.c
++++ b/runtime/unix.c
+@@ -464,7 +464,8 @@
+   return;
+ }
+ 
+-#ifndef __CYGWIN__
++/* Emscripten cannot replace a reserved mapping via MAP_FIXED. */
++#if !defined(__CYGWIN__) && !defined(__EMSCRIPTEN__)
+ 
+ void *caml_plat_mem_map(uintnat size, int reserve_only)
+ {
+@@ -511,11 +512,18 @@
+ 
+ static void* map_fixed(void* mem, uintnat size, int prot)
+ {
++#ifdef __EMSCRIPTEN__
++  /* Wasm has no page protection; the reservation is already writable. */
++  (void) size;
++  (void) prot;
++  return mem;
++#else
+   if (mprotect(mem, size, prot) != 0) {
+     return 0;
+   } else {
+     return mem;
+   }
++#endif
+ }
+ 
+ #endif /* !__CYGWIN__ */
+--- a/runtime/caml/domain.h
++++ b/runtime/caml/domain.h
+@@ -24,7 +24,9 @@
+ #include "mlvalues.h"
+ #include "domain_state.h"
+ 
+-#ifdef ARCH_SIXTYFOUR
++#if defined(__EMSCRIPTEN__)
++#define Max_domains_def 1
++#elif defined(ARCH_SIXTYFOUR)
+ #define Max_domains_def 128
+ #else
+ #define Max_domains_def 16
+--- a/runtime/intern.c
++++ b/runtime/intern.c
+@@ -29,6 +29,9 @@
+ #include "caml/fail.h"
+ #include "caml/gc.h"
+ #include "caml/intext.h"
++
++/* A native build may put 63-bit int literals in its bytecode DATA section. */
++int caml_ato_load_bytecode_data = 0;
+ #include "caml/io.h"
+ #include "caml/memory.h"
+ #include "caml/memprof.h"
+@@ -552,6 +555,13 @@
+         v = Val_long(read32s(s));
+         break;
+       case CODE_INT64:
++#ifndef ARCH_SIXTYFOUR
++        if (caml_ato_load_bytecode_data) {
++          (void) read32u(s);
++          v = Val_long((int32_t) read32u(s));
++          break;
++        }
++#endif
+ #ifdef ARCH_SIXTYFOUR
+         v = Val_long((intnat) (read64u(s)));
+         break;
+--- a/runtime/startup_byt.c
++++ b/runtime/startup_byt.c
+@@ -47,6 +47,8 @@
+ #include "caml/instrtrace.h"
+ #include "caml/interp.h"
+ #include "caml/intext.h"
++
++extern int caml_ato_load_bytecode_data;
+ #include "caml/io.h"
+ #include "caml/memory.h"
+ #include "caml/minor_gc.h"
+@@ -551,12 +553,14 @@
+   caml_stat_free(shared_libs);
+   caml_stat_free(req_prims);
+   /* Load the globals */
++  caml_ato_load_bytecode_data = 1;
+   caml_seek_section(fd, &trail, "DATA");
+   chan = caml_open_descriptor_in(fd);
+   value global_data = caml_input_val(chan);
+   caml_modify_generational_global_root(&caml_global_data, global_data);
+   caml_close_channel(chan); /* this also closes fd */
+   caml_stat_free(trail.section);
++  caml_ato_load_bytecode_data = 0;
+   /* Initialize system libraries */
+   caml_sys_init(exe_name, argv + pos);
+   /* Load debugging info, if b>=2 */

@@ -1,0 +1,20 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/jfioasd/Flip/tar.gz/9b7e7b9446c0541d6a0a62be3c3a727e99d391fb",
+    "sha256": "ef05a6b9d0094af5c27573857f1c0c45bddf63ef089f64c2b1d768a2b9c00698",
+    "prefix": "Flip-9b7e7b9446c0541d6a0a62be3c3a727e99d391fb/"
+  },
+  "include": [
+    "flip.py"
+  ],
+  "entry": {
+    "script": "flip.py",
+    "argv": [
+      "{options}",
+      "{code}",
+      "{args}"
+    ]
+  },
+  "options": true,
+  "cwd": "/ATO/context"
+}

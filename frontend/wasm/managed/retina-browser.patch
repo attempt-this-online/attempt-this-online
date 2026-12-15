@@ -1,0 +1,28 @@
+--- a/Retina.cs
++++ b/Retina.cs
+@@ -10,7 +10,7 @@
+ {
+     class Retina
+     {
+-        static void Main(string[] args)
++        internal static void Main(string[] args)
+         {
+             if (args.Count() < 1)
+                 Console.WriteLine("Usage: ./Retina source.ret");
+@@ -28,14 +28,8 @@
+ 
+         private static string FetchInput()
+         {
+-            string input = "";
+-            if (Console.IsInputRedirected)
+-            {
+-                TextReader instrm = new StreamReader(Console.OpenStandardInput());
+-                input = instrm.ReadToEnd();
+-            }
+-
+-            return input;
++            using (var instrm = new StreamReader("/ATO/input"))
++                return instrm.ReadToEnd();
+         }
+ 
+         private static List<string> ReadSources(string[] args)

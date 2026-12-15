@@ -1,0 +1,19 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/jfioasd/minigolf/tar.gz/56abec6d7bcbdc6b3dd855f049fe7674ce788301",
+    "sha256": "460ba632841a3a12d86e50060ee2676f643a07fe3b5880bf693989a52ff716b6",
+    "prefix": "minigolf-56abec6d7bcbdc6b3dd855f049fe7674ce788301/"
+  },
+  "include": [
+    "minigolf.py"
+  ],
+  "entry": {
+    "script": "minigolf.py",
+    "argv": [
+      "{options}",
+      "{code}"
+    ]
+  },
+  "options": true,
+  "cwd": "/ATO/context"
+}

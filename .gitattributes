@@ -1,0 +1,35 @@
+# Embedded unified diffs retain whitespace in upstream context lines.
+frontend/wasm/**/*.patch -whitespace
+
+# Preserve exact formatting of upstream license and notice texts.
+frontend/wasm/clang/LICENSES.txt -whitespace
+frontend/wasm/cognate/toolchain-notices.txt -whitespace
+frontend/wasm/crystal/notices/llvm.txt -whitespace
+frontend/wasm/crystal/notices/pcre2/cmake/COPYING-CMAKE-SCRIPTS -whitespace
+frontend/wasm/crystal/notices/wasi-libc/LICENSE-APACHE-LLVM -whitespace
+frontend/wasm/crystal/notices/wasi-libc/tools/wasi-headers/LICENSE -whitespace
+frontend/wasm/fortran-probe/notices/LiveCodes-llvm-LICENSE.txt -whitespace
+frontend/wasm/fortran-probe/notices/WASI34-sdk-LICENSE.txt -whitespace
+frontend/wasm/fortran-probe/notices/WASI34-wasi-libc-LICENSE-APACHE-LLVM -whitespace
+frontend/wasm/fortran-probe/notices/WASI34-wasi-libc-tools-wasi-headers-LICENSE -whitespace
+frontend/wasm/fortran-probe/notices/emscripten-3.1.69-LICENSE.txt -whitespace
+frontend/wasm/fortran-probe/notices/gmp-6.3.0-COPYING.LESSERv3.txt -whitespace
+frontend/wasm/gcc/licenses/COPYING.LIB -whitespace
+frontend/wasm/gcc/licenses/COPYING.RUNTIME -whitespace
+frontend/wasm/gcc/licenses/COPYING3.LIB -whitespace
+frontend/wasm/gcc/licenses/PicoSHA2 -whitespace
+frontend/wasm/guile/emscripten-LICENSE.txt -whitespace
+frontend/wasm/jlang/emscripten-license.txt -whitespace
+frontend/wasm/nim/Emscripten-LICENSE.txt -whitespace
+frontend/wasm/perl/cpanel-json-xs-copying.txt -whitespace
+frontend/wasm/perl/devel-stacktrace-artistic2.txt -whitespace
+frontend/wasm/perl/emscripten-license.txt -whitespace
+frontend/wasm/perl/future-license.txt -whitespace
+frontend/wasm/rustlang/licenses/WASI-LIBC-APACHE-LLVM.txt -whitespace
+frontend/wasm/shell/emscripten-license.txt -whitespace
+frontend/wasm/special/licenses/MPL-2.0.txt -whitespace
+frontend/wasm/special/licenses/emscripten-LICENSE.txt -whitespace
+frontend/wasm/special/licenses/llvm-LICENSE.txt -whitespace
+frontend/wasm/swipl/licenses/emscripten-LICENSE.txt -whitespace
+frontend/wasm/swipl/licenses/llvm-LICENSE.txt -whitespace
+frontend/wasm/swipl/licenses/swipl-bundled-NOTICES.txt -whitespace

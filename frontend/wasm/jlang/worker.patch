@@ -1,0 +1,86 @@
+--- a/make2/build_jamalgam.sh
++++ b/make2/build_jamalgam.sh
+@@ -710 +710 @@
+-  CFLAGS="$common -m32 -D IMPORTGMPLIB -D CSTACKSIZE=1007616 -D CSTACKRESERVE=100000 -Wno-cast-function-type-mismatch -D TESTS "
++  CFLAGS="$common -I../../../../ato-gmp -m32 -D IMPORTGMPLIB -D CSTACKSIZE=1007616 -D CSTACKRESERVE=100000 -Wno-cast-function-type-mismatch "
+@@ -714,8 +714,7 @@
+-  LDFLAGS=" -L../../../../mpir/linux/wasm32 -lgmp \
+- -s WASM=1 -s ASSERTIONS=1 -s INITIAL_MEMORY=220MB -s TOTAL_MEMORY=600MB -s ALLOW_MEMORY_GROWTH=1 -s STACK_SIZE=984KB \
+- -s BINARYEN_EXTRA_PASSES="--pass-arg=max-func-params@80" -s EMULATE_FUNCTION_POINTER_CASTS=1 -s EXIT_RUNTIME=1 \
+- -s EXPORTED_FUNCTIONS='[\"_main\"]' \
+- -s EXPORTED_RUNTIME_METHODS='[\"cwrap\",\"ccall\", \"UTF8ToString\", \"lengthBytesUTF8\", \"stringToUTF8\"]' \
+- --embed-file ../../../../jlibrary/@/home/web_user/j --exclude-file *.dylib --exclude-file *.so --exclude-file *.dll \
+- --exclude-file *.exe --exclude-file jconsole* --exclude-file jamalgam* --exclude-file bin32 \
+- --embed-file ../../../../test/@/home/web_user/j/test "
++  LDFLAGS=" ../../../../ato-gmp/libgmp.a -O2 \
++ -sENVIRONMENT=worker -sMODULARIZE=1 -sEXPORT_NAME=createAtoJ -sDYNAMIC_EXECUTION=0 \
++ -sINITIAL_MEMORY=96MB -sMAXIMUM_MEMORY=256MB -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=984KB \
++ -sBINARYEN_EXTRA_PASSES=--pass-arg=max-func-params@80 -sEMULATE_FUNCTION_POINTER_CASTS=1 -sEXIT_RUNTIME=1 \
++ --embed-file ../../../../ato-jlibrary@/opt/j \
++ -sEXPORTED_RUNTIME_METHODS=FS,callMain \
++ -sINCOMING_MODULE_JS_API=locateFile,noInitialRun,noFSInit,onExit,thisProgram"
+--- a/make2/makefile-jamalgam
++++ b/make2/makefile-jamalgam
+@@ -11 +11 @@
+-ifneq (bsd,$(findstring bsd,$(jplatform64)))
++ifeq (,$(filter %bsd wasm/j32,$(jplatform64)))
+--- a/jsrc/jconsole.c
++++ b/jsrc/jconsole.c
+@@ -29,0 +30,4 @@
++
++#if defined(__wasm__)
++#undef READLINE
++#endif
+--- a/jsrc/jeload.c
++++ b/jsrc/jeload.c
+@@ -435,3 +435 @@
+-  char* homedir;
+-  if((homedir = getenv("HOME"))) strcat(input,homedir);
+-  strcat(input,"/j/bin");
++  strcat(input,"/opt/j/bin");
+--- a/jsrc/x15.c
++++ b/jsrc/x15.c
+@@ -1360,0 +1361,3 @@
++#if defined(__wasm__)
++F2(jtcd){F2PREFIP; ASSERT(0,EVNONCE);}  /* browser build has no C foreign-function interface */
++#else
+@@ -1384,0 +1388 @@
++#endif
+--- a/jsrc/xh.c
++++ b/jsrc/xh.c
+@@ -58,19 +57,0 @@
+-//don't yet know how to do this for wasmer target
+-#if HTML
+-EM_JS(char *, execHost, (const char* ptr), {
+-var cmd = Module.UTF8ToString(ptr);
+-//console.log('code is: \n-----\n' + cmd + '\n--------');
+-//catch errors and make sure we exit cleanly
+-try {
+-  var ret = eval(cmd) || " ";
+-} catch (e) {
+-  console.log(e);
+-  var ret = "error";
+-}
+-const byteCount = (Module.lengthBytesUTF8(ret) + 1);
+-const retPtr = Module._malloc(byteCount);
+-Module.stringToUTF8(ret, retPtr, byteCount);
+-return retPtr;
+-})
+-#endif
+-
+@@ -83 +64 @@
+-#if SY_WINCE || SY_WIN32 || defined(TARGET_IOS)
++#if SY_WINCE || SY_WIN32 || defined(TARGET_IOS) || defined(__wasm__)
+@@ -92,9 +72,0 @@
+-#if HTML
+- GATV0(t,LIT,n,1); s=CAV1(t);
+- MC(s,AV(w),n);
+- s[n]='\0';
+- char * ret = execHost(s);
+- //should this be unlinked?
+- unlink(s);
+- return cstr(ret);
+-#endif
+@@ -158 +130 @@
+-#if SY_WINCE || SY_WIN32 || defined(TARGET_IOS)
++#if SY_WINCE || SY_WIN32 || defined(TARGET_IOS) || defined(__wasm__)

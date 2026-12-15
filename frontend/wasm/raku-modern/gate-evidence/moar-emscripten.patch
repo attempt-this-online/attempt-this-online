@@ -1,0 +1,308 @@
+--- a/3rdparty/libtommath/bn_mp_set_double.c
++++ b/3rdparty/libtommath/bn_mp_set_double.c
+@@ -3,7 +3,7 @@
+ /* LibTomMath, multiple-precision integer library -- Tom St Denis */
+ /* SPDX-License-Identifier: Unlicense */
+ 
+-#if defined(__STDC_IEC_559__) || defined(__GCC_IEC_559) || defined(__x86_64__) || defined(_M_X64) || defined(_M_AMD64) || defined(__i386__) || defined(_M_X86) || defined(_M_IX86) || defined(__aarch64__) || defined(__arm__)
++#if defined(__STDC_IEC_559__) || defined(__GCC_IEC_559) || defined(__x86_64__) || defined(_M_X64) || defined(_M_AMD64) || defined(__i386__) || defined(_M_X86) || defined(_M_IX86) || defined(__wasm__) || defined(__aarch64__) || defined(__arm__)
+ mp_err mp_set_double(mp_int *a, double b)
+ {
+    uint64_t frac;
+--- a/3rdparty/libuv/include/uv/unix.h
++++ b/3rdparty/libuv/include/uv/unix.h
+@@ -66,7 +66,7 @@
+       defined(__MSYS__)   || \
+       defined(__HAIKU__)  || \
+       defined(__QNX__)    || \
+-      defined(__GNU__)
++      defined(__GNU__) || defined(__EMSCRIPTEN__)
+ # include "uv/posix.h"
+ #endif
+ 
+--- a/3rdparty/libuv/src/unix/core.c
++++ b/3rdparty/libuv/src/unix/core.c
+@@ -504,6 +504,9 @@
+ 
+ /* Open a socket in non-blocking close-on-exec mode, atomically if possible. */
+ int uv__socket(int domain, int type, int protocol) {
++#ifdef __EMSCRIPTEN__
++  return UV_ENOSYS;
++#endif
+   int sockfd;
+   int err;
+ 
+--- /dev/null
++++ b/3rdparty/libuv/src/unix/emscripten.c
+@@ -0,0 +1,10 @@
++/* Target-specific fallback functions for the single-threaded Worker gate. */
++#include "uv.h"
++#include "internal.h"
++
++int uv_cpu_info(uv_cpu_info_t** info, int* count) { return UV_ENOSYS; }
++int uv_exepath(char* buffer, size_t* size) { return UV_ENOSYS; }
++int uv_resident_set_memory(size_t* rss) { return UV_ENOSYS; }
++uint64_t uv_get_free_memory(void) { return 0; } /* libuv unknown sentinel */
++uint64_t uv_get_total_memory(void) { return 0; }
++uint64_t uv_get_constrained_memory(void) { return 0; }
+--- a/3rdparty/libuv/src/unix/getaddrinfo.c
++++ b/3rdparty/libuv/src/unix/getaddrinfo.c
+@@ -141,6 +141,9 @@
+                    const char* hostname,
+                    const char* service,
+                    const struct addrinfo* hints) {
++#ifdef __EMSCRIPTEN__
++  return UV_ENOSYS;
++#endif
+   char hostname_ascii[256];
+   size_t hostname_len;
+   size_t service_len;
+--- a/3rdparty/libuv/src/unix/process.c
++++ b/3rdparty/libuv/src/unix/process.c
+@@ -1076,6 +1076,9 @@
+ int uv_spawn2(uv_loop_t* loop,
+               uv_process_t* process,
+               const uv_process_options2_t* options) {
++#ifdef __EMSCRIPTEN__
++  return UV_ENOSYS;
++#endif
+ #if defined(__APPLE__) && (TARGET_OS_TV || TARGET_OS_WATCH)
+   /* fork is marked __WATCHOS_PROHIBITED __TVOS_PROHIBITED. */
+   return UV_ENOSYS;
+--- a/3rdparty/libuv/src/unix/thread.c
++++ b/3rdparty/libuv/src/unix/thread.c
+@@ -139,6 +139,9 @@
+                         const uv_thread_options_t* params,
+                         void (*entry)(void *arg),
+                         void *arg) {
++#ifdef __EMSCRIPTEN__
++  return UV_ENOSYS;
++#endif
+   int err;
+   pthread_attr_t* attr;
+   pthread_attr_t attr_storage;
+@@ -931,7 +934,11 @@
+   char namebuf[UV_PTHREAD_MAX_NAMELEN_NP];
+   strncpy(namebuf, name, sizeof(namebuf) - 1);
+   namebuf[sizeof(namebuf) - 1] = '\0';
++#ifdef __EMSCRIPTEN__
++  return UV_ENOSYS;
++#else
+   return UV__ERR(pthread_setname_np(pthread_self(), namebuf));
++#endif
+ }
+ #endif
+ 
+--- a/Configure.pl
++++ b/Configure.pl
+@@ -347,7 +347,12 @@
+     push @hllincludes, 'libtommath';
+ }
+ 
+-if ($args{'has-libffi'}) {
++if ($config{os} eq 'emscripten') {
++    $config{nativecall_backend} = 'emscripten';
++    $config{moar_cincludes} .= ' -I3rdparty/dyncall/dynload -I3rdparty/dyncall/dyncall -I3rdparty/dyncall/dyncallback';
++    $defaults{-thirdparty}->{$_} = undef for qw(dc dcb dl);
++}
++elsif ($args{'has-libffi'}) {
+     $config{nativecall_backend} = 'libffi';
+     unshift @{$config{usrlibs}}, 'ffi';
+     push @{$config{defs}}, 'HAVE_LIBFFI';
+@@ -961,7 +966,10 @@
+     my $crossconf = "--build=$build --host=$host";
+ 
+     for (\$build, \$host) {
+-        if ($$_ =~ /-(\w+)-\w+$/) {
++        if ($$_ eq 'wasm32-unknown-emscripten') {
++            $$_ = 'emscripten';
++        }
++        elsif ($$_ =~ /-(\w+)-\w+$/) {
+             $$_ = $1;
+             if (!exists $::SYSTEMS{$1}) {
+                 softfail("unknown OS '$1'");
+--- a/build/Makefile.in
++++ b/build/Makefile.in
+@@ -486,6 +486,13 @@
+           3rdparty/libuv/src/unix/tty@obj@ \
+           3rdparty/libuv/src/unix/udp@obj@
+ 
++UV_EMSCRIPTEN = $(UV_UNIX) \
++          3rdparty/libuv/src/unix/posix-poll@obj@ \
++          3rdparty/libuv/src/unix/posix-hrtime@obj@ \
++          3rdparty/libuv/src/unix/no-fsevents@obj@ \
++          3rdparty/libuv/src/unix/no-proctitle@obj@ \
++          3rdparty/libuv/src/unix/emscripten@obj@
++
+ UV_LINUX = 3rdparty/libuv/src/unix/linux@obj@ \
+            3rdparty/libuv/src/unix/procfs-exepath@obj@ \
+            3rdparty/libuv/src/unix/proctitle@obj@ \
+@@ -621,6 +628,11 @@
+ 
+ libuv: @uvlib@
+ 
++# Chromium rejects the large number of Wasm locals emitted at -O0 for the interpreter.
++ifeq (@os@,emscripten)
++src/core/interp@obj@: CFLAGS += -O1
++endif
++
+ $(MAIN_OBJECTS) $(OBJECTS): $(HEADERS)
+ 
+ @zmij_object@:
+--- a/build/setup.pm
++++ b/build/setup.pm
+@@ -610,6 +610,12 @@
+ 
+ our %SYSTEMS = (
+     posix       => [ qw( posix posix cc ),    { %OS_POSIX } ],
++    emscripten  => [ qw( posix gnu clang ), {
++        %OS_POSIX,
++        exe => '.js',
++        syslibs => [ qw( m ) ],
++        -thirdparty => { uv => { %TP_UVDUMMY, objects => '$(UV_EMSCRIPTEN)' } },
++    } ],
+     linux       => [ qw( posix gnu   gcc ),   { %OS_LINUX } ],
+     aix         => [ qw( posix gnu   gcc ),   { %OS_AIX } ],
+     darwin      => [ qw( posix darwin clang ), { %OS_DARWIN } ],
+--- a/src/core/dll.c
++++ b/src/core/dll.c
+@@ -1,6 +1,9 @@
+ #include "moar.h"
+ 
+ int MVM_dll_load(MVMThreadContext *tc, MVMString *name, MVMString *path) {
++#ifdef __EMSCRIPTEN__
++    MVM_exception_throw_adhoc(tc, "Dynamic library loading is unsupported in the browser VM gate");
++#endif
+     char *cpath;
+     DLLib *lib;
+ 
+--- a/src/core/nativecall.c
++++ b/src/core/nativecall.c
+@@ -568,6 +568,9 @@
+ /* Builds up a native call site out of the supplied arguments. */
+ MVMint8 MVM_nativecall_build(MVMThreadContext *tc, MVMObject *site, MVMString *lib,
+         MVMString *sym, MVMString *conv, MVMObject *in_arg_info, MVMObject *ret_info) {
++#ifdef __EMSCRIPTEN__
++    MVM_exception_throw_adhoc(tc, "NativeCall is unsupported in the browser VM gate");
++#endif
+     char *lib_name = MVM_string_utf8_c8_encode_C_string(tc, lib);
+     char *sym_name = MVM_string_utf8_c8_encode_C_string(tc, sym);
+     MVMint8  keep_sym_name = 0;
+@@ -803,6 +806,9 @@
+ }
+ 
+ MVMObject * MVM_nativecall_global(MVMThreadContext *tc, MVMString *lib, MVMString *sym, MVMObject *target_spec, MVMObject *target_type) {
++#ifdef __EMSCRIPTEN__
++    MVM_exception_throw_adhoc(tc, "NativeCall is unsupported in the browser VM gate");
++#endif
+     char *lib_name = MVM_string_utf8_c8_encode_C_string(tc, lib);
+     char *sym_name = MVM_string_utf8_c8_encode_C_string(tc, sym);
+     DLLib *lib_handle;
+--- /dev/null
++++ b/src/core/nativecall_emscripten.c
+@@ -0,0 +1,22 @@
++#include "moar.h"
++
++MVMint16 MVM_nativecall_get_calling_convention(MVMThreadContext *tc, MVMString *name) {
++    MVM_exception_throw_adhoc(tc, "NativeCall is unsupported in the browser VM gate");
++}
++
++MVMObject * MVM_nativecall_invoke(MVMThreadContext *tc, MVMObject *res_type,
++        MVMObject *site, MVMObject *args) {
++    MVM_exception_throw_adhoc(tc, "NativeCall is unsupported in the browser VM gate");
++}
++
++void MVM_nativecall_dispatch(MVMThreadContext *tc, MVMObject *res_type,
++        MVMObject *site, MVMArgs args) {
++    MVM_exception_throw_adhoc(tc, "NativeCall is unsupported in the browser VM gate");
++}
++
++DLLib *dlLoadLibrary(const char *path) { return NULL; }
++void dlFreeLibrary(DLLib *lib) {
++    if (lib)
++        MVM_panic(1, "Dynamic libraries are unsupported in the browser VM gate");
++}
++void *dlFindSymbol(DLLib *lib, const char *name) { return NULL; }
+--- a/src/core/threads.c
++++ b/src/core/threads.c
+@@ -122,6 +122,9 @@
+ 
+ /* Begins execution of a thread. */
+ void MVM_thread_run(MVMThreadContext *tc, MVMObject *thread_obj) {
++#ifdef __EMSCRIPTEN__
++    MVM_exception_throw_adhoc(tc, "Thread startup is unsupported in the browser VM gate");
++#endif
+     MVMThread *child = (MVMThread *)thread_obj;
+     int status, added;
+     ThreadStart *ts;
+--- a/src/io/eventloop.c
++++ b/src/io/eventloop.c
+@@ -97,6 +97,9 @@
+ /* Sees if we have an event loop processing thread set up already, and
+  * sets it up if not. */
+ void MVM_io_eventloop_start(MVMThreadContext *tc) {
++#ifdef __EMSCRIPTEN__
++    MVM_exception_throw_adhoc(tc, "Asynchronous I/O is unsupported in the browser VM gate");
++#endif
+     MVMInstance *instance = tc->instance;
+     MVMObject *loop_runner;
+     unsigned int interval_id;
+--- a/src/io/syncsocket.c
++++ b/src/io/syncsocket.c
+@@ -558,6 +558,9 @@
+ }
+ 
+ MVMObject * MVM_io_socket_create(MVMThreadContext *tc, MVMint64 listen) {
++#ifdef __EMSCRIPTEN__
++    MVM_exception_throw_adhoc(tc, "Sockets are unsupported in the browser VM gate");
++#endif
+     MVMOSHandle         * const result = (MVMOSHandle *)MVM_repr_alloc_init(tc, tc->instance->boot_types.BOOTIO);
+     MVMIOSyncSocketData * const data   = MVM_calloc(1, sizeof(MVMIOSyncSocketData));
+     result->body.ops  = &op_table;
+--- a/src/main.c
++++ b/src/main.c
+@@ -278,6 +278,13 @@
+         return EXIT_FAILURE;
+     }
+ 
++#ifdef __EMSCRIPTEN__
++    if (debugserverport > 0) {
++        fputs("ERROR: Debugger sockets are unsupported in the browser VM gate\n", stderr);
++        return EXIT_FAILURE;
++    }
++#endif
++
+     instance   = MVM_vm_create_instance();
+     input_file = argv[argi++];
+ 
+--- a/src/platform/posix/fork.c
++++ b/src/platform/posix/fork.c
+@@ -2,9 +2,17 @@
+ #include <unistd.h>
+ 
+ MVMint64 MVM_platform_supports_fork(MVMThreadContext *tc) {
++#ifdef __EMSCRIPTEN__
++    return 0;
++#else
+     return 1;
++#endif
+ }
+ 
+ MVMint64 MVM_platform_fork(MVMThreadContext *tc) {
++#ifdef __EMSCRIPTEN__
++    MVM_exception_throw_adhoc(tc, "Fork is unsupported in the browser VM gate");
++#else
+     return fork();
++#endif
+ }
+--- a/src/platform/sys.c
++++ b/src/platform/sys.c
+@@ -2,7 +2,7 @@
+ #include "platform/sys.h"
+ 
+ MVMint64 MVM_platform_cpu_count(void) {
+-    int            count;
++    int            count = 0;
+     uv_cpu_info_t *info;
+     int            e;
+ 

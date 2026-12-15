@@ -1,0 +1,9 @@
+Rakudo official archive: https://rakudo.org/dl/rakudo/rakudo-2026.11.tar.gz
+size: 8826591
+sha256: 02f71c340e943163de524ed4ea3c872143ca03a907a11326d54f2d150789ab43
+Rakudo tag object: 7e21f450888da3d8a9ed67bc7387dc390a2a5a87
+Rakudo tag target: cf806368ad0bc63ea56f8c44e90c5112c9b3c794
+Commit codeload archive SHA-256: ff69f9e841e1dfacdef4ab3d2af79fbd6755132582bfa8d0fe6a217ef3c6bd05
+Checked all 537 codeload files under src/, tools/ and lib/: release members byte-identical.
+Unchanged linked src/vm/moar/ops/perl6_ops.c SHA-256: 71304bfa83d5fa35613240055fb162b6883bbaec43b2a7d7aed9c3ba09e8ed99
+Matching NQP and MoarVM: see ../nqp-evidence/provenance.txt and ../gate-evidence/build.sh.

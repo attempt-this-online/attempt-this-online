@@ -1,0 +1,9 @@
+GNU C++ frontend and GCC target headers: see C-LICENSES.txt, GCC source archive,
+cc1-output.patch, C-lock.json and build-cc1plus.sh alongside this file. The GCC,
+WABT, GMP, MPFR, MPC, Emscripten and LLD notices and source archives from the C
+port also apply here. The C port notice's exclusion of the C++ standard library
+applies to that C port only. This C++ worker bundles the libc++ headers, libc++.a
+and libc++abi.a from the same locked @live-codes/clang-wasm 0.3.0 WASI sysroot.
+These are LLVM project components licensed under Apache-2.0 WITH LLVM-exception;
+see the accompanying LLVM license in LLD-SYSROOT-LICENSES.txt and the upstream
+package and LLVM revision recorded there. No Clang frontend is used.

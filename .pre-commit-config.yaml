@@ -4,9 +4,18 @@ repos:
 - repo: https://github.com/pre-commit/pre-commit-hooks
   rev: v6.0.0
   hooks:
+  # Unified diffs and imported licence text must retain their original bytes.
   - id: trailing-whitespace
     args: [--markdown-linebreak-ext=md]
+    exclude: &wasm_preserved >-
+      (?ix)^frontend/wasm/(?:
+        .*\.patch
+        | .*/(?:licenses|notices)/.*
+        | .*/[^/]*(?:licen[cs]e|copying|notice|artistic2)[^/]*\.txt
+        | powershell/BrowserPlatformPatch\.csproj
+      )$
   - id: end-of-file-fixer
+    exclude: *wasm_preserved
 - repo: https://github.com/attempt-this-online/pre-commit-hooks
   rev: v0.2.0
   hooks:

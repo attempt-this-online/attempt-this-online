@@ -1,0 +1,20 @@
+--- a/compiler/cgen.nim
++++ b/compiler/cgen.nim
+@@ -1605,10 +1605,16 @@
+     NimMainBody = NimMainInner & NimMainProc
+ 
+     PosixCMain =
++      "##if defined(__wasi__) || defined(__EMSCRIPTEN__)$N" &
++      "extern char **environ;$N" &
++      "int main(int argc, char** args) {$N" &
++        "\tgEnv = environ;$N" &
++      "##else$N" &
+       "int main(int argc, char** args, char** env) {$N" &
++        "\tgEnv = env;$N" &
++      "##endif$N" &
+         "\tcmdLine = args;$N" &
+         "\tcmdCount = argc;$N" &
+-        "\tgEnv = env;$N" &
+         MainProcsWithResult &
+       "}$N$N"
+ 

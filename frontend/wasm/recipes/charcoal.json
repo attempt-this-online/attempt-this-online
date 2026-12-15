@@ -1,0 +1,46 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/somebody1234/Charcoal/tar.gz/9d13b5f1c2fed1c9854b403094a53829456232d1",
+    "sha256": "0a0c014b630cf3266b22e753e7b6aaae21cf719a4b60166fc9996d4a4f4a5837",
+    "prefix": "Charcoal-9d13b5f1c2fed1c9854b403094a53829456232d1/"
+  },
+  "include": [
+    "ansiterm.py",
+    "astprocessor.py",
+    "charactertransformers.py",
+    "charcoal.py",
+    "charcoaltoken.py",
+    "codepage.py",
+    "compression.py",
+    "direction.py",
+    "directiondictionaries.py",
+    "extras.py",
+    "interpreterprocessor.py",
+    "stringifierprocessor.py",
+    "unicodegrammars.py",
+    "verbosegrammars.py",
+    "verbosifierprocessor.py",
+    "wolfram.py",
+    "LICENSE"
+  ],
+  "entry": {
+    "script": "charcoal.py",
+    "argv": [
+      "--rawinputfile",
+      "/ATO/input",
+      "{options}",
+      "{code}",
+      "{args}"
+    ]
+  },
+  "packages": [
+    "regex",
+    "brotli",
+    "lzma"
+  ],
+  "options": true,
+  "cwd": "/ATO/context",
+  "shims": [
+    "readline"
+  ]
+}

@@ -1,115 +1,126 @@
-import * as msgpack from '@msgpack/msgpack';
+import registry from './wasm-runtimes.generated.json';
+import { startChapel, chapelAdmission } from '../wasm/chapel-private/host.mjs';
 
-const BASE_URL = process.env.NEXT_PUBLIC_ATO_BASE_URL || '';
-const CLOSE_NORMAL = 1000;
+export { chapelAdmission };
 
-interface RunAPIResponseDone {
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
+interface Runtime {
+  worker: string;
+  options: boolean;
+  recipe?: object;
+  requiresIsolation?: boolean;
+}
+
+const runtimes: Readonly<Record<string, Runtime>> = registry;
+
+export function runtimeFor(language: string): Runtime | undefined {
+  return Object.prototype.hasOwnProperty.call(runtimes, language) ? runtimes[language] : undefined;
+}
+
+interface RunDone {
   stdout_truncated: boolean;
   stderr_truncated: boolean;
-  status_type: 'exited' | 'killed' | 'core_dumped' | 'unknown';
+  status_type: 'exited' | 'stopped';
   status_value: number;
   timed_out: boolean;
-  real: number;
-  kernel: number;
-  user: number;
-  max_mem: number;
-  waits: number;
-  preemptions: number;
-  major_page_faults: number;
-  minor_page_faults: number;
-  input_ops: number;
-  output_ops: number;
+  elapsedMs: number;
 }
 
-type RunAPIResponse
-  = { Done: RunAPIResponseDone }
-  | { Stdout: Uint8Array }
-  | { Stderr: Uint8Array };
-
+export type RunAPIResponse = { Done: RunDone } | { Stdout: Uint8Array } | { Stderr: Uint8Array };
 type APIMessages = Promise<[RunAPIResponse, APIMessages | null]>;
 
-function handleAPIConnection(ws: WebSocket): APIMessages {
-  let resolve: (value: [RunAPIResponse, APIMessages | null]) => void;
-  let reject: (reason: any) => void;
-  const newP = () => new Promise<[RunAPIResponse, APIMessages | null]>((resolve1, reject1) => {
-    resolve = resolve1;
-    reject = reject1;
-  });
-  const p = newP();
-  ws.onmessage = async message => {
-    try {
-      const response = await msgpack.decodeAsync(message.data.stream()) as RunAPIResponse;
-      if ('Done' in response) {
-        ws.close(CLOSE_NORMAL);
-        resolve([response, null]);
-      } else {
-        resolve([response, newP()]);
-      }
-    } catch (e) {
-      reject(e);
-    }
-  };
-  // setup error handling
-  ws.onerror = e => { console.error('websocket error:', e); };
-  ws.onclose = e => {
-    if (e.code !== CLOSE_NORMAL) {
-      const msg = `websocket connection unexpectedly closed with code ${e.code}:\n${e.reason}`;
-      reject(msg);
-    }
-  };
-  return p;
+interface RunRequest {
+  language: string;
+  input: Uint8Array;
+  code: Uint8Array;
+  options: string[];
+  programArguments: string[];
+  timeout: number;
 }
 
-async function runWs({
-  language,
-  input,
-  code,
-  options,
-  programArguments,
-  timeout,
-  customRunner,
-}: {
-  language: string,
-  input: Uint8Array,
-  code: Uint8Array,
-  options: string[],
-  programArguments: string[],
-  timeout: number,
-  customRunner: Uint8Array | null,
-}): Promise<[() => void, APIMessages]> {
-  const url = new URL(`${BASE_URL}/api/v1/ws/execute`, document.baseURI);
-  if (url.protocol === 'http:') {
-    url.protocol = 'ws:';
-  } else if (url.protocol === 'https:') {
-    url.protocol = 'wss:';
-  } else {
-    throw new Error(`invalid URL protocol: ${url}`);
+export function runLocal(request: RunRequest, retryChapel = false): [() => void, APIMessages] {
+  const runtime = runtimeFor(request.language);
+  if (!runtime) throw new Error('No browser runtime for this language');
+  if (runtime.requiresIsolation && !crossOriginIsolated) throw new Error('This runtime requires a cross-origin-isolated page');
+  if (request.options.length && !runtime.options) throw new Error('Interpreter options are not supported yet');
+  if ([...request.options, ...request.programArguments].some(arg => arg.includes('\0'))) throw new Error('Arguments cannot contain NUL bytes');
+  const started = performance.now();
+  const deadline = started + request.timeout * 1000;
+  const chapel = request.language === 'chapel';
+  if (chapel !== (runtime.worker === 'chapel-private')
+    || (chapel && (!runtime.requiresIsolation || runtime.options || runtime.recipe))) {
+    throw new Error('Invalid Chapel runtime registration');
   }
-  const ws = new WebSocket(url);
-  const handler = handleAPIConnection(ws);
-  // wait for connection
-  await new Promise(resolve => {
-    ws.onopen = () => resolve(ws);
-  });
+  let worker: Worker | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let settled = false;
+  let resolve!: (value: [RunAPIResponse, APIMessages | null]) => void;
+  const next = (): APIMessages => new Promise(ok => { resolve = ok; });
+  const first = next();
 
-  ws.send(msgpack.encode({
-    language,
-    code,
-    input,
-    options,
-    arguments: programArguments,
-    timeout,
-    custom_runner: customRunner,
-  }));
-
-  function kill() {
-    ws.send(msgpack.encode('Kill'));
+  function finish(type: RunDone['status_type'], code: number, timedOut = false, truncation = [false, false]) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    worker?.terminate();
+    resolve([{ Done: {
+      status_type: type,
+      status_value: code,
+      timed_out: timedOut,
+      elapsedMs: performance.now() - started,
+      stdout_truncated: truncation[0],
+      stderr_truncated: truncation[1],
+    } }, null]);
   }
 
-  return [kill, handler];
+  function emit(message: RunAPIResponse) {
+    if (settled) return;
+    const previous = resolve;
+    previous([message, next()]);
+  }
+
+  function fail(message: string) {
+    emit({ Stderr: new TextEncoder().encode(`${message}\n`) });
+    finish('exited', 1);
+  }
+
+  function receive(data: any) {
+    // A queued message can beat a delayed timer when the editor was busy.
+    if (!chapel && performance.now() >= deadline) return finish('stopped', 0, true);
+    switch (data.type) {
+      case 'stdout': emit({ Stdout: data.bytes }); break;
+      case 'stderr': emit({ Stderr: data.bytes }); break;
+      case 'done': finish('exited', data.code, false, data.truncated); break;
+      case 'error': fail(data.message); break;
+      default: fail('Unexpected browser runtime response');
+    }
+  }
+
+  if (chapel) {
+    const stop = startChapel({
+      request,
+      base: new URL(`${basePath}/`, location.origin),
+      deadline,
+      retry: retryChapel,
+      onMessage: receive,
+      onError: fail,
+      onTimeout: () => finish('stopped', 0, true),
+      onStop: () => finish('stopped', 0),
+    });
+    return [stop, first];
+  }
+
+  worker = new Worker(`${basePath}/wasm/${runtime.worker}.js`);
+  timer = setTimeout(() => finish('stopped', 0, true), Math.max(0, deadline - performance.now()));
+  worker.onmessage = ({ data }) => receive(data);
+  worker.onerror = event => { event.preventDefault(); fail(event.message || 'Could not load browser runtime'); };
+  worker.onmessageerror = () => fail('Could not decode browser runtime response');
+  try { worker.postMessage({ ...request, recipe: runtime.recipe }); } catch { fail('Could not send request to browser runtime'); }
+  return [() => finish('stopped', 0), first];
 }
 
-interface MetadataItem {
+export interface MetadataItem {
   name: string;
   image: string;
   version: string;
@@ -119,15 +130,8 @@ interface MetadataItem {
   hello_world?: any;
 }
 
-async function getMetadata() {
-  const response = await fetch('/languages.json', { method: 'GET' });
-  if (!response.ok || !response.body) {
-    throw new Error(await response.text());
-  }
+export async function getMetadata() {
+  const response = await fetch(`${basePath}/languages.json`);
+  if (!response.ok) throw new Error(`Could not load language catalog (${response.status})`);
   return await response.json() as Record<string, MetadataItem>;
 }
-
-export {
-  BASE_URL, getMetadata, runWs,
-};
-export type { RunAPIResponse, MetadataItem };

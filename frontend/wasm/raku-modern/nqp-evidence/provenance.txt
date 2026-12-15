@@ -1,0 +1,15 @@
+MoarVM official archive: https://moarvm.org/releases/MoarVM-2026.11.tar.gz
+size: 8811141
+sha256: 75d3ebf889351294fab7222ad4eb966c74cefbef4cbe0073e397083394a663d4
+NQP official archive: https://github.com/Raku/nqp/releases/download/2026.11/nqp-2026.11.tar.gz
+size: 9548821
+sha256: a40d60b0062925e6e09d4fed219dafb2b9d23df22052a445a61790aa0bdbaad5
+NQP tag object: 52f65d5d8492082fed2eeb64d79cb3368eeed5dd
+NQP tag target: 393c158b669f1a66460480d722da30b205b892ab
+Commit codeload archive SHA-256: 17bd2df9f23c5a8b996722f349a67dd348bfc5456cf825e1ccf73724f24a4fde
+Checked all 527 codeload files under src/, tools/, docs/ and t/: release members byte-identical.
+Bundled nqp-configure gitlink: d1437267bac250ee59cdb0073cf545628dbedcd1
+Native host compiler: GCC 14.2.0 (Debian 14.2.0-19)
+Disk free before starting: 17236623360 bytes; lowest sampled before wasm cleanup: 17127440384 bytes.
+After wasm cleanup, monitor peak allocated 82975232 bytes, minimum free 17131110400 bytes at receipt.
+Highest separately observed before wasm tree cleanup: 101554688 bytes allocated; before NQP stage2: 101164544.

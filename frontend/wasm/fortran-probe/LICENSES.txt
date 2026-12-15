@@ -1,0 +1,45 @@
+GNU Fortran browser profile — experimental/local only; not for redistribution.
+
+The original catalog uses GCC 11 on Linux. Browser f951 is the GCC 17
+experimental wasm32 fork feedab1e/gcc-wasm at
+762c13c12af93bc43d934c0111e4df4c82418bd2, built with Debian Emscripten
+3.1.69+dfsg-3. It includes GCC's bundled libraries and statically linked
+GMP 6.3.0, MPFR 4.2.1 and MPC 1.3.1. GCC is GPL-3.0-or-later; see exact
+file notices for its component libraries and the math libraries' GPL/LGPL
+options and obligations. The Emscripten Debian copyright and GCC notices
+are under notices/GCC-host-*.txt; the exact upstream Emscripten, musl and
+math library texts are in notices/ too. The runtime exception is not a grant
+covering redistribution of the compiler executable.
+
+libgfortran.a is a reduced archive from that same GCC source. libgfortran's
+GPL-3.0-or-later grant contains the GCC Runtime Library Exception 3.1;
+see notices/GCC-host-COPYING3.txt and GCC-host-COPYING.RUNTIME.txt. ATO
+modified gcc/config/wasm/wasm-asm.cc (output stream restore and 32-bit host
+label formatting; ../gcc/cc1-output.patch), libgfortran/io/unix.c (WASI
+scratch-file entropy), and libgfortran/runtime/backtrace.c (unavailable
+backtrace diagnostic; wasi.patch) for this preview (2026-12-05 receipt).
+The exception does not waive the source obligations for libgfortran itself.
+
+wat2wasm.wasm.gz: feedab1e/wabt at 651c9ffbce3d0525d2d1324fab79160e5fcf8173
+(Apache-2.0) with PicoSHA2 (MIT) from 27fcf6979298949e8a462e16d09a0351c18fcaf2;
+see notices/GCC-host-LICENSE.txt and GCC-host-PicoSHA2.txt. This tool is
+built with WASI SDK 34.0 (WASI libc and LLVM C++ runtime notices follow).
+
+crt1-command.o.gz, libc.a.gz, libm.a.gz and libsignal.a.gz are from the
+wasm32-wasip1 sysroot in WASI SDK 34.0; libsignal.a is the unmodified
+libwasi-emulated-signal.a, renamed. wasi-libc is 2e6fb9d8ee0c. It includes
+musl-derived code and cloudlibc; see notices/WASI34-wasi-libc-* and the
+embedded per-file notices in the pinned source. builtins.a.gz is the same
+SDK's compiler-rt libclang_rt.builtins.a for wasm32-unknown-wasip1, renamed;
+see notices/WASI34-compiler-rt-LICENSE.txt. SDK build controls, exact LLVM
+and wasi-libc revisions, and the original SDK artifact hash are in lock.json.
+
+lld.wasm.gz is the unchanged wasm-ld from @live-codes/clang-wasm 0.3.0
+(LLVM 22.1.8); see notices/LiveCodes-* for notices carried from the package
+and pinned LLVM/LLD tree. Only this linker is present; its SDK 33 sysroot,
+clang.wasm, memfs, JavaScript and Objective-C assets are not in this profile.
+
+ATO's stage/rebuild scripts and browser workers are from Attempt This Online
+under AGPLv3; see LICENCE.txt in the optional source archive. See README.md
+for the scope, how to build the adjacent source rehearsal archive, exact
+pins and publication gates. The source archive is not release clearance.

@@ -1,0 +1,119 @@
+{
+  "prebuilt": {
+    "builtins.a.gz": "2eac18957f1e9976b4265f85c10e85d60f7a9a3250dffb9bc66065292a89d4f4",
+    "crt1-command.o.gz": "ea3f9d37a7a8ea8c650ffd46aa742cb8f09ffc285158b74af196b4e1a9d562f9",
+    "f951.js.gz": "41e205fbdededd0ecc5d759804be7518065c2453ddbb93cbdd9de0f23c754bd9",
+    "f951.wasm.gz": "0fd904ff89074ac9f917f37d7b2ccc8158de6b62dcac1628f1dc20d871d368a5",
+    "libc.a.gz": "0352aa112482f03043160553814a4f175881d5c55dfe95e6c0bdc252ab7f9751",
+    "libgfortran.a.gz": "5c44a65a21e856ca1034a3a25a5cacf5a3dda7dc16b113f3866d39d48872d367",
+    "libm.a.gz": "2d14902d807279eebb6d8ed21d84bbfcf48641dae0b284f57b83e16475b9e3bd",
+    "libsignal.a.gz": "6e18b8d2f09b2f9092d6bae2d007d67d9323d2859912e37ee4cee4365d1f392f",
+    "lld.wasm.gz": "f842a9b5df3c6d326f0260bfd313c11c2e22bc8b8ae0387deede9a4af55779cd",
+    "wat2wasm.wasm.gz": "fa78cfa1f3005de96e0aea29a2088875751a92435bf2537ae5939d7416d01818"
+  },
+  "site": {
+    "lld.wasm": "14f08c475b24ef45313cab7a086693525955c2c000b833faaaf48ad35b2521f8",
+    "libc.a": "a9aff53312240258085fd94da05e18545f4c98b2f6a91ce4985b519eb8159fb9",
+    "crt1-command.o": "5c915e8a62ed0175d59e90514b208ae4ee7094ba57e1eb8019433bd41c1d3361",
+    "builtins.a": "258840a0ce51e4b9f16a518ce2fe80d4a960bf7f31762d2e743fd6a43063197e",
+    "libsignal.a": "becc35b856608fb9282d94c70166796e4d7b21e4e1057e625725306e765eb035",
+    "f951.wasm": "c18f63fabdc909afa8c6687f59e83023c514a7a5faf1f3335d0855030373f5ec",
+    "f951.js": "dba28ce50a7124d78c2dc1087f3a55c9b583a46af3b8470bb3d2fefb425fa576",
+    "wat2wasm.wasm": "3e4e96219ebf59c57eb841078d367473b32644922b39d6940dd25244990a8c7d",
+    "wasi-host.js": "558a38408881c1b9431a6d34da17c3c0406f338c16ffcf238d28ca9964b84a90",
+    "libgfortran.a": "6eddc57eb6e8ecf8b08b05fa15a507134af2f75aa6e9293733b2e97c6dafa84b",
+    "libm.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+  },
+  "source": {
+    "emscripten_3.1.69+dfsg-3.debian.tar.xz": {
+      "url": "https://deb.debian.org/debian/pool/main/e/emscripten/emscripten_3.1.69+dfsg-3.debian.tar.xz",
+      "sha256": "460087dbab2fd0ae7452e78da3a9b2be25021c5d02b2715f350431351b49ff37"
+    },
+    "emscripten_3.1.69+dfsg-3.dsc": {
+      "url": "https://deb.debian.org/debian/pool/main/e/emscripten/emscripten_3.1.69+dfsg-3.dsc",
+      "sha256": "e73e46faab3524b399acc622d305b38ee271efb111c55e2b0ba6053a71c1776f"
+    },
+    "emscripten_3.1.69+dfsg.orig-Xtypes.tar.xz": {
+      "url": "https://deb.debian.org/debian/pool/main/e/emscripten/emscripten_3.1.69+dfsg.orig-Xtypes.tar.xz",
+      "sha256": "274d9ff5686f7e28fd00873fe04202f07fb8f5c950c978842f9e43c35d9baf03"
+    },
+    "emscripten_3.1.69+dfsg.orig.tar.xz": {
+      "url": "https://deb.debian.org/debian/pool/main/e/emscripten/emscripten_3.1.69+dfsg.orig.tar.xz",
+      "sha256": "394804c47d38ca3f1fa37b0b12beba60c2b03e6d7d3140a4e658b6dc6fee4481"
+    },
+    "gcc-wasm.tar.gz": {
+      "url": "https://codeload.github.com/feedab1e/gcc-wasm/tar.gz/762c13c12af93bc43d934c0111e4df4c82418bd2",
+      "sha256": "512922f454cd23738b92767033a284ff5a67b373ddf6c66466b1dc54e1dd33de"
+    },
+    "gmp-6.3.0.tar.xz": {
+      "url": "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz",
+      "sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
+    },
+    "mpc-1.3.1.tar.gz": {
+      "url": "https://ftp.gnu.org/gnu/mpc/mpc-1.3.1.tar.gz",
+      "sha256": "ab642492f5cf882b74aa0cb730cd410a81edcdbec895183ce930e706c1c759b8"
+    },
+    "mpfr-4.2.1.tar.xz": {
+      "url": "https://ftp.gnu.org/gnu/mpfr/mpfr-4.2.1.tar.xz",
+      "sha256": "277807353a6726978996945af13e52829e3abd7a9a5b7fb2793894e18f1fcbb2"
+    },
+    "picosha2.h": {
+      "url": "https://raw.githubusercontent.com/okdshin/PicoSHA2/27fcf6979298949e8a462e16d09a0351c18fcaf2/picosha2.h",
+      "sha256": "8f183eaae529cd9d6a3d4843c7559e2a3e3d68b6caaa223e7c24c3c899b3d988"
+    },
+    "wabt.tar.gz": {
+      "url": "https://codeload.github.com/feedab1e/wabt/tar.gz/651c9ffbce3d0525d2d1324fab79160e5fcf8173",
+      "sha256": "af9a6aeb8962dfcfc0ace0966653777081d751abe928490b79d4a44c71064230"
+    },
+    "wasi-sdk-5a0bf653a1a06e1c18867567c5937006d3394a69.tar.gz": {
+      "url": "https://codeload.github.com/WebAssembly/wasi-sdk/tar.gz/5a0bf653a1a06e1c18867567c5937006d3394a69",
+      "sha256": "172899bfe69bd163229091fc463dda25b6788fb068a9d0555e39d56866922c9b"
+    },
+    "config-f992bcc08219edb283d2ab31dd3871a4a0e8220e.tar.gz": {
+      "url": "https://codeload.github.com/chipp/gnu-config/tar.gz/f992bcc08219edb283d2ab31dd3871a4a0e8220e",
+      "sha256": "b04d53821f41663e758fbdfd79bafdd61fb75ffe98c38d95b3ca8fb160ff3cdd"
+    },
+    "wasi-libc-2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13.tar.gz": {
+      "url": "https://codeload.github.com/WebAssembly/wasi-libc/tar.gz/2e6fb9d8ee0c",
+      "sha256": "53862d600b56f674e3b019cefa598ab34e64454d4c925cfd3106f3cd12f3094d"
+    }
+  },
+  "shared": {
+    "frontend/public/wasm/fortran-wasi.js": "34504efcebae83d8d6d0f641b307b437428b8f4cd41165c67bb10f01b10986a5",
+    "frontend/public/wasm/wasi-host.js": "558a38408881c1b9431a6d34da17c3c0406f338c16ffcf238d28ca9964b84a90"
+  },
+  "origins": {
+    "wasi_sdk": {
+      "release": "34.0",
+      "commit": "5a0bf653a1a06e1c18867567c5937006d3394a69",
+      "version_text": [
+        "34.0",
+        "wasi-libc: 2e6fb9d8ee0c",
+        "llvm: 895aa2c896ad",
+        "llvm-version: 23.1.0",
+        "config: f992bcc08219"
+      ],
+      "binary_url": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz",
+      "binary_sha256": "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4",
+      "llvm_commit": "895aa2c896ada719451be2e3673c83da8ddf1141",
+      "libc_commit": "2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13",
+      "config_commit": "f992bcc08219edb283d2ab31dd3871a4a0e8220e",
+      "llvm_source": "https://codeload.github.com/llvm/llvm-project/tar.gz/895aa2c896ada719451be2e3673c83da8ddf1141"
+    },
+    "lld": {
+      "distribution": "@live-codes/clang-wasm@0.3.0",
+      "url": "https://registry.npmjs.org/@live-codes/clang-wasm/-/clang-wasm-0.3.0.tgz",
+      "sha256": "a6f2d6b79dd938c52f12b8daa2a08f71494445eba24accdcc2e06d2bd49e0ec3",
+      "llvm_commit": "ca7933e47d3a3451d81e72ac174dcb5aa28b59d1",
+      "llvm_source": "https://codeload.github.com/llvm/llvm-project/tar.gz/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1"
+    }
+  },
+  "notice_origins": {
+    "WASI34-compiler-rt-LICENSE.txt": "https://raw.githubusercontent.com/llvm/llvm-project/895aa2c896ada719451be2e3673c83da8ddf1141/compiler-rt/LICENSE.TXT",
+    "WASI34-libcxx-LICENSE.txt": "https://raw.githubusercontent.com/llvm/llvm-project/895aa2c896ada719451be2e3673c83da8ddf1141/libcxx/LICENSE.TXT",
+    "WASI34-libcxxabi-LICENSE.txt": "https://raw.githubusercontent.com/llvm/llvm-project/895aa2c896ada719451be2e3673c83da8ddf1141/libcxxabi/LICENSE.TXT",
+    "WASI34-libunwind-LICENSE.txt": "https://raw.githubusercontent.com/llvm/llvm-project/895aa2c896ada719451be2e3673c83da8ddf1141/libunwind/LICENSE.TXT",
+    "LiveCodes-lld-LICENSE.txt": "https://raw.githubusercontent.com/llvm/llvm-project/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1/lld/LICENSE.TXT",
+    "LiveCodes-llvm-LICENSE.txt": "https://raw.githubusercontent.com/llvm/llvm-project/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1/llvm/LICENSE.TXT"
+  }
+}

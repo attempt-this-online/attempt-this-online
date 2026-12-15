@@ -1,0 +1,8 @@
+{
+  "entry": {
+    "script": "{code}",
+    "argv": [
+      "{args}"
+    ]
+  }
+}

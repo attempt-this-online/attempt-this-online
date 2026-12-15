@@ -1,0 +1,25 @@
+{
+  "source": {
+    "url": "https://codeload.github.com/PyGamer0/flax/tar.gz/3823d7e7728977b8b65606fe7411d2bdf8024080",
+    "sha256": "fa471b3eff418e2edd20d156211525ba58cecccb3a94cf5e1b6fc67596b6c0ce",
+    "prefix": "flax-3823d7e7728977b8b65606fe7411d2bdf8024080/"
+  },
+  "include": [
+    "flax/",
+    "LICENSE"
+  ],
+  "entry": {
+    "module": "flax",
+    "argv": [
+      "{options:f}",
+      "{code}",
+      "{args}"
+    ]
+  },
+  "packages": [
+    "mpmath",
+    "more-itertools"
+  ],
+  "options": true,
+  "cwd": "/ATO/context"
+}

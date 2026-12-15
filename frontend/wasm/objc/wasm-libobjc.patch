@@ -1,0 +1,214 @@
+--- a/libobjc/encoding.c
++++ b/libobjc/encoding.c
+@@ -33,8 +33,6 @@
+ #include "objc-private/common.h"
+ #include "objc-private/error.h"
+ #include "tconfig.h"
+-#include "coretypes.h"
+-#include "tm.h"
+ #include "objc/runtime.h"
+ #include "objc-private/module-abi-8.h" /* For struct objc_method */
+ #include <stdlib.h>
+--- a/libobjc/init.c
++++ b/libobjc/init.c
+@@ -426,7 +426,7 @@
+ 	  
+ 	  /* Call +load.  */
+ 	  DEBUG_PRINTF (" begin of [%s +load]\n", class->name);
+-	  (*mth->method_imp) ((id)class, mth->method_name);
++	  ((void (*) (id, SEL)) mth->method_imp) ((id)class, mth->method_name);
+ 	  DEBUG_PRINTF (" end of [%s +load]\n", class->name);
+ 
+ 	  break;
+--- a/libobjc/sendmsg.c
++++ b/libobjc/sendmsg.c
+@@ -32,7 +32,6 @@
+ #include "objc-private/common.h"
+ #include "objc-private/error.h"
+ #include "tconfig.h"
+-#include "coretypes.h"
+ #include "objc/runtime.h"
+ #include "objc/message.h"          /* For objc_msg_lookup(), objc_msg_lookup_super().  */
+ #include "objc/thr.h"
+@@ -72,20 +71,6 @@
+ static IMP __objc_get_prepared_imp (Class cls,SEL sel);
+   
+ 
+-/* Various forwarding functions that are used based upon the
+-   return type for the selector.
+-   __objc_block_forward for structures.
+-   __objc_double_forward for floats/doubles.
+-   __objc_word_forward for pointers or types that fit in registers.  */
+-static double __objc_double_forward (id, SEL, ...);
+-static id __objc_word_forward (id, SEL, ...);
+-typedef struct { id many[8]; } __big;
+-#if INVISIBLE_STRUCT_RETURN 
+-static __big 
+-#else
+-static id
+-#endif
+-__objc_block_forward (id, SEL, ...);
+ static struct objc_method * search_for_method_in_hierarchy (Class class, SEL sel);
+ struct objc_method * search_for_method_in_list (struct objc_method_list * list, SEL op);
+ id nil_method (id, SEL);
+@@ -116,22 +101,8 @@
+ 	return result;
+     }
+ 
+-  /* In all other cases, use the default forwarding functions built
+-     using __builtin_apply and friends.  */
+-    {
+-      const char *t = sel->sel_types;
+-      
+-      if (t && (*t == '[' || *t == '(' || *t == '{')
+-#ifdef OBJC_MAX_STRUCT_BY_VALUE
+-          && objc_sizeof_type (t) > OBJC_MAX_STRUCT_BY_VALUE
+-#endif
+-          )
+-        return (IMP)(void*)__objc_block_forward;
+-      else if (t && (*t == 'f' || *t == 'd'))
+-        return (IMP)(void*)__objc_double_forward;
+-      else
+-        return (IMP)(void*)__objc_word_forward;
+-    }
++  /* Wasm does not support __builtin_apply or erased-signature thunks. */
++  _objc_abort ("Objective-C selector not recognized: %s\n", sel_getName (sel));
+ }
+ 
+ /* Selectors for +resolveClassMethod: and +resolveInstanceMethod:.
+@@ -515,7 +486,7 @@
+ 	if (method)
+ 	  {
+ 	    DEBUG_PRINTF (" begin of [%s +initialize]\n", class->name);
+-	    (*method->method_imp) ((id)class, op);
++	    ((void (*) (id, SEL)) method->method_imp) ((id)class, op);
+ 	    DEBUG_PRINTF (" end of [%s +initialize]\n", class->name);
+ 	  }
+ #ifdef DEBUG
+@@ -822,114 +793,6 @@
+   return NULL;
+ }
+ 
+-typedef void * retval_t;
+-typedef void * arglist_t;
+-
+-static retval_t __objc_forward (id object, SEL sel, arglist_t args);
+-
+-/* Forwarding pointers/integers through the normal registers.  */
+-static id
+-__objc_word_forward (id rcv, SEL op, ...)
+-{
+-  void *args, *res;
+-
+-  args = __builtin_apply_args ();
+-  res = __objc_forward (rcv, op, args);
+-  if (res)
+-    __builtin_return (res);
+-  else
+-    return res;
+-}
+-
+-/* Specific routine for forwarding floats/double because of
+-   architectural differences on some processors.  i386s for example
+-   which uses a floating point stack versus general registers for
+-   floating point numbers.  This forward routine makes sure that GCC
+-   restores the proper return values.  */
+-static double
+-__objc_double_forward (id rcv, SEL op, ...)
+-{
+-  void *args, *res;
+-
+-  args = __builtin_apply_args ();
+-  res = __objc_forward (rcv, op, args);
+-  __builtin_return (res);
+-}
+-
+-#if INVISIBLE_STRUCT_RETURN
+-static __big
+-#else
+-static id
+-#endif
+-__objc_block_forward (id rcv, SEL op, ...)
+-{
+-  void *args, *res;
+-
+-  args = __builtin_apply_args ();
+-  res = __objc_forward (rcv, op, args);
+-  if (res)
+-    __builtin_return (res);
+-  else
+-#if INVISIBLE_STRUCT_RETURN
+-    return (__big) {{0, 0, 0, 0, 0, 0, 0, 0}};
+-#else
+-    return nil;
+-#endif
+-}
+-
+-
+-/* This function is called for methods which are not implemented,
+-   unless a custom forwarding routine has been installed.  Please note
+-   that most serious users of libobjc (eg, GNUstep base) do install
+-   their own forwarding routines, and hence this is never actually
+-   used.  But, if no custom forwarding routine is installed, this is
+-   called when a selector is not recognized.  */
+-static retval_t
+-__objc_forward (id object, SEL sel, arglist_t args)
+-{
+-  IMP imp;
+-  static SEL frwd_sel = 0;                      /* !T:SAFE2 */
+-  SEL err_sel;
+-
+-  /* First try if the object understands forward::.  */
+-  if (! frwd_sel)
+-    frwd_sel = sel_get_any_uid ("forward::");
+-
+-  if (__objc_responds_to (object, frwd_sel))
+-    {
+-      imp = get_implementation (object, object->class_pointer, frwd_sel);
+-      return (*imp) (object, frwd_sel, sel, args);
+-    }
+-
+-  /* If the object recognizes the doesNotRecognize: method then we're
+-     going to send it.  */
+-  err_sel = sel_get_any_uid ("doesNotRecognize:");
+-  if (__objc_responds_to (object, err_sel))
+-    {
+-      imp = get_implementation (object, object->class_pointer, err_sel);
+-      return (*imp) (object, err_sel, sel);
+-    }
+-  
+-  /* The object doesn't recognize the method.  Check for responding to
+-     error:.  If it does then sent it.  */
+-  {
+-    char msg[256 + strlen ((const char *) sel_getName (sel))
+-             + strlen ((const char *) object->class_pointer->name)];
+-
+-    sprintf (msg, "(%s) %s does not recognize %s",
+-	     (CLS_ISMETA (object->class_pointer)
+-	      ? "class"
+-	      : "instance" ),
+-             object->class_pointer->name, sel_getName (sel));
+-
+-    /* The object doesn't respond to doesNotRecognize:.  Therefore, a
+-       default action is taken.  */
+-    _objc_abort ("%s\n", msg);
+-
+-    return 0;
+-  }
+-}
+-
+ void
+ __objc_print_dtable_stats (void)
+ {
+--- a/libobjc/thr.c
++++ b/libobjc/thr.c
+@@ -27,9 +27,6 @@
+ #define _LIBOBJC
+ #include "config.h"
+ #include "tconfig.h"
+-#include "coretypes.h"
+-#include "tm.h"
+-#include "defaults.h"
+ #include "objc/thr.h"
+ #include "objc/message.h" /* For objc_msg_lookup().  */
+ #include "objc/runtime.h"

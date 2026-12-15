@@ -1,0 +1,13 @@
+Experimental ATO browser GCC C runtime. GCC is GPL-3.0-or-later; its source,
+including bundled dependencies (libcpp, libiberty, libdecnumber, libcody, zlib,
+libbacktrace), is in the adjacent gcc-wasm.tar.gz. cc1-output.patch contains
+ATO's modifications. The GMP, MPFR, MPC, Emscripten source distribution files,
+build/install recipes, and lock.json accompany that archive here; no credentials
+or runtime installation are needed to download them. See the license-COPYING*
+files and individual source notices. GCC target headers can have the GCC
+Runtime Library Exception. GMP, MPFR and MPC include LGPL-covered components.
+The Debian Emscripten source and license-copyright.txt include the host libc
+and libc++ notices, among others. WABT copyright WebAssembly Community Group
+participants, Apache-2.0 (license-LICENSE.txt); PicoSHA2 MIT (license-PicoSHA2.txt).
+LLD and WASI target headers and libraries: LLD-SYSROOT-LICENSES.txt.
+This runtime uses the development fork, not a released stock GCC WASI port.

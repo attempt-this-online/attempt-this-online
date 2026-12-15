@@ -1,0 +1,26 @@
+{
+  "core.tar.gz": {
+    "url": "https://codeload.github.com/darrenks/nibbles/tar.gz/2e6c9dd77fafd1b15273c29b16062804b1fa07c9",
+    "sha256": "2d442979ea2efe7edb38377f8739c9d324a32d8e2c4fc9931a375183a8d8f741"
+  },
+  "release.tgz": {
+    "url": "https://golfscript.com/nibbles/nibbles-1.01.tgz",
+    "sha256": "04febdec8463448daf0cf03e55a2aff11aec94496430946759d56731b79c81cf"
+  },
+  "dlist-1.0.tar.gz": {
+    "url": "https://hackage-content.haskell.org/package/dlist-1.0/dlist-1.0.tar.gz",
+    "sha256": "173d637328bb173fcc365f30d29ff4a94292a1e0e5558aeb3dfc11de81510115"
+  },
+  "split-0.2.3.4.tar.gz": {
+    "url": "https://hackage-content.haskell.org/package/split-0.2.3.4/split-0.2.3.4.tar.gz",
+    "sha256": "271fe5104c9f40034aa9a1aad6269bcecc9454bc5a57c247e69e17de996c1f2a"
+  },
+  "murmur-hash-0.1.0.10.tar.gz": {
+    "url": "https://hackage-content.haskell.org/package/murmur-hash-0.1.0.10/murmur-hash-0.1.0.10.tar.gz",
+    "sha256": "e92fad6000823aa2dabaa55096d2bc4fe21ad347f10614fc684da23e7f48bf90"
+  },
+  "memoize-1.1.1.tar.gz": {
+    "url": "https://hackage-content.haskell.org/package/memoize-1.1.1/memoize-1.1.1.tar.gz",
+    "sha256": "33c814c9d457f17e1bef1daad506abcdce2261bcb1d44ce207b5630e560eb6a3"
+  }
+}
