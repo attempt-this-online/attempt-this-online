@@ -2,7 +2,7 @@
 +++ b/Modules/posixmodule.c
 @@ -10,6 +10,11 @@
  #define PY_SSIZE_T_CLEAN
- 
+
  #include "Python.h"
 +
 +#ifdef __EMSCRIPTEN__
@@ -44,9 +44,9 @@
      int request;
      int err;
 @@ -1359,7 +1359,7 @@
- 
+
  #else
- 
+
 -#if defined(HAVE_SYS_IOCTL_H) && defined(FIOCLEX) && defined(FIONCLEX)
 +#if defined(HAVE_SYS_IOCTL_H) && defined(FIOCLEX) && defined(FIONCLEX) && !defined(__EMSCRIPTEN__)
      if (ioctl_works != 0 && raise != 0) {

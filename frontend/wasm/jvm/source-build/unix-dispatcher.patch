@@ -1,9 +1,9 @@
 --- a/src/java.base/linux/classes/sun/nio/ch/FileDispatcherImpl.java
 +++ b/src/java.base/linux/classes/sun/nio/ch/FileDispatcherImpl.java
 @@ -25,40 +25,10 @@
- 
+
  package sun.nio.ch;
- 
+
 -import java.io.FileDescriptor;
 -
 +// On Emscripten, use the shared Unix dispatcher; Linux sendfile/copy_file_range

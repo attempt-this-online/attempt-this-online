@@ -6,12 +6,12 @@
  #include "stringpool.h"
 +#include "hash-set.h"
  #include "attribs.h"
- 
+
  #ifdef OBJCPLUS
 @@ -2135,9 +2136,22 @@
       semantics.  This can be removed when we move to a more dynamically
       linked environment.  */
- 
+
 +#ifdef GCC_WASM_H
 +  /* GNU class references force the linker to extract a class from an archive.
 +     A class defined in this translation unit needs no such reference, and

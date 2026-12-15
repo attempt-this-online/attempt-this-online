@@ -3,7 +3,7 @@
 @@ -173,7 +173,9 @@
  	zend_stat_t	*gps_stat;
  };
- 
+
 -#ifndef HAVE_REALLOCARRAY
 +#ifdef HAVE_REALLOCARRAY
 +#define php_glob_reallocarray reallocarray
@@ -13,7 +13,7 @@
   * PHP's public API. Since it's only needed here and on Windows, we can just
 @@ -205,7 +207,7 @@
  #define MUL_NO_OVERFLOW	((size_t)1 << (sizeof(size_t) * 4))
- 
+
  static void *
 -reallocarray(void *optr, size_t nmemb, size_t size)
 +php_glob_reallocarray(void *optr, size_t nmemb, size_t size)
@@ -23,7 +23,7 @@
 @@ -902,7 +904,7 @@
  		return(PHP_GLOB_NOSPACE);
  	}
- 
+
 -	pathv = reallocarray(pglob->gl_pathv, newn, sizeof(*pathv));
 +	pathv = php_glob_reallocarray(pglob->gl_pathv, newn, sizeof(*pathv));
  	if (pathv == NULL)
@@ -31,7 +31,7 @@
  	if (pglob->gl_pathv == NULL && pglob->gl_offs > 0) {
 @@ -914,7 +916,7 @@
  	pglob->gl_pathv = pathv;
- 
+
  	if ((pglob->gl_flags & PHP_GLOB_KEEPSTAT) != 0) {
 -		statv = reallocarray(pglob->gl_statv, newn, sizeof(*statv));
 +		statv = php_glob_reallocarray(pglob->gl_statv, newn, sizeof(*statv));

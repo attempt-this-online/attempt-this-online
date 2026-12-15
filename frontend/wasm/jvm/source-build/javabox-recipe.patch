@@ -4,7 +4,7 @@ index 68de980..9e13f2f 100755
 +++ b/build/build-jdk-modules.sh
 @@ -50,9 +50,10 @@ echo "Output:  $OUTPUT_DIR"
  mkdir -p "$(dirname "$OUTPUT_DIR")"
- 
+
  $JLINK \
 +  --module-path "${JAVABOX_JMOD_PATH:?pinned target-format JMODs required}" \
    --add-modules $MODULES \
@@ -22,20 +22,20 @@ index 68de980..9e13f2f 100755
 +rm -f "$OUTPUT_DIR/lib/jspawnhelper" "$OUTPUT_DIR/lib/shaders.metallib"
  # Remove native executables
  find "$OUTPUT_DIR/bin" -type f -exec rm {} \; 2>/dev/null || true
- 
+
 diff --git a/build/build-jvm-wasm.sh b/build/build-jvm-wasm.sh
 index 26298d9..a7df912 100755
 --- a/build/build-jvm-wasm.sh
 +++ b/build/build-jvm-wasm.sh
 @@ -94,7 +94,7 @@ build_libffi() {
- 
+
    (
      cd "$LIBFFI_MAKE_DIR"
 -    emmake make -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
 +    emmake make -j"${JAVABOX_BUILD_JOBS:-2}"
      emmake make install
    )
- 
+
 @@ -169,13 +169,14 @@ configure_openjdk() {
      --with-cups=no \
      --with-alsa=no \
@@ -51,7 +51,7 @@ index 26298d9..a7df912 100755
 -    BUILD_CC=cc BUILD_CXX=c++ \
 +    BUILD_CC=/usr/bin/clang-19 BUILD_CXX=/usr/bin/clang++-19 \
      2>&1 | tee "$REPO_ROOT/build/configure-emscripten.log"
- 
+
    echo "Configuration complete. Build dir: $BUILD_DIR"
 @@ -191,7 +192,7 @@ build_hotspot() {
    # java.base include headers have to be made first. OpenJDK's make wrapper
@@ -69,7 +69,7 @@ index b9a541f..a937126 100755
 @@ -36,6 +36,8 @@ if ! command -v emcc &>/dev/null; then
    source ~/emsdk/emsdk_env.sh 2>/dev/null
  fi
- 
+
 +JDK_IMAGE="${JAVABOX_JDK_IMAGE:-build/jdk-wasm}"
 +
  # ── Library paths ──────────────────────────────────────────────────────────────
@@ -85,14 +85,14 @@ index b9a541f..a937126 100755
    exit 1
  fi
 @@ -80,7 +82,7 @@ fi
- 
+
  # ── Preload files ──────────────────────────────────────────────────────────────
  PRELOAD_FLAGS=(
 -  --preload-file "build/jdk-wasm@/opt/jdk"
 +  --preload-file "$JDK_IMAGE@/opt/jdk"
    --preload-file "build/javabox-classes@/opt/javabox"
  )
- 
+
 @@ -142,6 +144,7 @@ em++ -O3 -mtail-call -pthread \
    ${EXTRA_LINK_FLAGS_ARR[@]+"${EXTRA_LINK_FLAGS_ARR[@]}"} \
    -sUSE_PTHREADS=1 -sSHARED_MEMORY=1 \

@@ -12,13 +12,13 @@
 --- a/libobjc/init.c
 +++ b/libobjc/init.c
 @@ -426,7 +426,7 @@
- 	  
+
  	  /* Call +load.  */
  	  DEBUG_PRINTF (" begin of [%s +load]\n", class->name);
 -	  (*mth->method_imp) ((id)class, mth->method_name);
 +	  ((void (*) (id, SEL)) mth->method_imp) ((id)class, mth->method_name);
  	  DEBUG_PRINTF (" end of [%s +load]\n", class->name);
- 
+
  	  break;
 --- a/libobjc/sendmsg.c
 +++ b/libobjc/sendmsg.c
@@ -32,8 +32,8 @@
  #include "objc/thr.h"
 @@ -72,20 +71,6 @@
  static IMP __objc_get_prepared_imp (Class cls,SEL sel);
-   
- 
+
+
 -/* Various forwarding functions that are used based upon the
 -   return type for the selector.
 -   __objc_block_forward for structures.
@@ -42,8 +42,8 @@
 -static double __objc_double_forward (id, SEL, ...);
 -static id __objc_word_forward (id, SEL, ...);
 -typedef struct { id many[8]; } __big;
--#if INVISIBLE_STRUCT_RETURN 
--static __big 
+-#if INVISIBLE_STRUCT_RETURN
+-static __big
 -#else
 -static id
 -#endif
@@ -54,12 +54,12 @@
 @@ -116,22 +101,8 @@
  	return result;
      }
- 
+
 -  /* In all other cases, use the default forwarding functions built
 -     using __builtin_apply and friends.  */
 -    {
 -      const char *t = sel->sel_types;
--      
+-
 -      if (t && (*t == '[' || *t == '(' || *t == '{')
 -#ifdef OBJC_MAX_STRUCT_BY_VALUE
 -          && objc_sizeof_type (t) > OBJC_MAX_STRUCT_BY_VALUE
@@ -74,7 +74,7 @@
 +  /* Wasm does not support __builtin_apply or erased-signature thunks. */
 +  _objc_abort ("Objective-C selector not recognized: %s\n", sel_getName (sel));
  }
- 
+
  /* Selectors for +resolveClassMethod: and +resolveInstanceMethod:.
 @@ -515,7 +486,7 @@
  	if (method)
@@ -88,7 +88,7 @@
 @@ -822,114 +793,6 @@
    return NULL;
  }
- 
+
 -typedef void * retval_t;
 -typedef void * arglist_t;
 -
@@ -176,7 +176,7 @@
 -      imp = get_implementation (object, object->class_pointer, err_sel);
 -      return (*imp) (object, err_sel, sel);
 -    }
--  
+-
 -  /* The object doesn't recognize the method.  Check for responding to
 -     error:.  If it does then sent it.  */
 -  {

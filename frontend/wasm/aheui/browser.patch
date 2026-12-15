@@ -3,11 +3,11 @@
 @@ -29,8 +29,6 @@
          def sort(self):
              self.list.sort()
- 
+
 -    import os
 -    os.write(2, b"[Warning] It is running without rlib/jit.\n")
- 
- 
+
+
  try:
 @@ -61,3 +59,8 @@
      def _unicode(i):
@@ -28,7 +28,7 @@
 +++ b/aheui/_argparse.py
 @@ -110,27 +110,27 @@
          return parsed, nonparsed
- 
+
      def parse_args(self, args):
 -        import os
 +        from aheui._compat import write_text
@@ -62,8 +62,8 @@
 -            os.write(2, '%s: error: %s\n' % (prog, e.message()))
 +            write_text(2, '%s: error: %s\n' % (prog, e.message()))
          return {}, []
- 
- 
+
+
 --- a/aheui/aheui.py
 +++ b/aheui/aheui.py
 @@ -241,7 +241,7 @@
@@ -81,8 +81,8 @@
          value = 0xfffd
 -    os.write(outfp, unichr(value).encode('utf-8'))
 +    os.write(outfp, unichr(value).encode('utf-8', 'surrogatepass'))
- 
- 
+
+
  class Program(object):
 @@ -457,7 +457,7 @@
          if len(args) != 1:
@@ -91,7 +91,7 @@
 -        contents = cmd
 +        contents = cmd.encode('utf-8')
          filename = '-'
- 
+
      source = kwargs['source']
 @@ -468,7 +468,7 @@
              source = 'bytecode'
@@ -112,7 +112,7 @@
 +        compiler.read_asm(contents.decode('utf-8', 'surrogatepass'))
 +    else:
 +        compiler.compile(contents.decode('utf-8', 'surrogatepass'), add_debug_info=add_debug_info)
- 
+
      if opt_level == 0:
          pass
 @@ -541,7 +541,7 @@
@@ -125,30 +125,30 @@
              os.close(bfp)
          except:
 @@ -550,10 +550,7 @@
- 
- 
+
+
  def entry_point(argv):
 -    try:
 -        cmd, source, contents, str_opt_level, target, aheuic_output, comment_aheuis, output = process_opt(argv)
 -    except SystemExit:
 -        return 1
 +    cmd, source, contents, str_opt_level, target, aheuic_output, comment_aheuis, output = process_opt(argv)
- 
+
      add_debug_info = DEBUG or target != 'run'  # debug flag for user program
      compiler = prepare_compiler(contents, int(str_opt_level), source, aheuic_output, add_debug_info)
 --- a/aheui/compile.py
 +++ b/aheui/compile.py
 @@ -5,6 +5,7 @@
- 
+
  import os
  import aheui.const as c
 +import aheui.int.smallint as word
  from aheui._compat import unichr, _unicode
- 
- 
+
+
 @@ -750,15 +751,15 @@
                  continue
- 
+
              if op == c.OP_ADD:
 -                v = v2 + v1
 +                v = word.add(v2, v1)
@@ -188,7 +188,7 @@
 -        return ''.join(codes)
 +        codes.append(b'\xff\xff\xff\xff')
 +        return b''.join(codes)
- 
+
      def read_bytecode(self, text):
          """Read bytecodes from data text."""
 @@ -819,12 +820,12 @@
@@ -199,7 +199,7 @@
 +            if buf == b'\xff\xff\xff\xff':
                  break
              idx += 4
- 
+
 -            val = ord(buf[0]) + (ord(buf[1]) << 8) + (ord(buf[2]) << 16)
 -            op = ord(buf[3])
 +            val = buf[0] + (buf[1] << 8) + (buf[2] << 16)
@@ -234,7 +234,7 @@
 +def signed(value):
 +    return ((value - MIN) & MASK) + MIN
 +
- 
+
  def fromstr(s):
 -    return int(s)
 +    # Fold each decimal digit into a machine word, even for long stdin runs.
@@ -250,36 +250,34 @@
 +    for digit in s:
 +        value = (10 * value + int(digit)) & MASK
 +    return signed(-value if negative else value)
- 
- 
+
+
  def fromint(v):
 @@ -20,22 +46,26 @@
- 
- 
+
+
  def add(r1, r2):
 -    return r1 + r2
 +    return signed(r1 + r2)
- 
- 
+
+
  def sub(r1, r2):
 -    return r1 - r2
 +    return signed(r1 - r2)
- 
- 
+
+
  def mul(r1, r2):
 -    return r1 * r2
 +    return signed(r1 * r2)
- 
- 
+
+
  def div(r1, r2):
 +    if r2 == 0 or (r1 == MIN and r2 == -1):
 +        raise IntegerTrap()
      return r1 // r2
- 
- 
+
+
  def mod(r1, r2):
 +    if r2 == 0 or (r1 == MIN and r2 == -1):
 +        raise IntegerTrap()
      return r1 % r2
- 
- 

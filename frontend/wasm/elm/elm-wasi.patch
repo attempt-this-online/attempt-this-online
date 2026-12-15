@@ -17,8 +17,8 @@
  import qualified Parse.Module as Parse
  import qualified Reporting
 @@ -746,36 +744,8 @@
- 
- 
+
+
  downloadPackage :: Stuff.PackageCache -> Http.Manager -> Pkg.Name -> V.Version -> IO (Either Exit.PackageProblem ())
 -downloadPackage cache manager pkg vsn =
 -  let
@@ -52,8 +52,8 @@
 -
 +downloadPackage _ _ pkg vsn =
 +  pure $ Left $ Exit.PP_BadEndpointRequest $ Http.Offline $ Website.metadata pkg vsn "endpoint.json"
- 
- 
+
+
  -- BINARY
 --- a/builder/src/File.hs
 +++ b/builder/src/File.hs
@@ -67,8 +67,8 @@
    , removeDir
 @@ -15,22 +14,18 @@
    where
- 
- 
+
+
 -import qualified Codec.Archive.Zip as Zip
  import Control.Exception (catch)
  import qualified Data.Binary as Binary
@@ -87,11 +87,11 @@
 -import System.FilePath ((</>))
  import qualified System.IO as IO
  import System.IO.Error (ioeGetErrorType, annotateIOError, modifyIOError)
- 
+
 @@ -170,39 +165,6 @@
          B.hPutBuilder handle builder
- 
- 
+
+
 -
 --- WRITE PACKAGE
 -
@@ -126,8 +126,8 @@
 -
 -
  -- EXISTS
- 
- 
+
+
 --- a/builder/src/Http.hs
 +++ b/builder/src/Http.hs
 @@ -1,244 +1,20 @@
@@ -154,9 +154,9 @@
 -  )
 -  where
 +module Http (Manager, getManager, toUrl, get, post, Header, Error(..)) where
- 
+
 +import qualified Data.ByteString as BS
- 
+
 -import Prelude hiding (zip)
 -import qualified Codec.Archive.Zip as Zip
 -import Control.Exception (SomeException, handle)
@@ -184,12 +184,12 @@
 +type Manager = ()
 +type Header = ()
 +data Error = Offline String
- 
+
  getManager :: IO Manager
 -getManager =
 -  newManager tlsManagerSettings
 +getManager = pure ()
- 
+
 -
 -
 --- URL
@@ -207,13 +207,13 @@
 --- FETCH
 -
 +toUrl url _ = url
- 
+
  get :: Manager -> String -> [Header] -> (Error -> e) -> (BS.ByteString -> IO (Either e a)) -> IO (Either e a)
 -get =
 -  fetch methodGet
 -
 +get _ url _ onError _ = pure (Left (onError (Offline url)))
- 
+
  post :: Manager -> String -> [Header] -> (Error -> e) -> (BS.ByteString -> IO (Either e a)) -> IO (Either e a)
 -post =
 -  fetch methodPost
@@ -396,10 +396,10 @@
 -import qualified Network.HTTP.Types.Status as HTTP
  import qualified System.FilePath as FP
  import System.FilePath ((</>), (<.>))
- 
+
 @@ -547,23 +544,7 @@
          ]
- 
+
      PublishCannotGetTag version httpError ->
 -      case httpError of
 -        Http.BadHttp _ (HTTP.StatusCodeException response _)
@@ -419,12 +419,12 @@
 -          toHttpErrorReport "PROBLEM VERIFYING TAG" httpError
 -            "I need to check that the version tag is registered on GitHub"
 +      toHttpErrorReport "PROBLEM VERIFYING TAG" httpError ("Version " ++ V.toChars version)
- 
+
      PublishCannotGetTagData version url body ->
        Help.report "PROBLEM VERIFYING TAG" Nothing
 @@ -1505,83 +1486,10 @@
- 
- 
+
+
  toHttpErrorReport :: String -> Http.Error -> String -> Help.Report
 -toHttpErrorReport title err context =
 -  let
@@ -507,40 +507,40 @@
 +  Help.report title Nothing
 +    "This browser build can only use its bundled offline package cache."
 +    [ D.fromChars url ]
- 
- 
+
+
  -- MAKE
 --- a/builder/src/Stuff.hs
 +++ b/builder/src/Stuff.hs
 @@ -22,7 +22,6 @@
- 
+
  import qualified System.Directory as Dir
  import qualified System.Environment as Env
 -import qualified System.FileLock as Lock
  import qualified System.FilePath as FP
  import System.FilePath ((</>), (<.>))
- 
+
 @@ -124,12 +123,11 @@
  withRootLock root work =
    do  let dir = stuff root
        Dir.createDirectoryIfMissing True dir
 -      Lock.withFileLock (dir </> "lock") Lock.Exclusive (\_ -> work)
 +      work
- 
- 
+
+
  withRegistryLock :: PackageCache -> IO a -> IO a
 -withRegistryLock (PackageCache dir) work =
 -  Lock.withFileLock (dir </> "lock") Lock.Exclusive (\_ -> work)
 +withRegistryLock _ work = work
- 
- 
- 
+
+
+
 --- a/compiler/src/AST/Canonical.hs
 +++ b/compiler/src/AST/Canonical.hs
 @@ -51,6 +51,7 @@
  -}
- 
- 
+
+
 +import Data.Int (Int64)
  import Control.Monad (liftM, liftM2, liftM3, liftM4, replicateM)
  import Data.Binary
@@ -567,8 +567,8 @@
 +++ b/compiler/src/AST/Optimized.hs
 @@ -21,6 +21,7 @@
    where
- 
- 
+
+
 +import Data.Int (Int64)
  import Control.Monad (liftM, liftM2, liftM3, liftM4)
  import Data.Binary (Binary, get, put, getWord8, putWord8)
@@ -586,12 +586,12 @@
 +++ b/compiler/src/AST/Source.hs
 @@ -24,6 +24,7 @@
    where
- 
- 
+
+
 +import Data.Int (Int64)
  import Data.Name (Name)
  import qualified Data.Name as Name
- 
+
 @@ -45,7 +46,7 @@
  data Expr_
    = Chr ES.String
@@ -607,9 +607,9 @@
    | PStr ES.String
 -  | PInt Int
 +  | PInt Int64
- 
- 
- 
+
+
+
 --- a/compiler/src/Data/Name.hs
 +++ b/compiler/src/Data/Name.hs
 @@ -241,7 +241,7 @@
@@ -646,16 +646,16 @@
 +import GHC.Prim hiding (indexWord8Array#)
 +import qualified GHC.Prim as Prim
  import GHC.Word (Word8(W8#))
- 
+
  import qualified Parse.Primitives as P
 @@ -106,7 +107,7 @@
- 
+
  contains :: Word8 -> Utf8 t -> Bool
  contains (W8# word#) (Utf8 ba#) =
 -  containsHelp word# ba# 0# (sizeofByteArray# ba#)
 +  containsHelp (word8ToWord# word#) ba# 0# (sizeofByteArray# ba#)
- 
- 
+
+
  containsHelp :: Word# -> ByteArray# -> Int# -> Int# -> Bool
 @@ -164,7 +165,7 @@
    let len# = sizeofByteArray# ba# in
@@ -663,17 +663,17 @@
    &&
 -  isTrue# (eqWord# w# (indexWord8Array# ba# (len# -# 1#)))
 +  isTrue# (eqWord# (word8ToWord# w#) (indexWord8Array# ba# (len# -# 1#)))
- 
- 
- 
+
+
+
 @@ -173,7 +174,7 @@
- 
+
  split :: Word8 -> Utf8 t -> [Utf8 t]
  split (W8# divider#) str@(Utf8 ba#) =
 -  splitHelp str 0 (findDividers divider# ba# 0# (sizeofByteArray# ba#) [])
 +  splitHelp str 0 (findDividers (word8ToWord# divider#) ba# 0# (sizeofByteArray# ba#) [])
- 
- 
+
+
  splitHelp :: Utf8 t -> Int -> [Int] -> [Utf8 t]
 @@ -471,7 +472,7 @@
  escape :: Word8 -> Word8 -> Ptr a -> Utf8 t -> Int -> Int -> Int -> IO ()
@@ -706,9 +706,9 @@
  import Data.Monoid ((<>))
  import qualified Data.Name as Name
 -import Text.RawString.QQ (r)
- 
- 
- 
+
+
+
 @@ -19,36 +18,4 @@
  sandwich :: Name.Name -> B.Builder -> B.Builder
  sandwich moduleName javascript =
@@ -751,19 +751,19 @@
 +++ b/compiler/src/Generate/JavaScript.hs
 @@ -396,7 +396,7 @@
          Expr.codeToExpr (Expr.generateCtor mode global index 0)
- 
+
        Mode.Prod _ ->
 -        JS.Int (Index.toMachine index)
 +        JS.Int (fromIntegral (Index.toMachine index))
- 
- 
- 
+
+
+
 --- a/compiler/src/Generate/JavaScript/Builder.hs
 +++ b/compiler/src/Generate/JavaScript/Builder.hs
 @@ -14,6 +14,7 @@
  -- They did the hard work of reading the spec to figure out
  -- how all the types should fit together.
- 
+
 +import Data.Int (Int64)
  import Prelude hiding (lines)
  import qualified Data.List as List
@@ -779,36 +779,36 @@
    | Json Json.Value
 @@ -342,7 +343,7 @@
        ( One, float )
- 
+
      Int n ->
 -      ( One, B.intDec n )
 +      ( One, B.int64Dec n )
- 
+
      Bool bool ->
        ( One, if bool then "true" else "false" )
 --- a/compiler/src/Generate/JavaScript/Expression.hs
 +++ b/compiler/src/Generate/JavaScript/Expression.hs
 @@ -12,6 +12,7 @@
    where
- 
- 
+
+
 +import Data.Int (Int64)
  import qualified Data.IntMap as IntMap
  import qualified Data.List as List
  import Data.Map ((!))
 @@ -83,7 +84,7 @@
            JsExpr $ JS.Ref (JsName.fromGlobal home name)
- 
+
          Mode.Prod _ ->
 -          JsExpr $ JS.Int (Index.toMachine index)
 +          JsExpr $ JS.Int (fromIntegral (Index.toMachine index))
- 
+
      Opt.VarBox (Opt.Global home name) ->
        JsExpr $ JS.Ref $
 @@ -277,12 +278,12 @@
      (JsName.dollar, ctorTag) : map (\n -> (n, JS.Ref n)) argNames
- 
- 
+
+
 -ctorToInt :: ModuleName.Canonical -> Name.Name -> Index.ZeroBased -> Int
 +ctorToInt :: ModuleName.Canonical -> Name.Name -> Index.ZeroBased -> Int64
  ctorToInt home name index =
@@ -818,17 +818,17 @@
    else
 -    Index.toMachine index
 +    fromIntegral (Index.toMachine index)
- 
- 
- 
+
+
+
 @@ -570,7 +571,7 @@
    else
      JS.Infix backupOp
        (JS.Call (JS.Ref (JsName.fromKernel Name.utils "cmp")) [left, right])
 -      (JS.Int backupInt)
 +      (JS.Int (fromIntegral backupInt))
- 
- 
+
+
  isLiteral :: JS.Expr -> Bool
 --- a/compiler/src/Generate/JavaScript/Functions.hs
 +++ b/compiler/src/Generate/JavaScript/Functions.hs
@@ -839,16 +839,16 @@
    ( functions
    )
 @@ -6,7 +6,6 @@
- 
- 
+
+
  import qualified Data.ByteString.Builder as B
 -import Text.RawString.QQ (r)
- 
- 
- 
+
+
+
 @@ -14,82 +13,4 @@
- 
- 
+
+
  functions :: B.Builder
 -functions = [r|
 -
@@ -933,9 +933,9 @@
 --- a/compiler/src/Nitpick/PatternMatches.hs
 +++ b/compiler/src/Nitpick/PatternMatches.hs
 @@ -17,6 +17,7 @@
- 
+
  -}
- 
+
 +import Data.Int (Int64)
  import qualified Data.List as List
  import qualified Data.Map as Map
@@ -947,14 +947,14 @@
 -  | Int Int
 +  | Int Int64
    deriving (Eq)
- 
- 
+
+
 --- a/compiler/src/Optimize/DecisionTree.hs
 +++ b/compiler/src/Optimize/DecisionTree.hs
 @@ -20,6 +20,7 @@
  as SML/NJ to get nice trees.
  -}
- 
+
 +import Data.Int (Int64)
  import Control.Arrow (second)
  import Control.Monad (liftM, liftM2, liftM5)
@@ -977,27 +977,27 @@
 -          , Opt.Call index [ Opt.Int i, typeDecoder ]
 +          , Opt.Call index [ Opt.Int (fromIntegral i), typeDecoder ]
            ]
- 
- 
+
+
 --- a/compiler/src/Parse/Number.hs
 +++ b/compiler/src/Parse/Number.hs
 @@ -11,6 +11,7 @@
    where
- 
- 
+
+
 +import Data.Int (Int64)
  import Data.Word (Word8)
  import Foreign.Ptr (Ptr, plusPtr, minusPtr)
- 
+
 @@ -42,7 +43,7 @@
- 
- 
+
+
  data Number
 -  = Int Int
 +  = Int Int64
    | Float EF.Float
- 
- 
+
+
 @@ -98,7 +99,7 @@
  --
  data Outcome
@@ -1005,21 +1005,21 @@
 -  | OkInt (Ptr Word8) Int
 +  | OkInt (Ptr Word8) Int64
    | OkFloat (Ptr Word8)
- 
- 
+
+
 @@ -106,7 +107,7 @@
  -- CHOMP INT
- 
- 
+
+
 -chompInt :: Ptr Word8 -> Ptr Word8 -> Int -> Outcome
 +chompInt :: Ptr Word8 -> Ptr Word8 -> Int64 -> Outcome
  chompInt !pos end !n =
    if pos >= end then
- 
+
 @@ -137,7 +138,7 @@
  -- CHOMP FRACTION
- 
- 
+
+
 -chompFraction :: Ptr Word8 -> Ptr Word8 -> Int -> Outcome
 +chompFraction :: Ptr Word8 -> Ptr Word8 -> Int64 -> Outcome
  chompFraction pos end n =
@@ -1027,22 +1027,22 @@
      !pos1 = plusPtr pos 1
 @@ -254,12 +255,12 @@
  -- Return -2 if it has BAD digits
- 
+
  {-# INLINE chompHex #-}
 -chompHex :: Ptr Word8 -> Ptr Word8 -> (# Ptr Word8, Int #)
 +chompHex :: Ptr Word8 -> Ptr Word8 -> (# Ptr Word8, Int64 #)
  chompHex pos end =
    chompHexHelp pos end (-1) 0
- 
- 
+
+
 -chompHexHelp :: Ptr Word8 -> Ptr Word8 -> Int -> Int -> (# Ptr Word8, Int #)
 +chompHexHelp :: Ptr Word8 -> Ptr Word8 -> Int64 -> Int64 -> (# Ptr Word8, Int64 #)
  chompHexHelp pos end answer accumulator =
    if pos >= end then
      (# pos, answer #)
 @@ -275,7 +276,7 @@
- 
- 
+
+
  {-# INLINE stepHex #-}
 -stepHex :: Ptr Word8 -> Ptr Word8 -> Word8 -> Int -> Int
 +stepHex :: Ptr Word8 -> Ptr Word8 -> Word8 -> Int64 -> Int64
@@ -1063,8 +1063,8 @@
 +
 +    else
 +      EscapeUnicode (numDigits + 4) (fromIntegral code)
- 
- 
+
+
  {-# NOINLINE singleQuote #-}
 --- a/compiler/src/Parse/Variable.hs
 +++ b/compiler/src/Parse/Variable.hs
@@ -1075,10 +1075,10 @@
 -import GHC.Exts (Char(C#), Int#, (+#), (-#), chr#, uncheckedIShiftL#, word2Int#)
 +import GHC.Exts (Char(C#), Int#, (+#), (-#), chr#, uncheckedIShiftL#, word2Int#, word8ToWord#)
  import GHC.Word (Word8(W8#))
- 
+
  import qualified AST.Source as Src
 @@ -384,4 +384,4 @@
- 
+
  unpack :: Word8 -> Int#
  unpack (W8# word#) =
 -  word2Int# word#
@@ -1087,19 +1087,19 @@
 +++ b/compiler/src/Reporting/Error/Pattern.hs
 @@ -124,7 +124,7 @@
            "\"" <> D.fromChars (ES.toChars str) <> "\""
- 
+
          P.Int int ->
 -          D.fromInt int
 +          D.fromChars (show int)
- 
+
      NonList (P.Ctor _ "#0" []) ->
        "()"
 --- a/compiler/src/Reporting/Error/Syntax.hs
 +++ b/compiler/src/Reporting/Error/Syntax.hs
 @@ -45,6 +45,7 @@
    where
- 
- 
+
+
 +import Data.Int (Int64)
  import Prelude hiding (Char, String)
  import qualified Data.Char as Char
@@ -1110,20 +1110,20 @@
    | BadUnicodeCode Word16
 -  | BadUnicodeLength Word16 Int Int
 +  | BadUnicodeLength Word16 Int Int64
- 
- 
+
+
  data Number
    = NumberEnd
 -  | NumberDot Int
 +  | NumberDot Int64
    | NumberHexDigit
    | NumberNoLeadingZero
- 
+
 --- a/elm.cabal
 +++ b/elm.cabal
 @@ -35,12 +35,7 @@
- 
- 
+
+
  Executable elm
 -    if flag(dev)
 -        ghc-options: -O0 -Wall -Werror
@@ -1132,19 +1132,19 @@
 -        -- add -eventlog for (elm make src/Main.elm +RTS -l; threadscope elm.eventlog)
 -        -- https://www.oreilly.com/library/view/parallel-and-concurrent/9781449335939/
 +    ghc-options: -O1
- 
+
      Hs-Source-Dirs:
          compiler/src
 @@ -48,21 +43,11 @@
          terminal/impl
          terminal/src
- 
+
 -    other-extensions:
 -        TemplateHaskell
 -
      Main-Is:
          Main.hs
- 
+
      other-modules:
 -        Bump
 -        Develop
@@ -1154,23 +1154,23 @@
          Make
 -        Publish
 -        Repl
- 
+
          -- terminal args
          Terminal
 @@ -72,10 +57,6 @@
          Terminal.Internal
- 
+
          -- from terminal/
 -        Develop.Generate.Help
 -        Develop.Generate.Index
 -        Develop.StaticFiles
 -        Develop.StaticFiles.Build
- 
+
          -- from builder/
          Build
 @@ -203,36 +184,21 @@
          Paths_elm
- 
+
      Build-depends:
 -        ansi-terminal >= 0.8 && < 0.9,
 +        ansi-terminal >= 0.8 && < 1.2,
@@ -1218,7 +1218,7 @@
 -  )
 -  where
 +module Main where
- 
+
 -
 -import Prelude hiding (init)
 -import qualified Data.List as List
@@ -1244,7 +1244,7 @@
 --- MAIN
 -
 +import GHC.IO.Encoding (setLocaleEncoding, utf8)
- 
+
  main :: IO ()
 -main =
 -  Terminal.app intro outro

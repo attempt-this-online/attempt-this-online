@@ -3,7 +3,7 @@
 @@ -1,5 +1,4 @@
  #include "binding.h"
 -#include "inet.h"  /* for sockets */
- 
+
  ValueObject *getArg(struct scopeobject *scope, char *name)
  {
 @@ -7,107 +6,6 @@
@@ -112,11 +112,11 @@
 -	ValueObject *ret = createStringValueObject(data);
 -	return createReturnObject(RT_RETURN, ret);
  }
- 
+
  ReturnObject *fopenWrapper(struct scopeobject *scope)
 @@ -268,29 +166,6 @@
  		loadBinding(lib, "CLOSE", "file", &fcloseWrapper);
- 
+
  		id = createIdentifierNode(IT_DIRECT, (void *)copyString("STDIO"), NULL, NULL, 0);
 -		if (!id) goto loadLibraryAbort;
 -
@@ -142,7 +142,7 @@
 -
 -		id = createIdentifierNode(IT_DIRECT, (void *)copyString("SOCKS"), NULL, NULL, 0);
  		if (!id) goto loadLibraryAbort;
- 
+
  		if (!createScopeValue(scope, scope, id)) goto loadLibraryAbort;
 --- a/main.c
 +++ b/main.c
@@ -153,7 +153,7 @@
 -#include <readline/readline.h>
 -#include <readline/history.h>
 +#include <string.h>
- 
+
  #include "lexer.h"
  #include "tokenizer.h"
 @@ -195,43 +194,8 @@
@@ -201,7 +201,7 @@
 +				exit(EXIT_FAILURE);
  		}
  	}
- 
+
 @@ -274,7 +238,7 @@
  		/* Remove hash bang line if run as a standalone script */
  		if (buffer[0] == '#' && buffer[1] == '!') {
@@ -210,7 +210,7 @@
 +			for (n = 0; n < length && buffer[n] != '\n' && buffer[n] != '\r'; n++)
  				buffer[n] = ' ';
  		}
- 
+
 @@ -283,9 +247,9 @@
  		 * (we assume here that if a BOM is present, the system will
  		 * also expect the output to include a BOM).
@@ -277,5 +277,5 @@
 +	error(IN_UNABLE_TO_EXECUTE_COMMAND);
 +	return NULL;
  }
- 
+
  /**

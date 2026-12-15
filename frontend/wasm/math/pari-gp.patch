@@ -8,7 +8,7 @@
 -  emscripten_wget(name,s);
 +  pari_err(e_MISC, "network access unavailable in browser GP: %s", s);
  }
- 
+
  void
  pari_emscripten_help(const char *s, long n)
  {
@@ -25,7 +25,7 @@
 +  (void) s; (void) n;
 +  pari_err(e_MISC, "extended help unavailable in browser GP");
  }
- 
+
  static void
 @@ -43,9 +34,8 @@
  {
@@ -37,4 +37,3 @@
 -  EM_ASM(rawPrint=false);
    set_avma(av);
  }
- 

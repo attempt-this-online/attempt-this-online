@@ -3,7 +3,7 @@
 @@ -45,16 +45,12 @@
  ;;; Target types
  ;;;
- 
+
 -;; Hacky way to get native pointer size without having to load (system
 -;; foreign).
 -(define-syntax %native-word-size
@@ -20,6 +20,6 @@
 +    (cond ((< maximum (ash 1 32)) 4)
 +          ((< maximum (ash 1 64)) 8)
 +          (else (error "unexpected!" maximum)))))
- 
+
  (define %target-type (make-fluid %host-type))
  (define %target-endianness (make-fluid (native-endianness)))

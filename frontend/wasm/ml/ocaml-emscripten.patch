@@ -3,15 +3,15 @@
 @@ -464,7 +464,8 @@
    return;
  }
- 
+
 -#ifndef __CYGWIN__
 +/* Emscripten cannot replace a reserved mapping via MAP_FIXED. */
 +#if !defined(__CYGWIN__) && !defined(__EMSCRIPTEN__)
- 
+
  void *caml_plat_mem_map(uintnat size, int reserve_only)
  {
 @@ -511,11 +512,18 @@
- 
+
  static void* map_fixed(void* mem, uintnat size, int prot)
  {
 +#ifdef __EMSCRIPTEN__
@@ -27,14 +27,14 @@
    }
 +#endif
  }
- 
+
  #endif /* !__CYGWIN__ */
 --- a/runtime/caml/domain.h
 +++ b/runtime/caml/domain.h
 @@ -24,7 +24,9 @@
  #include "mlvalues.h"
  #include "domain_state.h"
- 
+
 -#ifdef ARCH_SIXTYFOUR
 +#if defined(__EMSCRIPTEN__)
 +#define Max_domains_def 1
