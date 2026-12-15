@@ -1,10 +1,9 @@
 # Publishing a browser release
 
-The [fixture checkpoint](browser-runtime-coverage.json) collects evidence across
-private runs; it is not a distribution allowlist. Do not copy the historical
-export or use the experimental switch as permission to publish. Use a clean
-checkout and build only the profiles under review. Publish only to a static origin separate from authenticated services;
-there is no server execution API. Treat the whole export as downloadable.
+A passing fixture suite is not a distribution allowlist. Do not copy the private
+export or use the experimental switch as permission to publish. Build only the
+profiles under review from a clean checkout. Publish only to a static origin
+separate from authenticated services. Treat the whole export as downloadable.
 
 ## Review one exact candidate
 
@@ -64,9 +63,8 @@ there is no server execution API. Treat the whole export as downloadable.
    Inventory the deployed files again before making the host public. Serve
    source and notices with the binaries. Do not deploy a failed or partial tree.
 
-The 87-ID historical checkpoint was 1.61 GB, above GitHub Pages’ published site
-limit. JVM and BEAM require cross-origin isolation headers; Julia also needs its
-Worker-specific CSP. Use a host that can preserve those rules as coverage grows.
+JVM and BEAM require cross-origin isolation headers; Julia also needs its
+Worker-specific CSP. Use a static host that can preserve these headers.
 
 ## GNU release rehearsal
 
@@ -98,6 +96,7 @@ Shared Pyodide system-library and standard-library notice gaps remain open.
 
 | Pack | Known notices and release status |
 | --- | --- |
+| Backhand, Flip, Minigolf | No redistribution grant was found for the pinned interpreter files. Keep them private pending [permission evidence](https://github.com/attempt-this-online/attempt-this-online/issues/178). |
 | Pip (esolang), Flax, Thunno | Preserve their MIT notices; Flax also needs mpmath and more-itertools notices. No additional pack-specific hold was identified. |
 | Regenerate | Preserve GPLv3 and explicitly link the exact matching `Regenerate/regenerate.py` and pinned corresponding source. No additional pack-specific hold was identified. |
 | Charcoal | Hold for Waf/Tendo attribution and unresolved permission for the hexdump Gist and Nick Craig-Wood snippets. Also needs regex, Brotli and liblzma notices. |

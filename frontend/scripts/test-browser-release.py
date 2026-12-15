@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 import runpy
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -17,7 +19,7 @@ class ReleaseTest(unittest.TestCase):
         self.put('wasm/python.js', '/* local worker */')
         self.put('wasm/assets/LICENSE', 'Example notice')
         self.registry = {'python': {'worker': 'python'}}
-        self.coverage = {'fixtureVerified': ['python']}
+        self.fixture_ids = {'python'}
         entry = {'source': ['https://example.org/source/v1.tar.gz'], 'notices': ['wasm/assets/LICENSE']}
         self.review = {'app': dict(entry), 'languages': {'python': dict(entry)}}
         index = GATE['render_index'](self.review, GATE['inventory'](self.export))
@@ -30,7 +32,7 @@ class ReleaseTest(unittest.TestCase):
         dest.write_text(contents)
 
     def verify(self):
-        return GATE['verify'](self.export, self.registry, self.coverage, self.review)
+        return GATE['verify'](self.export, self.registry, self.fixture_ids, self.review)
 
     def test_private_asset_denied_even_with_matching_inventory(self):
         self.put('wasm/assets/unkernel-gcc/example.img', 'private')
@@ -40,7 +42,7 @@ class ReleaseTest(unittest.TestCase):
 
     def test_held_id_denied_even_if_in_fixture_coverage(self):
         self.registry['husk'] = self.registry['python']
-        self.coverage['fixtureVerified'].append('husk')
+        self.fixture_ids.add('husk')
         with self.assertRaisesRegex(ValueError, 'held IDs.*husk'):
             self.verify()
 
@@ -53,7 +55,7 @@ class ReleaseTest(unittest.TestCase):
         (self.export / path).unlink()
         self.review['files'] = GATE['inventory'](self.export)
         self.registry['dyalog_apl'] = self.registry['python']
-        self.coverage['fixtureVerified'].append('dyalog_apl')
+        self.fixture_ids.add('dyalog_apl')
         with self.assertRaisesRegex(ValueError, 'held IDs.*dyalog_apl'):
             self.verify()
 
@@ -73,7 +75,7 @@ class ReleaseTest(unittest.TestCase):
 
     def test_chapel_registry_id_is_held_even_if_fixture_verified(self):
         self.registry['chapel'] = {'worker': 'chapel-private'}
-        self.coverage['fixtureVerified'].append('chapel')
+        self.fixture_ids.add('chapel')
         self.review['languages']['chapel'] = self.review['languages']['python']
         self.put('wasm/chapel-private.js', '/* inert bootstrap */')
         self.review['files'] = GATE['inventory'](self.export)
@@ -84,6 +86,18 @@ class ReleaseTest(unittest.TestCase):
         self.put('wasm/chapel-private.js', '/* inert bootstrap */')
         self.review['files'] = GATE['inventory'](self.export)
         self.assertEqual(self.verify(), (1, 5))
+
+    def test_cli_uses_the_shared_smoke_oracle(self):
+        review = self.export.parent / f'{self.export.name}-review.json'
+        registry = review.with_name(f'{self.export.name}-registry.json')
+        for path, data in ((review, self.review), (registry, self.registry)):
+            self.addCleanup(path.unlink, missing_ok=True)
+            path.write_text(json.dumps(data))
+        result = subprocess.run([
+            sys.executable, Path(__file__).with_name('check-browser-release.py'),
+            'verify', self.export, '--review', review, '--registry', registry,
+        ], capture_output=True, text=True, check=True)
+        self.assertIn('Verified exact inventory: 1 reviewed runtime IDs', result.stdout)
 
     def test_exact_release(self):
         self.assertEqual(self.verify(), (1, 4))

@@ -11,11 +11,10 @@ related recreational programming. You can find it at [ato.pxeger.com](https://at
 It was originally a clone of [Try It Online!](https://github.com/TryItOnline/tryitonline), hence the slightly awkward
 name.
 
-## Browser-only fork
+## Browser build
 
-This branch is building a client-side replacement with no execution server. See the
-[static build and porting guide](frontend/README.md) and the
-[106-language implementation catalog](docs/browser-runtime-catalog.md).
+The optional browser build runs code locally without an execution server. See the
+[static build and porting guide](frontend/README.md).
 The installation and API docs above describe the original Linux backend.
 
 ## Licence

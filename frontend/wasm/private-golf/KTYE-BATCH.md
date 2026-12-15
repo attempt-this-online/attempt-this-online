@@ -2,7 +2,7 @@
 
 This profile runs the **actual unmodified K interpreter** from the March 28, 2026 [upstream release](https://github.com/ktye/i/releases), asset `383569638` associated with [`d1eaeffc287d3db3fa36a1f0641bc6989007d242`](https://github.com/ktye/i/tree/d1eaeffc287d3db3fa36a1f0641bc6989007d242). Its generated `k.c` has SHA-256 `25ddbd6bb11ff9fb0d4440cf7aefd21b33bb89bbe8f5044d4adfb387cabd4daa`. The [upstream reference](https://github.com/ktye/i/blob/d1eaeffc287d3db3fa36a1f0641bc6989007d242/readme.md) documents the CLI and dyadic `<` for writing. The left empty symbol writes to stdout, e.g. `` ` < "modern stdout\n" `` (no mandatory spaces). Bytes are written as given; a newline is not added by `<`.
 
-**Do not publish.** The exact generated release asset still lacks a verified redistribution grant. The opt-in ATO `ktye` profile uses the current release and the documented `<` stdout syntax in its catalog sample. The existing diagnostic continues testing the old, unadapted invocation. **The retained legacy fixture remains red:** `` `0:"Hello, World!" `` runs with exit 0 and no stdout/stderr. Native and browser agree. It is not rewritten or counted as a pass. See [the earlier CLI and historical controls](KTYE-CLI.md).
+**Do not publish.** The exact generated release asset still lacks a verified redistribution grant. The opt-in ATO `ktye` profile uses the current release and the documented `<` stdout syntax in its catalog sample. The existing diagnostic continues testing the old, unadapted invocation. **The retained legacy fixture remains red:** `` `0:"Hello, World!" `` runs with exit 0 and no stdout/stderr. Native and browser agree. It is not rewritten or counted as a pass.
 
 ## Reproduction on loopback
 

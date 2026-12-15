@@ -1,6 +1,9 @@
 # ATO browser build
 
-The browser preview builds a static site: there is no execution endpoint or fallback to the original API. The default profile contains **10** runtimes. The **105/106** figure is the union of fixture results across local exports and probes, not the contents of the default build or a claim that the assets can be published. See [the extended profile checkpoints](../docs/browser-extended-profiles.md) for what still prevents a single 104-runtime build.
+The browser build exports a static site: there is no execution endpoint or
+backend fallback. The default profile contains **10** runtimes. The
+[private 106-runtime build](../docs/browser-private-106.md) needs additional
+inputs and is not approved for public redistribution.
 
 ```sh
 cd frontend
@@ -29,7 +32,7 @@ in each recipe’s `lock.json`. Keep these inputs private; no binary bundle is i
 | `ATO_WASM_NATIVE=1` | Compile the Brainfuck semantic port with pinned WASI SDK 34.0. Linux x86-64 can fetch the toolchain; other hosts can supply it via `WASI_SDK_PATH`. The toolchain is not shipped to browsers. |
 | `ATO_WASM_LUA=1` | Compile the upstream Lua 5.5.1 CLI plus LuaFileSystem 1.9.0 with Emscripten 3.1.69. Set `EMCC` to the matching compiler if it isn't on `PATH`. |
 | `ATO_WASM_PORTS=tiny` | Add the seven smaller Brainfuck-family and OOOCODE ports. Additional experimental profiles can be selected with a comma-separated list. |
-| `ATO_WASM_EXPERIMENTAL=1` | Local testing only: also stage Backhand, Flip, and Minigolf; also required for the local-only JVM, Fortran, Raku, Julia, and Ktye profiles. For Ktye, see the [pinned offline input and modern fixture](wasm/private-golf/KTYE-BATCH.md). For Julia, see the [offline build input and required Worker CSP](wasm/julia/PRODUCT.md). For Raku, set `ATO_RAKU_BUILT` and `ATO_RAKU_SOURCES` to the [audited offline inputs](wasm/raku-modern/README.md). Don't publicly redistribute these assets until the corresponding-source and license gates in the [Python notes](wasm/python-candidates.md) and [JVM notes](../docs/browser-jvm.md) are cleared. |
+| `ATO_WASM_EXPERIMENTAL=1` | Local testing only: also stage Backhand, Flip, and Minigolf; also required for the local-only JVM, Fortran, Raku, Julia, and Ktye profiles. For Ktye, see the [pinned offline input and modern fixture](wasm/private-golf/KTYE-BATCH.md). For Julia, see the [offline build input and required Worker CSP](wasm/julia/PRODUCT.md). For Raku, set `ATO_RAKU_BUILT` and `ATO_RAKU_SOURCES` to the [audited offline inputs](wasm/raku-modern/README.md). Don't publicly redistribute these assets until the corresponding-source and license gates in the [release review](../docs/browser-release.md) and [JVM notes](../docs/browser-jvm.md) are cleared. |
 
 Unsupported languages remain readable and editable in legacy links; supported ones run in a fresh worker, with source and stdin bytes, argv, separate stdout/stderr, and output bounds. Arguments and flags are only forwarded where the recipe implements them. Custom Bash scripts and the original Linux environment are not implemented. The existing permalink format is retained; links do not yet pin the runtime version.
 
@@ -52,4 +55,5 @@ For an independent native host, add a reproducible staging recipe and a classic 
 
 The [private Funky2](wasm/legacymes/README.md), [Husk and J-uby](wasm/held-golf-private/README.md) stages are opt-in only, require a marked disposable checkout when using the common build, and may not be deployed. The JVM stager’s default demo-comparison input is distinct from the separate source-built JavaBox evidence.
 
-See the [runtime coverage checkpoint](../docs/browser-runtime-progress.md) for verified IDs, build profiles, and current blockers. The [full runtime catalog](../docs/browser-runtime-catalog.md) links original runner and image recipes. If serving SWI-Prolog, retain and link its corresponding source at `wasm/assets/swipl/sources/README.md`.
+For SWI-Prolog, retain and link its corresponding source at
+`wasm/assets/swipl/sources/README.md`.

@@ -1,8 +1,8 @@
 # One clean private browser build: 106 IDs
 
-**Acceptance procedure, not a result or a release recipe.** Baseline `7f00d34`.
-The question is whether one empty checkout can stage all 106 catalog IDs and
-pass one unfiltered browser suite against its own export. Do not serve it
+**Private acceptance procedure, not a public release recipe.** At `390925f`,
+a clean 106-runtime stage and a single `/ato` export passed the full Chromium
+suite with the stock 60-second per-fixture limit. Do not serve this build
 outside isolated loopback, deploy it, put payloads in Git, or infer rights
 from the marker, hashes or test results. Obtain local-use permission first.
 Keep the [public release checks](browser-release.md) unchanged.

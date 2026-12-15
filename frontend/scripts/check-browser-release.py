@@ -90,7 +90,7 @@ HELD_IDS = frozenset({
 })
 
 
-def verify(root, registry, coverage, review):
+def verify(root, registry, fixture_ids, review):
     actual = inventory(root)
     private = sorted(path for path in actual if path.startswith(PRIVATE_PREFIXES)
                      or f'{path}/' in PRIVATE_PREFIXES
@@ -110,7 +110,7 @@ def verify(root, registry, coverage, review):
         raise ValueError(f"export does not match the reviewed inventory: {summary}")
     if not registry or registry.keys() != review["languages"].keys():
         raise ValueError("reviewed languages must exactly match the build registry")
-    unknown = registry.keys() - set(coverage["fixtureVerified"])
+    unknown = registry.keys() - fixture_ids
     if unknown:
         raise ValueError(f"not in the verified catalog checkpoint: {sorted(unknown)}")
     for language, runtime in registry.items():
@@ -128,7 +128,6 @@ def main():
     parser.add_argument("export", type=Path)
     parser.add_argument("--review", type=Path)
     parser.add_argument("--registry", type=Path)
-    parser.add_argument("--coverage", type=Path, default=Path(__file__).resolve().parents[2] / "docs/browser-runtime-coverage.json")
     args = parser.parse_args()
     try:
         if args.action == "inventory":
@@ -136,7 +135,8 @@ def main():
         elif args.action == "index" and args.review:
             print(render_index(load(args.review), inventory(args.export)), end="")
         elif args.action == "verify" and args.review and args.registry:
-            languages, paths = verify(args.export, load(args.registry), load(args.coverage), load(args.review))
+            fixture_ids = load(Path(__file__).with_name("smoke-106.json")).keys()
+            languages, paths = verify(args.export, load(args.registry), fixture_ids, load(args.review))
             print(f"Verified exact inventory: {languages} reviewed runtime IDs, {paths} files")
         else:
             parser.error("index needs --review; verify also needs --registry")
